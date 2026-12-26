@@ -1,0 +1,166 @@
+[
+  {
+    "id": "gene_ember_spark",
+    "name": "火星附着",
+    "category": "positive",
+    "trigger": "onBasicAttack",
+    "effect": {
+      "applyStatusToTarget": "burn",
+      "stacks": 1,
+      "duration": 2
+    },
+    "desc": "使用普攻时，额外对目标施加 1 层灼烧。"
+  },
+  {
+    "id": "gene_shell_guard",
+    "name": "登场硬壳",
+    "category": "positive",
+    "trigger": "onSwitchIn",
+    "effect": {
+      "gainShield": 6
+    },
+    "desc": "每次轮换上场时，获得 6 点护盾。"
+  },
+  {
+    "id": "gene_static_barrier",
+    "name": "静电护膜",
+    "category": "positive",
+    "trigger": "onBattleStart",
+    "effect": {
+      "gainShield": 5
+    },
+    "desc": "每场战斗开始时，获得 5 点护盾。"
+  },
+  {
+    "id": "gene_swift_feet",
+    "name": "疾风步",
+    "category": "positive",
+    "trigger": "passive",
+    "effect": {
+      "spdMod": 2
+    },
+    "desc": "速度永久 +2。"
+  },
+  {
+    "id": "gene_vital_core",
+    "name": "活力核心",
+    "category": "positive",
+    "trigger": "onTurnEnd",
+    "effect": {
+      "healSelf": 2
+    },
+    "desc": "在前台时，每回合结束回复 2 点 HP。"
+  },
+  {
+    "id": "gene_overclock",
+    "name": "超频过载",
+    "category": "double_edged",
+    "trigger": "onTurnEnd",
+    "effect": {
+      "atkMod": 3,
+      "selfDamageOnTurnEnd": 2
+    },
+    "desc": "攻击力 +3，但在前台每回合结束自损 2 点 HP。"
+  },
+  {
+    "id": "gene_heavy_armor",
+    "name": "重甲迟缓",
+    "category": "double_edged",
+    "trigger": "onBattleStart",
+    "effect": {
+      "gainShield": 10,
+      "spdMod": -2
+    },
+    "desc": "战斗开始获得 10 点护盾，但速度 -2。"
+  },
+  {
+    "id": "gene_blood_pact",
+    "name": "血契狂怒",
+    "category": "double_edged",
+    "trigger": "onAttack",
+    "effect": {
+      "flatDamageBonus": 3,
+      "selfDamage": 2
+    },
+    "desc": "每次攻击伤害 +3，但自身受到 2 点伤害。"
+  },
+  {
+    "id": "gene_glass_cannon",
+    "name": "脆皮炮台",
+    "category": "double_edged",
+    "trigger": "passive",
+    "effect": {
+      "atkMod": 4,
+      "maxHpMod": -6
+    },
+    "desc": "攻击力 +4，但最大 HP -6。"
+  },
+  {
+    "id": "gene_cd_haste",
+    "name": "透支冷却",
+    "category": "double_edged",
+    "trigger": "onSkillUse",
+    "effect": {
+      "tacticalCooldownMod": -1,
+      "minCooldown": 1,
+      "selfDamage": 3
+    },
+    "desc": "策略技冷却 -1（最低 1），但每次释放策略技自损 3 点 HP。"
+  },
+  {
+    "id": "gene_glass_thorns",
+    "name": "玻璃反刺",
+    "category": "freak_counter",
+    "trigger": "onHit",
+    "effect": {
+      "extraDamageTaken": 2,
+      "reflectTrueDamage": 4
+    },
+    "desc": "每次受击额外受到 2 点伤害，但立即对攻击者反弹 4 点真实伤害（天克多段连击）。"
+  },
+  {
+    "id": "gene_toxic_body",
+    "name": "剧毒体质",
+    "category": "freak_counter",
+    "trigger": "onCalculateAtk",
+    "effect": {
+      "preventHealing": true,
+      "atkBonusPerDebuffStack": 2
+    },
+    "desc": "无法被任何效果治疗，但自身每有 1 层负面状态，攻击力 +2（天克挂毒/灼烧怪）。"
+  },
+  {
+    "id": "gene_ultra_slow",
+    "name": "极度迟钝",
+    "category": "freak_counter",
+    "trigger": "onAttack",
+    "effect": {
+      "spdMod": -3,
+      "flatDamageBonusIfActedSecond": 4
+    },
+    "desc": "速度 -3，但本回合若后手出手，攻击伤害 +4（天克高速与减速怪）。"
+  },
+  {
+    "id": "gene_backline_parasite",
+    "name": "后台寄生",
+    "category": "freak_counter",
+    "trigger": "inBackline",
+    "effect": {
+      "frontlineAtkMod": -2,
+      "grantFrontlineShieldOnTurnEnd": 3
+    },
+    "desc": "在前台时攻击力 -2；在后台存活时，每回合末为当前前台队友提供 3 点护盾。"
+  },
+  {
+    "id": "gene_shield_eater",
+    "name": "噬盾怪癖",
+    "category": "freak_counter",
+    "trigger": "onAttack",
+    "effect": {
+      "flatDamageModIfNoShield": -2,
+      "damageMultiplierIfShielded": 2.0,
+      "stealShield": 4
+    },
+    "desc": "对无护盾目标伤害 -2；对有护盾目标伤害翻倍（×2）并吸取 4 点护盾（天克高盾 Boss）。"
+  }
+]

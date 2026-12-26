@@ -1,0 +1,303 @@
+[
+  {
+    "id": "sk_fire_claw",
+    "name": "烈焰爪",
+    "element": "fire",
+    "type": "basic",
+    "cooldown": 0,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 1.0,
+        "flat": 0
+      }
+    ],
+    "desc": "造成 1.0 倍攻击力的火属性伤害。"
+  },
+  {
+    "id": "sk_vine_whip",
+    "name": "藤蔓抽击",
+    "element": "grass",
+    "type": "basic",
+    "cooldown": 0,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 1.0,
+        "flat": 0
+      }
+    ],
+    "desc": "造成 1.0 倍攻击力的草属性伤害。"
+  },
+  {
+    "id": "sk_water_jet",
+    "name": "水流喷射",
+    "element": "water",
+    "type": "basic",
+    "cooldown": 0,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 1.0,
+        "flat": 0
+      }
+    ],
+    "desc": "造成 1.0 倍攻击力的水属性伤害。"
+  },
+  {
+    "id": "sk_spark_bite",
+    "name": "电光啃咬",
+    "element": "electric",
+    "type": "basic",
+    "cooldown": 0,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 1.0,
+        "flat": 0
+      }
+    ],
+    "desc": "造成 1.0 倍攻击力的电属性伤害。"
+  },
+  {
+    "id": "sk_blaze_burst",
+    "name": "爆燃冲击",
+    "element": "fire",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 1.5,
+        "flat": 0
+      },
+      {
+        "kind": "selfDamage",
+        "flat": 2
+      }
+    ],
+    "desc": "造成 1.5 倍攻击力的火属性伤害，自身受到 2 点反伤。"
+  },
+  {
+    "id": "sk_scorch_mark",
+    "name": "灼烧印记",
+    "element": "fire",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 0.8,
+        "flat": 0
+      },
+      {
+        "kind": "applyStatus",
+        "status": "burn",
+        "stacks": 2,
+        "duration": 2
+      }
+    ],
+    "desc": "造成 0.8 倍火伤，并施加 2 层灼烧（每回合末受 2 点伤害，持续 2 回合）。"
+  },
+  {
+    "id": "sk_magma_shell",
+    "name": "熔岩甲壳",
+    "element": "fire",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "self",
+    "effects": [
+      {
+        "kind": "gainShield",
+        "flat": 8
+      },
+      {
+        "kind": "applyStatus",
+        "status": "thorns",
+        "stacks": 4,
+        "duration": 1
+      }
+    ],
+    "desc": "获得 8 点护盾，并获得 1 回合反伤（受击反弹 4 点真实伤害）。"
+  },
+  {
+    "id": "sk_delayed_eruption",
+    "name": "延迟喷发",
+    "element": "fire",
+    "type": "tactical",
+    "cooldown": 3,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "delayedDamage",
+        "delayTurns": 1,
+        "flat": 18,
+        "element": "fire"
+      }
+    ],
+    "desc": "埋下熔岩核心，下回合结束时对敌方造成 18 点火属性伤害。"
+  },
+  {
+    "id": "sk_briar_shield",
+    "name": "荆棘壁垒",
+    "element": "grass",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "self",
+    "effects": [
+      {
+        "kind": "gainShield",
+        "flat": 7
+      },
+      {
+        "kind": "applyStatus",
+        "status": "thorns",
+        "stacks": 3,
+        "duration": 1
+      }
+    ],
+    "desc": "获得 7 点护盾，并获得 1 回合反伤（受击反弹 3 点真实伤害）。"
+  },
+  {
+    "id": "sk_toxic_spores",
+    "name": "剧毒孢子",
+    "element": "grass",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 0.6,
+        "flat": 0
+      },
+      {
+        "kind": "applyStatus",
+        "status": "poison",
+        "stacks": 3,
+        "duration": 3
+      }
+    ],
+    "desc": "造成 0.6 倍草伤，并施加 3 层中毒（每回合末受层数点真伤且层数 -1）。"
+  },
+  {
+    "id": "sk_cleanse_breeze",
+    "name": "净化微风",
+    "element": "grass",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "self",
+    "effects": [
+      {
+        "kind": "cleanseDebuffs",
+        "healPerDebuff": 4,
+        "baseHeal": 2
+      }
+    ],
+    "desc": "驱散自身全部负面状态，基础回复 2 HP，每驱散 1 种额外回复 4 HP。"
+  },
+  {
+    "id": "sk_bubble_wall",
+    "name": "泡沫壁垒",
+    "element": "water",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "self",
+    "effects": [
+      {
+        "kind": "gainShield",
+        "flat": 10
+      }
+    ],
+    "desc": "获得 10 点护盾。"
+  },
+  {
+    "id": "sk_frost_slow",
+    "name": "寒霜减速",
+    "element": "water",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 0.9,
+        "flat": 0
+      },
+      {
+        "kind": "applyStatus",
+        "status": "slow",
+        "stacks": 3,
+        "duration": 2
+      }
+    ],
+    "desc": "造成 0.9 倍水伤，并使敌方速度 -3，持续 2 回合。"
+  },
+  {
+    "id": "sk_tactical_swap",
+    "name": "战术轮换",
+    "element": "water",
+    "type": "tactical",
+    "cooldown": 1,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "damage",
+        "atkMultiplier": 0.8,
+        "flat": 0
+      },
+      {
+        "kind": "switchNextAlly",
+        "grantShield": 4
+      }
+    ],
+    "desc": "造成 0.8 倍水伤，随后立即换下一只存活队友上场并赋予其 4 点护盾。"
+  },
+  {
+    "id": "sk_emp_shatter",
+    "name": "电磁碎盾",
+    "element": "electric",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "enemy",
+    "effects": [
+      {
+        "kind": "shatterShield",
+        "bonusDamageIfShielded": 6
+      },
+      {
+        "kind": "damage",
+        "atkMultiplier": 0.8,
+        "flat": 0
+      }
+    ],
+    "desc": "若目标有护盾，先清除其全部护盾并额外造成 6 点电伤，再造成 0.8 倍电伤。"
+  },
+  {
+    "id": "sk_charged_coil",
+    "name": "蓄电线圈",
+    "element": "electric",
+    "type": "tactical",
+    "cooldown": 2,
+    "target": "self",
+    "effects": [
+      {
+        "kind": "gainShield",
+        "flat": 4
+      },
+      {
+        "kind": "applyStatus",
+        "status": "charge",
+        "stacks": 6,
+        "duration": 2
+      }
+    ],
+    "desc": "获得 4 点护盾，且下一次攻击伤害 +6。"
+  }
+]
