@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sp_ember_fox",
+    "name": "焰尾狐",
+    "element": "fire",
+    "emoji": "🦊",
+    "baseStats": {
+      "hp": 26,
+      "atk": 9,
+      "spd": 8
+    },
+    "innateGeneId": "gene_ember_spark",
+    "skillIds": [
+      "sk_fire_claw",
+      "sk_blaze_burst",
+      "sk_scorch_mark"
+    ],
+    "desc": "高速高攻火系突击手，擅长抢先手压血线与叠灼烧。"
+  },
+  {
+    "id": "sp_magma_tortoise",
+    "name": "熔岩龟",
+    "element": "fire",
+    "emoji": "🐢",
+    "baseStats": {
+      "hp": 38,
+      "atk": 6,
+      "spd": 2
+    },
+    "innateGeneId": "gene_ultra_slow",
+    "skillIds": [
+      "sk_fire_claw",
+      "sk_magma_shell",
+      "sk_delayed_eruption"
+    ],
+    "desc": "极慢重甲火坦，靠后手增伤、厚盾反伤与延迟喷发打反击。"
+  },
+  {
+    "id": "sp_thorn_slime",
+    "name": "荆棘史莱姆",
+    "element": "grass",
+    "emoji": "🌵",
+    "baseStats": {
+      "hp": 34,
+      "atk": 6,
+      "spd": 4
+    },
+    "innateGeneId": "gene_glass_thorns",
+    "skillIds": [
+      "sk_vine_whip",
+      "sk_briar_shield",
+      "sk_toxic_spores"
+    ],
+    "desc": "受击即反刺的草系怪胎，面对多段连击敌人能瞬间反杀。"
+  },
+  {
+    "id": "sp_spore_moth",
+    "name": "毒孢蛾",
+    "element": "grass",
+    "emoji": "🦋",
+    "baseStats": {
+      "hp": 28,
+      "atk": 7,
+      "spd": 7
+    },
+    "innateGeneId": "gene_toxic_body",
+    "skillIds": [
+      "sk_vine_whip",
+      "sk_toxic_spores",
+      "sk_cleanse_breeze"
+    ],
+    "desc": "以毒攻毒的异常流打手，越中毒伤害越恐怖。"
+  },
+  {
+    "id": "sp_tide_crab",
+    "name": "潮汐蟹",
+    "element": "water",
+    "emoji": "🦀",
+    "baseStats": {
+      "hp": 36,
+      "atk": 7,
+      "spd": 3
+    },
+    "innateGeneId": "gene_shell_guard",
+    "skillIds": [
+      "sk_water_jet",
+      "sk_bubble_wall",
+      "sk_tactical_swap"
+    ],
+    "desc": "轮换轴心，靠登场硬壳与战术轮换不断白嫖护盾。"
+  },
+  {
+    "id": "sp_abyss_leech",
+    "name": "深渊水蛭",
+    "element": "water",
+    "emoji": "🐙",
+    "baseStats": {
+      "hp": 30,
+      "atk": 7,
+      "spd": 6
+    },
+    "innateGeneId": "gene_backline_parasite",
+    "skillIds": [
+      "sk_water_jet",
+      "sk_frost_slow",
+      "sk_cleanse_breeze"
+    ],
+    "desc": "天生后台寄生辅助，坐镇替补席持续给前台队友供盾。"
+  },
+  {
+    "id": "sp_volt_lynx",
+    "name": "伏特猞猁",
+    "element": "electric",
+    "emoji": "⚡",
+    "baseStats": {
+      "hp": 24,
+      "atk": 10,
+      "spd": 9
+    },
+    "innateGeneId": "gene_overclock",
+    "skillIds": [
+      "sk_spark_bite",
+      "sk_emp_shatter",
+      "sk_charged_coil"
+    ],
+    "desc": "极致脆皮电系破盾手，专治高护盾强敌。"
+  },
+  {
+    "id": "sp_coil_eel",
+    "name": "线圈鳗",
+    "element": "electric",
+    "emoji": "🐍",
+    "baseStats": {
+      "hp": 32,
+      "atk": 7,
+      "spd": 5
+    },
+    "innateGeneId": "gene_static_barrier",
+    "skillIds": [
+      "sk_spark_bite",
+      "sk_charged_coil",
+      "sk_tactical_swap"
+    ],
+    "desc": "稳健蓄电中速宠，开局自带护盾，灵活衔接蓄力与换人。"
+  }
+]

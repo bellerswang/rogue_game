@@ -1,0 +1,237 @@
+[
+  {
+    "stage": 1,
+    "tier": "normal",
+    "id": "en_spark_bug",
+    "name": "噼啪电虫",
+    "element": "electric",
+    "emoji": "🪲",
+    "stats": {
+      "hp": 24,
+      "atk": 5,
+      "spd": 6
+    },
+    "mechanicNote": "新手热身怪：明牌演示普攻与蓄力重击，引导玩家用护盾或换人应对。",
+    "intentPattern": [
+      {
+        "name": "电弧轻击",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 5,
+        "desc": "造成 5 点电伤"
+      },
+      {
+        "name": "静电蓄能",
+        "kind": "buff",
+        "gainShield": 4,
+        "desc": "获得 4 点护盾，准备重击"
+      },
+      {
+        "name": "高压扑击",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 9,
+        "desc": "造成 9 点电伤"
+      }
+    ]
+  },
+  {
+    "stage": 2,
+    "tier": "normal",
+    "id": "en_moss_golem",
+    "name": "青苔石像",
+    "element": "grass",
+    "emoji": "🪨",
+    "stats": {
+      "hp": 32,
+      "atk": 5,
+      "spd": 2
+    },
+    "mechanicNote": "护盾教学怪：高频叠盾，火系克制或破盾/噬盾基因能快速击穿。",
+    "intentPattern": [
+      {
+        "name": "岩苔护甲",
+        "kind": "buff",
+        "gainShield": 8,
+        "desc": "获得 8 点护盾"
+      },
+      {
+        "name": "重拳砸击",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 7,
+        "desc": "造成 7 点草伤"
+      },
+      {
+        "name": "藤石冲撞",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 6,
+        "desc": "造成 6 点草伤"
+      }
+    ]
+  },
+  {
+    "stage": 3,
+    "tier": "elite",
+    "id": "en_venom_hydra",
+    "name": "剧毒九头蛇",
+    "element": "grass",
+    "emoji": "🐉",
+    "stats": {
+      "hp": 48,
+      "atk": 6,
+      "spd": 5
+    },
+    "mechanicNote": "精英机制：全队挂毒 + 二连毒咬。剧毒体质（叠毒加攻）与玻璃反刺（连击反伤）可打出神级反制。",
+    "intentPattern": [
+      {
+        "name": "毒雾弥漫",
+        "kind": "debuffAll",
+        "status": "poison",
+        "stacks": 2,
+        "duration": 3,
+        "desc": "对玩家全队施加 2 层中毒"
+      },
+      {
+        "name": "双头毒咬",
+        "kind": "attack",
+        "hits": 2,
+        "damage": 4,
+        "desc": "连续攻击 2 次，每次 4 点草伤"
+      },
+      {
+        "name": "蜕皮护盾",
+        "kind": "buffAndDebuff",
+        "gainShield": 6,
+        "status": "poison",
+        "stacks": 1,
+        "duration": 2,
+        "desc": "获得 6 点护盾并给前台挂 1 层中毒"
+      }
+    ]
+  },
+  {
+    "stage": 4,
+    "tier": "normal",
+    "id": "en_flame_hound",
+    "name": "烈焰猎犬",
+    "element": "fire",
+    "emoji": "🐺",
+    "stats": {
+      "hp": 34,
+      "atk": 8,
+      "spd": 8
+    },
+    "mechanicNote": "高速灼烧突袭：极度迟钝（后手加伤）与水系克制表现极佳。",
+    "intentPattern": [
+      {
+        "name": "炽焰突袭",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 8,
+        "desc": "造成 8 点火伤"
+      },
+      {
+        "name": "灼烧撕咬",
+        "kind": "attackAndDebuff",
+        "hits": 1,
+        "damage": 6,
+        "status": "burn",
+        "stacks": 2,
+        "duration": 2,
+        "desc": "造成 6 点火伤并施加 2 层灼烧"
+      },
+      {
+        "name": "狂焰二连",
+        "kind": "attack",
+        "hits": 2,
+        "damage": 5,
+        "desc": "连续攻击 2 次，每次 5 点火伤"
+      }
+    ]
+  },
+  {
+    "stage": 5,
+    "tier": "normal",
+    "id": "en_frost_knight",
+    "name": "寒霜蟹将",
+    "element": "water",
+    "emoji": "🦞",
+    "stats": {
+      "hp": 42,
+      "atk": 7,
+      "spd": 4
+    },
+    "mechanicNote": "减速厚盾守门员：先减速再叠厚盾，考验玩家破盾与后手爆发。",
+    "intentPattern": [
+      {
+        "name": "寒流压制",
+        "kind": "attackAndDebuff",
+        "hits": 1,
+        "damage": 6,
+        "status": "slow",
+        "stacks": 3,
+        "duration": 2,
+        "desc": "造成 6 点水伤并使目标速度 -3"
+      },
+      {
+        "name": "冰甲壁垒",
+        "kind": "buff",
+        "gainShield": 10,
+        "desc": "获得 10 点护盾"
+      },
+      {
+        "name": "裂冰重斩",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 10,
+        "desc": "造成 10 点水伤"
+      }
+    ]
+  },
+  {
+    "stage": 6,
+    "tier": "boss",
+    "id": "en_aegis_chimera",
+    "name": "圣盾奇美拉",
+    "element": "electric",
+    "emoji": "🦁",
+    "stats": {
+      "hp": 68,
+      "atk": 8,
+      "spd": 7
+    },
+    "mechanicNote": "关底 Boss：高额护盾(14) + 三连击(3×4) + 全队灼烧 + 蓄力终极雷暴。噬盾怪癖/电磁碎盾破盾、玻璃反刺三连反12真伤、后台寄生稳血线。",
+    "intentPattern": [
+      {
+        "name": "圣光矩阵",
+        "kind": "buff",
+        "gainShield": 14,
+        "desc": "获得 14 点高额护盾"
+      },
+      {
+        "name": "狂雷三连爪",
+        "kind": "attack",
+        "hits": 3,
+        "damage": 4,
+        "desc": "连续攻击 3 次，每次 4 点电伤"
+      },
+      {
+        "name": "焦土吐息",
+        "kind": "debuffAll",
+        "status": "burn",
+        "stacks": 2,
+        "duration": 2,
+        "desc": "对玩家全队施加 2 层灼烧"
+      },
+      {
+        "name": "终极雷暴",
+        "kind": "attack",
+        "hits": 1,
+        "damage": 14,
+        "desc": "造成 14 点巨额电伤"
+      }
+    ]
+  }
+]
