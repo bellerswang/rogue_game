@@ -38,7 +38,7 @@ app.innerHTML = `
   <div class="overlay" id="title">
     <div class="card">
       <h1>实时吸收</h1>
-      <p>拖动摇杆移动，靠近自动攻击。清满 3 堆怪后出口打开。精华吸满可获得部位，头目掉落大能力。</p>
+      <p>拖动摇杆移动，靠近自动攻击。每张图最多清 3 堆，清满后其余怪堆撤退，出口打开。精华吸满可获得部位，头目掉落大能力。</p>
       <p>电脑：WASD 移动，空格释放技能。</p>
       <div class="actions"><button class="primary" id="start-btn" type="button">开始</button></div>
     </div>
@@ -331,6 +331,7 @@ function frame(now: number): void {
   if (running && state) {
     const prevMap = state.mapIndex
     const prevOffer = state.pendingOffer?.partId ?? null
+    const prevNotice = state.noticeSeq
     const prevPhase = state.phase
     const input = inputFrame()
     if (overviewActive && (Math.hypot(input.moveX, input.moveY) > 0.2 || input.skill)) endOverview()
@@ -349,6 +350,7 @@ function frame(now: number): void {
       }
     }
     if ((state.pendingOffer?.partId ?? null) !== prevOffer) showOffer(state)
+    if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
     if ((state.phase === 'defeat' || state.phase === 'victory') && prevPhase === 'play') showEnd(state)
     if (state.phase === 'defeat' || state.phase === 'victory') resetStick()
 

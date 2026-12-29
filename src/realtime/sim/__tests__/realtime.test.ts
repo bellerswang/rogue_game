@@ -51,6 +51,10 @@ function resolveOffers(state: RunState, choice: 'equip' | 'discard' = 'equip'): 
 
 function killAllSmalls(state: RunState, packId: number): RunState {
   const next = structuredClone(state)
+  const pack = next.packs[packId]
+  if (pack && !pack.activated && next.packs.filter((item) => item.activated).length < next.rules.packsToClear) {
+    pack.activated = true
+  }
   for (const monster of next.monsters) {
     if (monster.packId === packId && monster.role === 'small') {
       monster.hp = 0
@@ -187,6 +191,7 @@ describe('essence thresholds across maps', () => {
     const after = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(monster.id) })
     const killed = (() => {
       const next = structuredClone(after)
+      next.packs[0]!.activated = true
       for (const unit of next.monsters) {
         if (unit.packId === 0 && unit.role === 'small') {
           unit.hp = 0
@@ -286,7 +291,9 @@ describe('pack clearing and exit gating', () => {
     expect(state.exitOpen).toBe(true)
 
     state = killAllSmalls(state, game.rules.packsToClear)
-    expect(state.packsCleared).toBe(game.rules.packsToClear + 1)
+    expect(state.packsCleared).toBe(game.rules.packsToClear)
+    expect(state.packs[game.rules.packsToClear]?.activated).toBe(false)
+    expect(state.packs[game.rules.packsToClear]?.cleared).toBe(false)
     expect(state.exitOpen).toBe(true)
   })
 
@@ -355,6 +362,7 @@ describe('damage, status and i-frames', () => {
     const game = data()
     let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(game.monsters[0]!.id) })
     const monster = state.monsters.find((m) => m.role === 'small')!
+    state.packs[monster.packId]!.activated = true
     monster.hp = 20
     monster.maxHp = 20
     monster.statuses.push({
@@ -465,6 +473,7 @@ describe('auto attack', () => {
     const target = state.monsters[0]!
     state.player.x = target.x
     state.player.y = target.y + Math.min(1.5, game.rules.skeleton.attackRange - 0.2)
+    state.packs[target.packId]!.activated = true
     const before = new Map(state.monsters.map((m) => [m.id, m.hp]))
     state = tick(state, 0.016, idle)
     const damaged = state.monsters.some((m) => (before.get(m.id) ?? m.hp) > m.hp)
@@ -542,5 +551,107 @@ describe('body separation', () => {
       const dist = Math.hypot(monster.x - state.player.x, monster.y - state.player.y)
       expect(dist).toBeGreaterThan(state.player.radius + monster.radius * 0.7)
     }
+  })
+})
+
+describe('pack cap and duplicate parts', () => {
+  it('engages at most packsToClear packs when several are pulled at once', () => {
+    const game = data()
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(game.monsters[0]!.id) })
+    for (const pack of state.packs) {
+      pack.x = state.player.x
+      pack.y = state.player.y
+    }
+    state = tick(state, 0.016, idle)
+    expect(state.packs.filter((pack) => pack.activated)).toHaveLength(game.rules.packsToClear)
+    const blocked = state.packs.find((pack) => !pack.activated)!
+    const victim = state.monsters.find((monster) => monster.packId === blocked.id)!
+    const hp = victim.hp
+    state.player.x = victim.x
+    state.player.y = victim.y
+    state = tick(state, 0.5, idle)
+    expect(state.monsters.find((monster) => monster.id === victim.id)?.hp).toBe(hp)
+    expect(state.packs.find((pack) => pack.id === blocked.id)?.activated).toBe(false)
+  })
+
+  it('retreats leftover packs after the third clear and still grants that pack reward', () => {
+    const game = data()
+    const monster = game.monsters[0]!
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(monster.id) })
+    for (let i = 0; i < game.rules.packsToClear; i++) state = killAllSmalls(state, i)
+    expect(state.packsCleared).toBe(game.rules.packsToClear)
+    expect(state.exitOpen).toBe(true)
+    expect(state.player.slots[game.partsById[monster.smallPartId]!.slot]).toBe(monster.smallPartId)
+    const leftover = state.packs.find((pack) => !pack.cleared)!
+    expect(leftover.activated).toBe(false)
+    const leftoverUnit = state.monsters.find((unit) => unit.packId === leftover.id && unit.alive)!
+    const before = leftoverUnit.hp
+    const essenceBefore = state.essence[monster.id]
+    state.player.x = leftoverUnit.x
+    state.player.y = leftoverUnit.y
+    state = tick(state, 0.5, idle)
+    expect(state.monsters.find((unit) => unit.id === leftoverUnit.id)?.hp).toBe(before)
+    expect(state.essence[monster.id]).toBe(essenceBefore)
+    expect(state.packsCleared).toBe(game.rules.packsToClear)
+
+    let leaderRun = createRun(game, { rng: always(0), seedPacks: uniformPacks(monster.id, true) })
+    for (let i = 0; i < game.rules.packsToClear - 1; i++) {
+      leaderRun.packs[i]!.activated = true
+      for (const unit of leaderRun.monsters) {
+        if (unit.packId === i && unit.role === 'small') {
+          unit.hp = 0
+          unit.alive = false
+        }
+      }
+      leaderRun = resolveOffers(tick(leaderRun, 0, idle))
+      const spawned = leaderRun.monsters.find((unit) => unit.role === 'leader' && unit.packId === i && unit.alive)
+      if (spawned) {
+        const raw = structuredClone(leaderRun)
+        const live = raw.monsters.find((unit) => unit.id === spawned.id)!
+        live.hp = 0
+        live.alive = false
+        leaderRun = resolveOffers(tick(raw, 0, idle))
+      }
+    }
+    expect(leaderRun.packsCleared).toBe(game.rules.packsToClear - 1)
+    const third = structuredClone(leaderRun)
+    third.packs[game.rules.packsToClear - 1]!.activated = true
+    for (const unit of third.monsters) {
+      if (unit.packId === game.rules.packsToClear - 1 && unit.role === 'small') {
+        unit.hp = 0
+        unit.alive = false
+      }
+    }
+    leaderRun = resolveOffers(tick(third, 0, idle))
+    const leader = leaderRun.monsters.find((unit) => unit.role === 'leader' && unit.packId === game.rules.packsToClear - 1)!
+    const finish = structuredClone(leaderRun)
+    const liveLeader = finish.monsters.find((unit) => unit.id === leader.id)!
+    liveLeader.hp = 0
+    liveLeader.alive = false
+    leaderRun = tick(finish, 0, idle)
+    expect(leaderRun.packsCleared).toBe(game.rules.packsToClear)
+    expect(leaderRun.pendingOffer?.partId).toBe(monster.bigPartId)
+    expect(leaderRun.paused).toBe(true)
+  })
+
+  it('skips the offer dialog when the obtained part is already equipped, including queued offers', () => {
+    const game = data()
+    const monster = game.monsters[0]!
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(monster.id) })
+    state = resolvePartOffer(offer(state, monster.smallPartId), 'equip')
+    state = grantEssence(state, monster.id, game.rules.essenceThreshold)
+    expect(state.pendingOffer).toBeNull()
+    expect(state.paused).toBe(false)
+    expect(state.phase).toBe('play')
+    expect(state.notice).toContain(game.partsById[monster.smallPartId]!.name)
+
+    const other = game.parts.find((part) => part.id !== monster.smallPartId)!
+    state = offer(state, other.id)
+    state.offerQueue = [monster.smallPartId]
+    state = resolvePartOffer(state, 'discard')
+    expect(state.pendingOffer).toBeNull()
+    expect(state.paused).toBe(false)
+    expect(state.phase).toBe('play')
+    expect(state.player.slots[game.partsById[monster.smallPartId]!.slot]).toBe(monster.smallPartId)
   })
 })

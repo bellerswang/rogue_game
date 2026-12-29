@@ -394,6 +394,8 @@ export function createRun(data: GameData, options: CreateRunOptions = {}): RunSt
     essence,
     pendingOffer: null,
     offerQueue: [],
+    notice: null,
+    noticeSeq: 0,
     projectiles: [],
     zones: [],
     telegraphs: [],
@@ -411,14 +413,61 @@ export function createRun(data: GameData, options: CreateRunOptions = {}): RunSt
   return state
 }
 
+function engagedPackCount(state: RunState): number {
+  return state.packs.filter((pack) => pack.activated).length
+}
+
+function packIsEngaged(state: RunState, packId: number): boolean {
+  if (packId < 0) return true
+  return !!state.packs[packId]?.activated
+}
+
+function retreatUnclearedPacks(state: RunState): void {
+  if (state.mapIndex >= state.rules.mapCount) return
+  if (state.packsCleared < state.rules.packsToClear) return
+  for (const pack of state.packs) {
+    if (!pack.cleared) pack.activated = false
+  }
+}
+
+function isEquippedDuplicate(state: RunState, partId: string): boolean {
+  const part = state.data.partsById[partId]
+  if (!part) return false
+  return state.player.slots[part.slot] === part.id
+}
+
+function noteDuplicate(state: RunState, partId: string): void {
+  const part = state.data.partsById[partId]
+  state.notice = part ? `已有${part.name}` : '已有相同部位'
+  state.noticeSeq += 1
+}
+
+function presentOffer(state: RunState, partId: string): boolean {
+  if (!state.data.partsById[partId]) throw new Error(`unknown part ${partId}`)
+  if (isEquippedDuplicate(state, partId)) {
+    noteDuplicate(state, partId)
+    return false
+  }
+  state.pendingOffer = { partId }
+  state.paused = true
+  state.phase = 'offer'
+  return true
+}
+
 function queueOffer(state: RunState, partId: string): void {
   if (!state.data.partsById[partId]) throw new Error(`unknown part ${partId}`)
   if (state.pendingOffer) state.offerQueue.push(partId)
-  else {
-    state.pendingOffer = { partId }
-    state.paused = true
-    state.phase = 'offer'
+  else presentOffer(state, partId)
+}
+
+function resumeAfterOffer(state: RunState): void {
+  state.pendingOffer = null
+  while (state.offerQueue.length > 0) {
+    const partId = state.offerQueue.shift()!
+    if (presentOffer(state, partId)) return
   }
+  state.paused = false
+  state.phase = state.player.hp <= 0 ? 'defeat' : 'play'
 }
 
 function checkEssenceThresholds(state: RunState): void {
@@ -433,6 +482,7 @@ function checkEssenceThresholds(state: RunState): void {
 }
 
 function grantEssence(state: RunState, monster: MonsterState): void {
+  if (!packIsEngaged(state, monster.packId)) return
   const amount = monster.essencePerKill
   if (amount <= 0) return
   state.essence[monster.defId] = (state.essence[monster.defId] ?? 0) + amount
@@ -450,7 +500,7 @@ function grantEssence(state: RunState, monster: MonsterState): void {
 }
 
 function livingEnemies(state: RunState): MonsterState[] {
-  return state.monsters.filter((m) => m.alive && m.hp > 0)
+  return state.monsters.filter((m) => m.alive && m.hp > 0 && packIsEngaged(state, m.packId))
 }
 
 function applyStatus(target: { statuses: StatusInstance[] }, spec: StatusSpec, source: Faction): void {
@@ -497,6 +547,7 @@ function hurtPlayer(
 
 function hurtEnemy(state: RunState, enemy: MonsterState, amount: number): void {
   if (!enemy.alive) return
+  if (!packIsEngaged(state, enemy.packId)) return
   const dummy = { hp: enemy.hp, shield: 0, dashInvulnerable: 0, hitProtect: 0 }
   const result = applyDamage(dummy, amount, 'direct')
   enemy.hp = dummy.hp
@@ -1138,7 +1189,7 @@ function processDeaths(state: RunState): void {
     monster.statuses = []
     addFloat(state, monster.x, monster.y, '击破', '#fff')
     if (monster.role === 'small') grantEssence(state, monster)
-    if (monster.role === 'leader') {
+    if (monster.role === 'leader' && packIsEngaged(state, monster.packId)) {
       const def = state.data.monstersById[monster.defId]
       if (def) queueOffer(state, def.bigPartId)
     }
@@ -1151,7 +1202,7 @@ function processDeaths(state: RunState): void {
   checkEssenceThresholds(state)
 
   for (const pack of state.packs) {
-    if (pack.cleared) continue
+    if (pack.cleared || !pack.activated) continue
     const smallsAlive = state.monsters.some((m) => m.packId === pack.id && m.role === 'small' && m.alive)
     if (smallsAlive) continue
     if (!pack.leaderRolled) {
@@ -1173,6 +1224,7 @@ function processDeaths(state: RunState): void {
   if (state.mapIndex < state.rules.mapCount && state.packsCleared >= state.rules.packsToClear) {
     state.exitOpen = true
   }
+  retreatUnclearedPacks(state)
 }
 
 function updateOrbs(state: RunState, dt: number): void {
@@ -1247,16 +1299,7 @@ export function resolvePartOffer(state: RunState, choice: 'equip' | 'discard'): 
     syncSkillHud(next)
     addFloat(next, next.player.x, next.player.y - 1, `装备 ${part.name}`, part.pixels.color)
   }
-  next.pendingOffer = null
-  if (next.offerQueue.length > 0) {
-    const partId = next.offerQueue.shift()!
-    next.pendingOffer = { partId }
-    next.paused = true
-    next.phase = 'offer'
-  } else {
-    next.paused = false
-    next.phase = next.player.hp <= 0 ? 'defeat' : 'play'
-  }
+  resumeAfterOffer(next)
   return next
 }
 
@@ -1275,6 +1318,7 @@ export function tick(state: RunState, dt: number, input: InputFrame): RunState {
 
   for (const pack of next.packs) {
     if (pack.activated) continue
+    if (engagedPackCount(next) >= next.rules.packsToClear) break
     if (dist(next.player.x, next.player.y, pack.x, pack.y) <= next.data.tuning.packActivateRange) {
       pack.activated = true
       for (const monster of next.monsters) {
@@ -1294,7 +1338,7 @@ export function tick(state: RunState, dt: number, input: InputFrame): RunState {
       if (!monster.alive) continue
       monster.hitFlash = Math.max(0, monster.hitFlash - dt)
       if (monster.role === 'small') updateSmall(next, monster, dt)
-      else updateCaster(next, monster, dt)
+      else if (packIsEngaged(next, monster.packId)) updateCaster(next, monster, dt)
     }
     separateBodies(next)
     updateProjectiles(next, dt)

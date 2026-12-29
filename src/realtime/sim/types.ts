@@ -397,6 +397,8 @@ export interface RunState {
   essence: Record<string, number>
   pendingOffer: { partId: string } | null
   offerQueue: string[]
+  notice: string | null
+  noticeSeq: number
   projectiles: ProjectileState[]
   zones: ZoneState[]
   telegraphs: TelegraphState[]
