@@ -628,6 +628,7 @@ export function renderWorld(
   ctx.strokeRect(wallA.x, wallA.y, wallB.x - wallA.x, wallB.y - wallA.y)
 
   for (const pack of state.packs) {
+    if (pack.retreated) continue
     const c = worldToScreen(pack.x, pack.y, layout)
     if (pack.clueKind === 'nest') drawNest(ctx, c.x, c.y + tile * 0.15, tile)
     const def = state.data.monstersById[pack.monsterId]
@@ -767,6 +768,7 @@ export function drawMinimap(canvas: HTMLCanvasElement, state: RunState): void {
   const sx = (w - 8) / state.mapWidth
   const sy = (h - 8) / state.mapHeight
   for (const pack of state.packs) {
+    if (pack.retreated) continue
     const def = state.data.monstersById[pack.monsterId]
     ctx.fillStyle = pack.cleared ? '#7dcea0' : (def?.color ?? '#fff')
     ctx.beginPath()

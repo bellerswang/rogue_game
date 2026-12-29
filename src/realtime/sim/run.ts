@@ -358,6 +358,7 @@ function buildMap(state: RunState, seedPacks?: PackSeed[]): void {
       y: center.y,
       activated: false,
       cleared: false,
+      retreated: false,
       leaderRolled: false,
     })
     for (let n = 0; n < def.packSize; n++) {
@@ -422,12 +423,29 @@ function packIsEngaged(state: RunState, packId: number): boolean {
   return !!state.packs[packId]?.activated
 }
 
-function retreatUnclearedPacks(state: RunState): void {
-  if (state.mapIndex >= state.rules.mapCount) return
-  if (state.packsCleared < state.rules.packsToClear) return
+function retreatOtherPacks(state: RunState): boolean {
+  if (state.mapIndex >= state.rules.mapCount) return false
+  if (engagedPackCount(state) < state.rules.packsToClear && state.packsCleared < state.rules.packsToClear) return false
+  let retreatedAny = false
   for (const pack of state.packs) {
-    if (!pack.cleared) pack.activated = false
+    if (pack.cleared || pack.activated || pack.retreated) continue
+    pack.retreated = true
+    pack.activated = false
+    retreatedAny = true
+    for (const monster of state.monsters) {
+      if (monster.packId !== pack.id || !monster.alive) continue
+      monster.alive = false
+      monster.hp = 0
+      monster.looted = true
+      monster.statuses = []
+    }
   }
+  return retreatedAny
+}
+
+function announceRetreat(state: RunState): void {
+  state.notice = '其余怪堆已撤离'
+  state.noticeSeq += 1
 }
 
 function isEquippedDuplicate(state: RunState, partId: string): boolean {
@@ -1224,7 +1242,7 @@ function processDeaths(state: RunState): void {
   if (state.mapIndex < state.rules.mapCount && state.packsCleared >= state.rules.packsToClear) {
     state.exitOpen = true
   }
-  retreatUnclearedPacks(state)
+  if (retreatOtherPacks(state)) announceRetreat(state)
 }
 
 function updateOrbs(state: RunState, dt: number): void {
@@ -1331,6 +1349,7 @@ export function tick(state: RunState, dt: number, input: InputFrame): RunState {
       }
     }
   }
+  let retreatedNow = retreatOtherPacks(next)
 
   if (dt > 0) {
     updatePlayer(next, dt, input)
@@ -1357,6 +1376,7 @@ export function tick(state: RunState, dt: number, input: InputFrame): RunState {
   }
 
   processDeaths(next)
+  if (retreatedNow) announceRetreat(next)
 
   if (next.player.hp <= 0) {
     next.phase = 'defeat'

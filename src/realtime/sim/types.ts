@@ -314,6 +314,7 @@ export interface PackState {
   y: number
   activated: boolean
   cleared: boolean
+  retreated: boolean
   leaderRolled: boolean
 }
 

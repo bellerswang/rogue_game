@@ -564,14 +564,15 @@ describe('pack cap and duplicate parts', () => {
     }
     state = tick(state, 0.016, idle)
     expect(state.packs.filter((pack) => pack.activated)).toHaveLength(game.rules.packsToClear)
-    const blocked = state.packs.find((pack) => !pack.activated)!
-    const victim = state.monsters.find((monster) => monster.packId === blocked.id)!
-    const hp = victim.hp
-    state.player.x = victim.x
-    state.player.y = victim.y
+    const blocked = state.packs.find((pack) => pack.retreated)!
+    expect(blocked).toBeTruthy()
+    expect(state.monsters.some((monster) => monster.packId === blocked.id && monster.alive)).toBe(false)
+    expect(state.packsCleared).toBe(0)
+    expect(state.notice).toBe('其余怪堆已撤离')
+    const essence = { ...state.essence }
     state = tick(state, 0.5, idle)
-    expect(state.monsters.find((monster) => monster.id === victim.id)?.hp).toBe(hp)
-    expect(state.packs.find((pack) => pack.id === blocked.id)?.activated).toBe(false)
+    expect(state.essence).toEqual(essence)
+    expect(state.packsCleared).toBe(0)
   })
 
   it('retreats leftover packs after the third clear and still grants that pack reward', () => {
@@ -583,14 +584,11 @@ describe('pack cap and duplicate parts', () => {
     expect(state.exitOpen).toBe(true)
     expect(state.player.slots[game.partsById[monster.smallPartId]!.slot]).toBe(monster.smallPartId)
     const leftover = state.packs.find((pack) => !pack.cleared)!
-    expect(leftover.activated).toBe(false)
-    const leftoverUnit = state.monsters.find((unit) => unit.packId === leftover.id && unit.alive)!
-    const before = leftoverUnit.hp
+    expect(leftover.retreated).toBe(true)
+    expect(state.monsters.some((unit) => unit.packId === leftover.id && unit.alive)).toBe(false)
+    expect(state.notice).toBe('其余怪堆已撤离')
     const essenceBefore = state.essence[monster.id]
-    state.player.x = leftoverUnit.x
-    state.player.y = leftoverUnit.y
     state = tick(state, 0.5, idle)
-    expect(state.monsters.find((unit) => unit.id === leftoverUnit.id)?.hp).toBe(before)
     expect(state.essence[monster.id]).toBe(essenceBefore)
     expect(state.packsCleared).toBe(game.rules.packsToClear)
 
@@ -653,5 +651,6 @@ describe('pack cap and duplicate parts', () => {
     expect(state.paused).toBe(false)
     expect(state.phase).toBe('play')
     expect(state.player.slots[game.partsById[monster.smallPartId]!.slot]).toBe(monster.smallPartId)
+    expect(state.noticeSeq).toBeGreaterThan(0)
   })
 })

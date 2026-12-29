@@ -269,14 +269,18 @@ function showOffer(run: RunState): void {
   document.getElementById('equip-btn')!.onclick = () => {
     if (!state || offerLock || !state.pendingOffer) return
     const name = state.data.partsById[state.pendingOffer.partId]?.name
+    const prevNotice = state.noticeSeq
     state = resolvePartOffer(state, 'equip')
-    if (name) showBanner(`已装备 ${name}`)
+    if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
+    else if (name) showBanner(`已装备 ${name}`)
     showOffer(state)
     syncHud(state)
   }
   document.getElementById('discard-btn')!.onclick = () => {
     if (!state || offerLock) return
+    const prevNotice = state.noticeSeq
     state = resolvePartOffer(state, 'discard')
+    if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
     showOffer(state)
     syncHud(state)
   }
@@ -386,8 +390,10 @@ function frame(now: number): void {
       if (state?.pendingOffer) {
         offerLock = false
         const name = state.pendingOffer ? state.data.partsById[state.pendingOffer.partId]?.name : undefined
+        const prevNotice = state.noticeSeq
         state = resolvePartOffer(state, 'equip')
-        if (name) showBanner(`已装备 ${name}`)
+        if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
+        else if (name) showBanner(`已装备 ${name}`)
         showOffer(state)
         syncHud(state)
       }
@@ -395,7 +401,9 @@ function frame(now: number): void {
     discard: () => {
       if (state?.pendingOffer) {
         offerLock = false
+        const prevNotice = state.noticeSeq
         state = resolvePartOffer(state, 'discard')
+        if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
         showOffer(state)
         syncHud(state)
       }
