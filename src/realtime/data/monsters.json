@@ -1,0 +1,180 @@
+[
+  {
+    "id": "poison_frog",
+    "name": "毒蛙",
+    "color": "#6BBE45",
+    "packSize": 5,
+    "essencePerKill": 4,
+    "hp": 14,
+    "speed": 3,
+    "attack": 2,
+    "behavior": "hop",
+    "smallPartId": "frog_gland",
+    "bigPartId": "frog_sac",
+    "leader": {
+      "name": "毒蛙王",
+      "hp": 72,
+      "speed": 3,
+      "attack": 3,
+      "moves": [
+        {
+          "type": "projectile",
+          "windup": 0.8,
+          "cooldown": 3,
+          "damage": 4,
+          "count": 1,
+          "spread": 0,
+          "speed": 7,
+          "range": 9,
+          "radius": 0.4,
+          "status": {
+            "type": "poison",
+            "damage": 1,
+            "interval": 1,
+            "duration": 3
+          }
+        },
+        {
+          "type": "zone",
+          "windup": 1.1,
+          "cooldown": 6,
+          "damage": 2,
+          "radius": 2,
+          "duration": 4,
+          "tickInterval": 1,
+          "status": {
+            "type": "poison",
+            "damage": 1,
+            "interval": 1,
+            "duration": 3
+          },
+          "range": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "shell_beetle",
+    "name": "甲虫",
+    "color": "#8C6A3F",
+    "packSize": 4,
+    "essencePerKill": 5,
+    "hp": 22,
+    "speed": 2,
+    "attack": 3,
+    "behavior": "chase",
+    "smallPartId": "beetle_shell",
+    "bigPartId": "beetle_fortress",
+    "leader": {
+      "name": "铁壳甲虫王",
+      "hp": 70,
+      "speed": 2,
+      "attack": 4,
+      "moves": [
+        {
+          "type": "slam",
+          "windup": 1.2,
+          "cooldown": 4,
+          "damage": 7,
+          "radius": 2.2
+        },
+        {
+          "type": "charge",
+          "windup": 0.9,
+          "cooldown": 5,
+          "damage": 6,
+          "distance": 6,
+          "speed": 12,
+          "width": 1.2
+        }
+      ]
+    }
+  },
+  {
+    "id": "bat",
+    "name": "蝙蝠",
+    "color": "#7A5AA6",
+    "packSize": 5,
+    "essencePerKill": 4,
+    "hp": 12,
+    "speed": 7,
+    "attack": 2,
+    "behavior": "swoop",
+    "smallPartId": "bat_wing",
+    "bigPartId": "bat_dive",
+    "leader": {
+      "name": "夜翼蝠王",
+      "hp": 64,
+      "speed": 6,
+      "attack": 3,
+      "moves": [
+        {
+          "type": "charge",
+          "windup": 0.6,
+          "cooldown": 2.5,
+          "damage": 4,
+          "distance": 7,
+          "speed": 14,
+          "width": 1
+        },
+        {
+          "type": "projectile",
+          "windup": 0.7,
+          "cooldown": 4,
+          "damage": 3,
+          "count": 3,
+          "spread": 20,
+          "speed": 8,
+          "range": 9,
+          "radius": 0.3
+        }
+      ]
+    }
+  },
+  {
+    "id": "fire_lizard",
+    "name": "火蜥",
+    "color": "#E0632F",
+    "packSize": 5,
+    "essencePerKill": 4,
+    "hp": 16,
+    "speed": 4,
+    "attack": 3,
+    "behavior": "spit",
+    "smallPartId": "lizard_scale",
+    "bigPartId": "lizard_breath",
+    "leader": {
+      "name": "炎冠火蜥王",
+      "hp": 80,
+      "speed": 4,
+      "attack": 4,
+      "moves": [
+        {
+          "type": "cone",
+          "windup": 0.9,
+          "cooldown": 3.5,
+          "damage": 5,
+          "range": 4,
+          "angle": 60,
+          "status": {
+            "type": "burn",
+            "damage": 1,
+            "interval": 1,
+            "duration": 3
+          }
+        },
+        {
+          "type": "projectile",
+          "windup": 0.7,
+          "cooldown": 3,
+          "damage": 4,
+          "count": 1,
+          "spread": 0,
+          "speed": 9,
+          "range": 10,
+          "radius": 0.4
+        }
+      ]
+    }
+  }
+]

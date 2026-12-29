@@ -1,0 +1,51 @@
+{
+  "name": "聚合巢主",
+  "hp": 450,
+  "speed": 3,
+  "attack": 3,
+  "moves": [
+    {
+      "type": "slam",
+      "windup": 1.1,
+      "cooldown": 4,
+      "damage": 6,
+      "radius": 3
+    },
+    {
+      "type": "charge",
+      "windup": 0.8,
+      "cooldown": 5,
+      "damage": 5,
+      "distance": 8,
+      "speed": 13,
+      "width": 1.4
+    },
+    {
+      "type": "projectile",
+      "windup": 1.0,
+      "cooldown": 4.5,
+      "damage": 3,
+      "count": 5,
+      "spread": 18,
+      "speed": 7,
+      "range": 12,
+      "radius": 0.4
+    },
+    {
+      "type": "zone",
+      "windup": 1.2,
+      "cooldown": 7,
+      "damage": 2,
+      "radius": 2.2,
+      "duration": 4,
+      "tickInterval": 1,
+      "status": {
+        "type": "poison",
+        "damage": 1,
+        "interval": 1,
+        "duration": 2
+      },
+      "range": 8
+    }
+  ]
+}
