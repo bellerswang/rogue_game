@@ -1,6 +1,6 @@
 import './style.css'
 import { loadDefaultData } from './loadDefault'
-import { cameraTarget, drawMinimap, drawPartIcon, partById, renderWorld, slotLabel, type ViewLayout } from './render'
+import { cameraTarget, clampCamera, drawMinimap, drawPartIcon, partById, renderWorld, slotLabel, type ViewLayout } from './render'
 import { createRun, currentActiveSkill, requestLeave, resolvePartOffer, tick, type RunState } from './sim'
 import type { SlotId } from './sim/types'
 
@@ -8,7 +8,6 @@ const data = loadDefaultData()
 const app = document.getElementById('app')!
 
 app.innerHTML = `
-  <canvas id="view"></canvas>
   <div class="hud hidden" id="hud">
     <div class="hud-row">
       <div class="map-wrap" id="map-text">第1图</div>
@@ -24,16 +23,18 @@ app.innerHTML = `
       </div>
     </div>
     <div class="essence" id="essence"></div>
-    <div class="slots" id="slots"></div>
+    <div class="hud-bottom">
+      <div class="slots" id="slots"></div>
+      <canvas class="minimap" id="minimap" width="48" height="28"></canvas>
+    </div>
     <div class="boss-bar hidden" id="boss-bar">
       <b id="boss-name">首领</b>
       <div class="bar"><span id="boss-hp"></span></div>
     </div>
   </div>
-  <canvas class="minimap hidden" id="minimap" width="72" height="100"></canvas>
+  <canvas id="view"></canvas>
   <button class="skill-btn hidden" id="skill-btn" type="button">技能</button>
   <div class="banner hidden" id="banner"></div>
-  <div class="overview hidden" id="overview"></div>
   <div class="overlay" id="title">
     <div class="card">
       <h1>实时吸收</h1>
@@ -53,7 +54,6 @@ const titleEl = document.getElementById('title')!
 const offerEl = document.getElementById('offer')!
 const endEl = document.getElementById('end')!
 const bannerEl = document.getElementById('banner')!
-const overviewEl = document.getElementById('overview')!
 const essenceEl = document.getElementById('essence')!
 const slotsEl = document.getElementById('slots')!
 const hudEl = document.getElementById('hud')!
@@ -66,7 +66,7 @@ let last = 0
 let camX = data.tuning.spawn.x
 let camY = data.tuning.spawn.y
 let bannerTimer = 0
-let overviewTimer = 0
+let overviewActive = false
 let offerLock = false
 
 const keys = new Set<string>()
@@ -79,8 +79,9 @@ let skillHeld = false
 
 function resize(): void {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
-  canvas.width = Math.floor(window.innerWidth * dpr)
-  canvas.height = Math.floor(window.innerHeight * dpr)
+  const rect = canvas.getBoundingClientRect()
+  canvas.width = Math.floor(Math.max(1, rect.width) * dpr)
+  canvas.height = Math.floor(Math.max(1, rect.height) * dpr)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 window.addEventListener('resize', resize)
@@ -99,26 +100,16 @@ function showBanner(text: string): void {
   bannerTimer = 1.8
 }
 
-function showOverview(run: RunState): void {
-  if (run.mapIndex >= run.rules.mapCount) {
-    overviewEl.classList.add('hidden')
-    overviewTimer = 0
-    return
+function beginOverview(run: RunState): void {
+  overviewActive = run.mapIndex < run.rules.mapCount
+  if (overviewActive) {
+    camX = run.mapWidth / 2
+    camY = run.mapHeight / 2
   }
-  const rows = run.packs
-    .map((pack, i) => {
-      const def = run.data.monstersById[pack.monsterId]
-      const clue = pack.clue
-        ? pack.clueKind === 'nest'
-          ? ' · 头目迹象（巢穴，头目概率更高）'
-          : ' · 头目迹象（巨体，头目概率更高）'
-        : ''
-      return `<li>${i + 1}. ${def?.name ?? pack.monsterId}${clue}</li>`
-    })
-    .join('')
-  overviewEl.innerHTML = `<h3>第 ${run.mapIndex + 1} 张地图 · 怪堆一览</h3><ul>${rows}</ul>`
-  overviewEl.classList.remove('hidden')
-  overviewTimer = 3.2
+}
+
+function endOverview(): void {
+  overviewActive = false
 }
 
 function startRun(): void {
@@ -131,11 +122,10 @@ function startRun(): void {
   endEl.classList.add('hidden')
   offerEl.classList.add('hidden')
   hudEl.classList.remove('hidden')
-  minimapEl.classList.remove('hidden')
-  skillBtn.classList.remove('hidden')
+  skillBtn.classList.add('hidden')
   resetStick()
-  showOverview(state)
-  showBanner('第 1 张地图')
+  resize()
+  beginOverview(state)
 }
 
 function restart(): void {
@@ -158,20 +148,23 @@ function inputFrame() {
   return { moveX, moveY, skill }
 }
 
-function layoutFor(w: number, h: number): ViewLayout {
-  const hudH = hudEl.classList.contains('hidden') ? 0 : hudEl.getBoundingClientRect().height
-  const bottomPad = 96 + 8
-  const playTop = hudH
-  const playBottom = h - bottomPad
-  const playH = Math.max(180, playBottom - playTop)
-  const tile = Math.max(28, Math.min(w, playH) / data.tuning.viewTiles)
+function layoutFor(run: RunState): ViewLayout {
+  const rect = canvas.getBoundingClientRect()
+  const w = rect.width
+  const h = rect.height
+  if (overviewActive) {
+    const tile = Math.min((w - 16) / run.mapWidth, (h - 16) / run.mapHeight)
+    return { camX: run.mapWidth / 2, camY: run.mapHeight / 2, viewW: w, viewH: h, originX: w / 2, originY: h / 2, tile }
+  }
+  const tile = Math.max(22, w / data.tuning.viewTiles)
+  const cam = clampCamera(camX, camY, run.mapWidth, run.mapHeight, w, h, tile)
   return {
-    camX,
-    camY,
+    camX: cam.x,
+    camY: cam.y,
     viewW: w,
     viewH: h,
     originX: w / 2,
-    originY: playTop + playH / 2,
+    originY: h / 2,
     tile,
   }
 }
@@ -221,12 +214,14 @@ function syncHud(run: RunState): void {
     .join('')
 
   const boss = run.monsters.find((m) => m.role === 'boss' && m.alive)
+  const onBoss = run.mapIndex >= run.rules.mapCount
   bossBarEl.classList.toggle('hidden', !boss)
+  minimapEl.classList.toggle('hidden', onBoss)
   if (boss) {
     document.getElementById('boss-name')!.textContent = `${boss.name}  ${boss.hp}/${boss.maxHp}`
     ;(document.getElementById('boss-hp') as HTMLSpanElement).style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`
   }
-  drawMinimap(minimapEl, run)
+  if (!onBoss) drawMinimap(minimapEl, run)
 }
 
 function showOffer(run: RunState): void {
@@ -244,13 +239,13 @@ function showOffer(run: RunState): void {
   offerEl.innerHTML = `
     <div class="card">
       <h2>获得部位：${part.name}</h2>
-      <p>${part.desc}</p>
       <div class="compare">
         <div class="part-box">
           <h3>新部位 · ${slotLabel(part.slot)}</h3>
           <canvas class="swatch" id="new-part" width="56" height="56"></canvas>
           <div>${part.name}</div>
           <p>${part.kind === 'active' ? '主动' : '被动'} · ${part.tier === 'big' ? '大能力' : '小能力'}</p>
+          <p>${part.desc}</p>
         </div>
         <div class="part-box">
           <h3>${current ? '将替换' : '当前空槽'} · ${slotLabel(part.slot)}</h3>
@@ -260,7 +255,7 @@ function showOffer(run: RunState): void {
         </div>
       </div>
       <div class="actions">
-        <button class="primary" id="equip-btn" type="button">装上</button>
+        <button class="primary" id="equip-btn" type="button">${current ? '替换' : '装上'}</button>
         <button class="ghost" id="discard-btn" type="button">放弃</button>
       </div>
     </div>
@@ -329,51 +324,56 @@ function frame(now: number): void {
   requestAnimationFrame(frame)
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016)
   last = now
-  const w = window.innerWidth
-  const h = window.innerHeight
+  const rect = canvas.getBoundingClientRect()
+  const w = rect.width
+  const h = rect.height
 
   if (running && state) {
     const prevMap = state.mapIndex
     const prevOffer = state.pendingOffer?.partId ?? null
     const prevPhase = state.phase
-    if (state.phase === 'play') {
-      state = tick(state, dt, inputFrame())
+    const input = inputFrame()
+    if (overviewActive && (Math.hypot(input.moveX, input.moveY) > 0.2 || input.skill)) endOverview()
+    if (state.phase === 'play' && !overviewActive) {
+      state = tick(state, dt, input)
     }
     if (state.mapIndex !== prevMap) {
       resetStick()
-      camX = state.player.x
-      camY = state.player.y
       if (state.mapIndex >= data.rules.mapCount) {
-        overviewEl.classList.add('hidden')
+        endOverview()
+        camX = state.player.x
+        camY = state.player.y
         showBanner(`${state.data.boss.name}出现了`)
       } else {
-        showOverview(state)
-        showBanner(`第 ${state.mapIndex + 1} 张地图`)
+        beginOverview(state)
       }
     }
     if ((state.pendingOffer?.partId ?? null) !== prevOffer) showOffer(state)
     if ((state.phase === 'defeat' || state.phase === 'victory') && prevPhase === 'play') showEnd(state)
     if (state.phase === 'defeat' || state.phase === 'victory') resetStick()
 
-    const target = cameraTarget(state)
-    const lerp = 1 - Math.exp(-data.tuning.cameraLerp * dt)
-    camX += (target.x - camX) * lerp
-    camY += (target.y - camY) * lerp
-    const layout = layoutFor(w, h)
-    renderWorld(ctx, state, layout)
-    if (state.phase === 'play') drawStick()
+    if (!overviewActive) {
+      const target = cameraTarget(state)
+      const lerp = 1 - Math.exp(-data.tuning.cameraLerp * dt)
+      camX += (target.x - camX) * lerp
+      camY += (target.y - camY) * lerp
+      const tile = Math.max(22, w / data.tuning.viewTiles)
+      const clamped = clampCamera(camX, camY, state.mapWidth, state.mapHeight, w, h, tile)
+      camX = clamped.x
+      camY = clamped.y
+    }
+    const layout = layoutFor(state)
+    renderWorld(ctx, state, layout, overviewActive)
+    skillBtn.classList.toggle('hidden', overviewActive || state.phase !== 'play')
+    if (state.phase === 'play' && !overviewActive) drawStick()
     syncHud(state)
     if (bannerTimer > 0) {
       bannerTimer -= dt
       if (bannerTimer <= 0) bannerEl.classList.add('hidden')
     }
-    if (overviewTimer > 0) {
-      overviewTimer -= dt
-      if (overviewTimer <= 0) overviewEl.classList.add('hidden')
-    }
   } else {
     ctx.fillStyle = '#120f0c'
-    ctx.fillRect(0, 0, w, h)
+    ctx.fillRect(0, 0, Math.max(1, w), Math.max(1, h))
   }
 
   ;(window as unknown as { __realtime?: unknown }).__realtime = {
@@ -401,6 +401,7 @@ function frame(now: number): void {
     leave: () => {
       if (state) state = requestLeave(state)
     },
+    endOverview: () => endOverview(),
     offer: (partId: string) => {
       if (!state) return
       state.pendingOffer = { partId }
@@ -448,9 +449,14 @@ function onPointerDown(e: PointerEvent): void {
     return
   }
   if (target.closest('button') || target.closest('.overlay') || target.closest('.hud')) return
+  if (overviewActive) {
+    endOverview()
+    return
+  }
   if (stickId === null) {
     stickId = e.pointerId
-    stickOrigin = { x: e.clientX, y: e.clientY }
+    const rect = canvas.getBoundingClientRect()
+    stickOrigin = { x: e.clientX - rect.left, y: e.clientY - rect.top }
     stickVec = { x: 0, y: 0 }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, role: 'move' })
     try {
@@ -463,8 +469,9 @@ function onPointerDown(e: PointerEvent): void {
 
 function onPointerMove(e: PointerEvent): void {
   if (stickId !== e.pointerId) return
-  const dx = e.clientX - stickOrigin.x
-  const dy = e.clientY - stickOrigin.y
+  const rect = canvas.getBoundingClientRect()
+  const dx = e.clientX - rect.left - stickOrigin.x
+  const dy = e.clientY - rect.top - stickOrigin.y
   const max = data.tuning.joystickRadiusPx
   const mag = Math.hypot(dx, dy)
   if (mag < max * data.tuning.joystickDeadzone) {

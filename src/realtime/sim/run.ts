@@ -703,6 +703,36 @@ function updatePlayer(state: RunState, dt: number, input: InputFrame): void {
   syncSkillHud(state)
 }
 
+function separateBodies(state: RunState): void {
+  const units = state.monsters.filter((m) => m.alive)
+  for (let i = 0; i < units.length; i++) {
+    const a = units[i]!
+    const minPlayer = state.player.radius + a.radius
+    const pd = dist(a.x, a.y, state.player.x, state.player.y)
+    if (pd < minPlayer) {
+      const dir = pd < 1e-4 ? { x: 1, y: 0 } : norm(a.x - state.player.x, a.y - state.player.y)
+      const push = (minPlayer - pd) * 0.94
+      const next = clampToMap(state, a.x + dir.x * push, a.y + dir.y * push, a.radius)
+      a.x = next.x
+      a.y = next.y
+    }
+    for (let j = i + 1; j < units.length; j++) {
+      const b = units[j]!
+      const minD = (a.radius + b.radius) * 0.92
+      const d = dist(a.x, a.y, b.x, b.y)
+      if (d >= minD) continue
+      const dir = d < 1e-4 ? { x: 1, y: 0 } : norm(a.x - b.x, a.y - b.y)
+      const push = (minD - d) * 0.5
+      const na = clampToMap(state, a.x + dir.x * push, a.y + dir.y * push, a.radius)
+      const nb = clampToMap(state, b.x - dir.x * push, b.y - dir.y * push, b.radius)
+      a.x = na.x
+      a.y = na.y
+      b.x = nb.x
+      b.y = nb.y
+    }
+  }
+}
+
 function moveToward(state: RunState, m: MonsterState, tx: number, ty: number, dt: number, speed = m.speed): void {
   const dir = norm(tx - m.x, ty - m.y)
   const next = clampToMap(state, m.x + dir.x * speed * dt, m.y + dir.y * speed * dt, m.radius)
@@ -1266,6 +1296,7 @@ export function tick(state: RunState, dt: number, input: InputFrame): RunState {
       if (monster.role === 'small') updateSmall(next, monster, dt)
       else updateCaster(next, monster, dt)
     }
+    separateBodies(next)
     updateProjectiles(next, dt)
     updateZones(next, dt)
     tickStatuses(next, next.player, dt, true)

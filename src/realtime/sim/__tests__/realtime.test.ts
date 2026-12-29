@@ -497,3 +497,50 @@ describe('pause, death and boss victory', () => {
     expect(state.player.hp).toBe(game.rules.skeleton.hp)
   })
 })
+
+describe('body separation', () => {
+  it('pushes a monster off the player center instead of stacking there', () => {
+    const game = data()
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(game.monsters[0]!.id) })
+    const monster = state.monsters[0]!
+    monster.x = state.player.x
+    monster.y = state.player.y
+    for (const pack of state.packs) pack.activated = true
+    state = advance(state, 0.35)
+    const after = state.monsters.find((m) => m.id === monster.id)!
+    const dist = Math.hypot(after.x - state.player.x, after.y - state.player.y)
+    expect(dist).toBeGreaterThan(state.player.radius)
+  })
+
+  it('softly separates overlapping monsters', () => {
+    const game = data()
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks(game.monsters[0]!.id) })
+    const a = state.monsters[0]!
+    const b = state.monsters[1]!
+    a.x = state.player.x + 4
+    a.y = state.player.y
+    b.x = a.x
+    b.y = a.y
+    for (const pack of state.packs) pack.activated = true
+    state = advance(state, 0.35)
+    const afterA = state.monsters.find((m) => m.id === a.id)!
+    const afterB = state.monsters.find((m) => m.id === b.id)!
+    const dist = Math.hypot(afterA.x - afterB.x, afterA.y - afterB.y)
+    expect(dist).toBeGreaterThan((afterA.radius + afterB.radius) * 0.45)
+  })
+
+  it('keeps a pile of monsters from covering the player center', () => {
+    const game = data()
+    let state = createRun(game, { rng: always(0.99), seedPacks: uniformPacks('bat') })
+    for (const monster of state.monsters) {
+      monster.x = state.player.x
+      monster.y = state.player.y
+    }
+    for (const pack of state.packs) pack.activated = true
+    state = advance(state, 0.4)
+    for (const monster of state.monsters.filter((m) => m.alive && m.packId === 0)) {
+      const dist = Math.hypot(monster.x - state.player.x, monster.y - state.player.y)
+      expect(dist).toBeGreaterThan(state.player.radius + monster.radius * 0.7)
+    }
+  })
+})

@@ -29,28 +29,28 @@ html, body {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 canvas#view {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
   display: block;
   image-rendering: pixelated;
   touch-action: none;
 }
 
 .hud {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  position: relative;
+  flex: 0 0 auto;
+  padding: calc(3px + env(safe-area-inset-top)) 6px 3px;
   pointer-events: none;
   display: grid;
-  gap: 4px;
-  background: linear-gradient(to bottom, rgba(10, 8, 6, 0.92), rgba(10, 8, 6, 0.55) 78%, rgba(10, 8, 6, 0));
+  gap: 2px;
+  background: #120f0c;
 }
 
 .hud-row {
@@ -63,13 +63,13 @@ canvas#view {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 4px 6px;
+  padding: 2px 5px;
   min-width: 0;
 }
 
 .hp-wrap { flex: 1; }
-.skill-wrap { width: 108px; }
-.pack-wrap, .map-wrap { width: 72px; text-align: center; font-size: 12px; line-height: 1.25; }
+.skill-wrap { width: 100px; }
+.pack-wrap, .map-wrap { width: 64px; text-align: center; font-size: 11px; line-height: 1.2; }
 
 .bar {
   height: 8px;
@@ -89,36 +89,40 @@ canvas#view {
 .bar.cd > span { background: var(--accent); }
 .bar.empty > span { width: 0 !important; }
 
-.hp-text, .skill-text { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.hp-text, .skill-text { font-size: 10px; color: var(--muted); margin-top: 1px; }
 
 .essence {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 3px;
 }
 .ess {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 3px 5px 4px;
+  border-radius: 7px;
+  padding: 2px 4px 3px;
   font-size: 10px;
 }
-.ess b { display: block; font-size: 11px; margin-bottom: 2px; }
+.ess b { display: block; font-size: 10px; margin-bottom: 1px; }
 
 .slots {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 3px;
 }
 .slot {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 3px 6px;
-  font-size: 12px;
-  min-height: 28px;
+  border-radius: 7px;
+  padding: 1px 5px;
+  font-size: 11px;
+  min-height: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
 }
-.slot small { color: var(--muted); display: block; font-size: 10px; }
+.slot small { color: var(--muted); font-size: 10px; }
 
 .boss-bar {
   background: var(--panel);
@@ -130,16 +134,20 @@ canvas#view {
 .boss-bar .bar { height: 9px; }
 .boss-bar .bar > span { background: #d4a017; }
 
+.hud-bottom {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.hud-bottom .slots { flex: 1; }
 .minimap {
-  position: absolute;
-  left: 8px;
-  top: calc(124px + env(safe-area-inset-top));
-  width: 72px;
-  height: 100px;
-  background: rgba(12, 10, 8, 0.82);
+  width: 48px;
+  height: 28px;
+  background: #1a1510;
   border: 1px solid var(--line);
   border-radius: 8px;
   pointer-events: none;
+  flex: 0 0 auto;
 }
 
 .skill-btn {
@@ -204,6 +212,7 @@ canvas#view {
   min-height: 120px;
 }
 .part-box h3 { margin: 0 0 6px; font-size: 15px; }
+.part-box p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; }
 .swatch {
   width: 56px;
   height: 56px;
@@ -211,9 +220,10 @@ canvas#view {
   margin-bottom: 6px;
 }
 
-.banner, .overview {
+.banner {
   position: absolute;
   left: 50%;
+  bottom: calc(108px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -223,13 +233,5 @@ canvas#view {
   font-size: 13px;
   max-width: calc(100% - 24px);
 }
-.banner { top: calc(126px + env(safe-area-inset-top)); }
-.overview {
-  top: calc(132px + env(safe-area-inset-top));
-  width: min(340px, calc(100% - 24px));
-}
-.overview h3 { margin: 0 0 6px; font-size: 14px; }
-.overview ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
-.overview li { font-size: 12px; color: var(--ink); }
 
 .hidden { display: none !important; }

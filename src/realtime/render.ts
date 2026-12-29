@@ -330,7 +330,7 @@ function speciesCells(m: MonsterState, body: string, dark: string, eye: string):
 }
 
 function drawBoss(ctx: CanvasRenderingContext2D, m: MonsterState, sx: number, sy: number, tile: number): void {
-  const scale = Math.max(5, Math.round(tile / 4.2))
+  const scale = Math.max(4, Math.round((tile * 3.15) / 10))
   const flash = m.hitFlash > 0
   const body = flash ? '#ffffff' : '#c9a227'
   const dark = flash ? '#dddddd' : '#7a5a12'
@@ -390,8 +390,8 @@ function drawMonster(ctx: CanvasRenderingContext2D, m: MonsterState, sx: number,
   if (m.role === 'boss') {
     drawBoss(ctx, m, sx, sy, tile)
   } else {
-    const scaleMul = m.role === 'leader' ? 1.45 : m.clueVisual ? 1.35 : 1
-    const scale = Math.max(4, Math.round((tile * m.radius * scaleMul) / 3.1))
+    const visual = m.radius * 2 * (m.clueVisual ? 1.12 : 1)
+    const scale = Math.max(2, Math.round((tile * visual) / 8))
     const flash = m.hitFlash > 0
     const body = flash ? '#ffffff' : m.color
     const dark = flash ? '#dddddd' : shade(m.color, -45)
@@ -418,15 +418,6 @@ function drawMonster(ctx: CanvasRenderingContext2D, m: MonsterState, sx: number,
     }
   }
 
-  if (m.role !== 'boss') {
-    const barW = Math.max(22, tile * m.radius * (m.role === 'leader' ? 2.2 : 1.8))
-    const barY = sy - tile * m.radius * (m.role === 'leader' ? 1.7 : 1.35) - 10
-    ctx.fillStyle = '#2a2118'
-    ctx.fillRect(sx - barW / 2, barY, barW, 5)
-    ctx.fillStyle = '#e25555'
-    ctx.fillRect(sx - barW / 2, barY, barW * Math.max(0, m.hp / m.maxHp), 5)
-  }
-
   for (const st of m.statuses) {
     ctx.fillStyle = st.type === 'poison' ? '#6BBE45' : '#E0632F'
     ctx.fillRect(sx - 6, sy + tile * m.radius + 4, 6, 6)
@@ -435,7 +426,7 @@ function drawMonster(ctx: CanvasRenderingContext2D, m: MonsterState, sx: number,
 
 function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, sx: number, sy: number, tile: number): void {
   const p = state.player
-  const scale = Math.max(5, Math.round(tile / 4.4))
+  const scale = Math.max(2, Math.round(tile / 8))
   const flash = p.hitFlash > 0 || p.invulnerable > 0
   const body = flash && Math.floor(state.time * 20) % 2 === 0 ? '#ffffff' : '#e8d3b0'
   const dark = '#b08968'
@@ -443,6 +434,14 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, sx: number, 
   const fy = p.facingY
   const ox = sx - scale * 4
   const oy = sy - scale * 4
+  ctx.strokeStyle = '#1a120b'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.arc(sx, sy, tile * 0.5, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.strokeStyle = '#f6efe4'
+  ctx.lineWidth = 1
+  ctx.stroke()
   drawBlocks(ctx, ox, oy, scale, [
     [3, 1, body],
     [4, 1, body],
@@ -484,7 +483,7 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, sx: number, 
       ax += -fy * tile * 0.7
       ay += fx * tile * 0.7
     }
-    const ps = Math.max(5, Math.round(tile / 5.6))
+    const ps = Math.max(2, Math.round(tile / 10))
     drawShape(ctx, ax - ps * 3.5, ay - ps * 2.5, ps, part.pixels.shape, part.pixels.color)
   }
   attach('tail', p.slots.tail)
@@ -540,7 +539,7 @@ function edgeMarker(
   const p = worldToScreen(x, y, layout)
   const margin = 18
   const top = 8
-  const bottom = layout.viewH - 96
+  const bottom = layout.viewH - 24
   if (p.x >= margin && p.x <= layout.viewW - margin && p.y >= top && p.y <= bottom) return
   const cx = Math.max(margin, Math.min(layout.viewW - margin, p.x))
   const cy = Math.max(top + 8, Math.min(bottom, p.y))
@@ -554,11 +553,58 @@ function edgeMarker(
   ctx.fillText(label, cx, cy - 10)
 }
 
-export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
+function drawOverhead(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
+  for (const m of state.monsters) {
+    if (!m.alive || m.role === 'boss') continue
+    const c = worldToScreen(m.x, m.y, layout)
+    const barW = Math.max(16, layout.tile * m.radius * 2)
+    const lift = m.role === 'leader' ? 1.15 : 0.48
+    const barY = c.y - layout.tile * (m.radius + lift)
+    ctx.fillStyle = '#2a2118'
+    ctx.fillRect(c.x - barW / 2, barY, barW, 5)
+    ctx.fillStyle = '#e25555'
+    ctx.fillRect(c.x - barW / 2, barY, barW * Math.max(0, m.hp / m.maxHp), 5)
+  }
+  for (const tel of state.telegraphs) {
+    const c = worldToScreen(tel.x, tel.y, layout)
+    let lx = c.x
+    let ly = c.y - 18
+    if (tel.kind === 'circle') ly = c.y - tel.radius * layout.tile + 16
+    else if (tel.kind === 'cone') {
+      lx = c.x + tel.dirX * tel.radius * layout.tile * 0.72
+      ly = c.y + tel.dirY * tel.radius * layout.tile * 0.72
+    } else if (tel.kind === 'line' || tel.kind === 'projectile') {
+      const along = Math.max(3.1, Math.min(tel.length * 0.5, 4.2))
+      lx = c.x + tel.dirX * along * layout.tile - tel.dirY * layout.tile * 0.85
+      ly = c.y + tel.dirY * along * layout.tile + tel.dirX * layout.tile * 0.85
+    }
+    const label = `${tel.damage}`
+    ctx.font = 'bold 15px "PingFang SC", sans-serif'
+    ctx.textAlign = 'center'
+    const tw = ctx.measureText(label).width
+    ctx.fillStyle = 'rgba(12, 10, 8, 0.82)'
+    ctx.fillRect(lx - tw / 2 - 5, ly - 13, tw + 10, 18)
+    ctx.fillStyle = '#fff4c2'
+    ctx.fillText(label, lx, ly)
+  }
+}
+
+export function renderWorld(
+  ctx: CanvasRenderingContext2D,
+  state: RunState,
+  layout: ViewLayout,
+  overview = false,
+): void {
   const { tile, viewW, viewH } = layout
   ctx.imageSmoothingEnabled = false
   ctx.fillStyle = '#241e18'
   ctx.fillRect(0, 0, viewW, viewH)
+  for (let y = 0; y < viewH + tile; y += tile) {
+    for (let x = 0; x < viewW + tile; x += tile) {
+      ctx.fillStyle = ((Math.floor(x / tile) + Math.floor(y / tile)) % 2 === 0) ? '#2c241c' : '#261f18'
+      ctx.fillRect(x, y, tile + 1, tile + 1)
+    }
+  }
 
   const startX = Math.floor(layout.camX - layout.originX / tile) - 1
   const endX = Math.ceil(layout.camX + (viewW - layout.originX) / tile) + 1
@@ -567,17 +613,25 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
   for (let y = startY; y <= endY; y++) {
     for (let x = startX; x <= endX; x++) {
       const p = worldToScreen(x, y, layout)
-      const outside = x < 0 || y < 0 || x >= state.mapWidth || y >= state.mapHeight
-      ctx.fillStyle = outside ? '#1b1612' : (x + y) % 2 === 0 ? '#2c241c' : '#261f18'
+      ctx.fillStyle = (x + y) % 2 === 0 ? '#2c241c' : '#261f18'
       ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.ceil(tile) + 1, Math.ceil(tile) + 1)
     }
   }
+
+  const wallA = worldToScreen(0, 0, layout)
+  const wallB = worldToScreen(state.mapWidth, state.mapHeight, layout)
+  ctx.strokeStyle = '#6a5138'
+  ctx.lineWidth = Math.max(5, tile * 0.22)
+  ctx.strokeRect(wallA.x, wallA.y, wallB.x - wallA.x, wallB.y - wallA.y)
+  ctx.strokeStyle = '#3a2c20'
+  ctx.lineWidth = 2
+  ctx.strokeRect(wallA.x, wallA.y, wallB.x - wallA.x, wallB.y - wallA.y)
 
   for (const pack of state.packs) {
     const c = worldToScreen(pack.x, pack.y, layout)
     if (pack.clueKind === 'nest') drawNest(ctx, c.x, c.y + tile * 0.15, tile)
     const def = state.data.monstersById[pack.monsterId]
-    const onScreen = c.x > 36 && c.x < layout.viewW - 36 && c.y > 20 && c.y < layout.viewH - 110
+    const onScreen = overview && c.x > 28 && c.x < layout.viewW - 28 && c.y > 16 && c.y < layout.viewH - 28
     if (onScreen) {
       const clue = pack.clue ? ' · 头目迹象' : ''
       const cleared = pack.cleared ? ' · 已清' : ''
@@ -647,10 +701,6 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
       ctx.fill()
       ctx.stroke()
     }
-    ctx.fillStyle = '#ffe08a'
-    ctx.font = 'bold 13px "PingFang SC", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText(`${tel.damage}`, c.x, c.y - 8)
   }
 
   for (const shot of state.projectiles) {
@@ -663,7 +713,6 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
 
   const ordered = [...state.monsters].filter((m) => m.alive).sort((a, b) => a.y - b.y)
   for (const monster of ordered) {
-    if (monster.y > state.player.y) continue
     const c = worldToScreen(monster.x, monster.y, layout)
     drawMonster(ctx, monster, c.x, c.y, tile)
   }
@@ -685,12 +734,6 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
   }
   drawPlayer(ctx, state, pc.x, pc.y, tile)
 
-  for (const monster of ordered) {
-    if (monster.y <= state.player.y) continue
-    const c = worldToScreen(monster.x, monster.y, layout)
-    drawMonster(ctx, monster, c.x, c.y, tile)
-  }
-
   for (const orb of state.orbs) {
     const c = worldToScreen(orb.x, orb.y, layout)
     ctx.fillStyle = orb.color
@@ -709,6 +752,8 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
     ctx.fillText(floater.text, c.x, c.y - (0.85 - floater.life) * 22)
     ctx.globalAlpha = 1
   }
+
+  drawOverhead(ctx, state, layout)
 }
 
 export function drawMinimap(canvas: HTMLCanvasElement, state: RunState): void {
@@ -742,6 +787,22 @@ export function drawMinimap(canvas: HTMLCanvasElement, state: RunState): void {
 
 export function cameraTarget(state: RunState): { x: number; y: number } {
   return { x: state.player.x, y: state.player.y }
+}
+
+export function clampCamera(
+  camX: number,
+  camY: number,
+  mapWidth: number,
+  mapHeight: number,
+  viewW: number,
+  viewH: number,
+  tile: number,
+): { x: number; y: number } {
+  const halfW = viewW / (2 * Math.max(1, tile))
+  const halfH = viewH / (2 * Math.max(1, tile))
+  const x = halfW * 2 >= mapWidth ? mapWidth / 2 : Math.min(mapWidth - halfW, Math.max(halfW, camX))
+  const y = halfH * 2 >= mapHeight ? mapHeight / 2 : Math.min(mapHeight - halfH, Math.max(halfH, camY))
+  return { x, y }
 }
 
 export function partById(data: GameData, id: string | null): PartDef | null {
