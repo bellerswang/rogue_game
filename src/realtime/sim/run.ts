@@ -36,7 +36,11 @@ function cloneState(state: RunState): RunState {
 }
 
 function addFloat(state: RunState, x: number, y: number, text: string, color: string): void {
-  state.floats.push({ id: nid(state, 'f'), x, y, text, color, life: 0.7 })
+  let oy = y
+  for (const floater of state.floats) {
+    if (Math.hypot(floater.x - x, floater.y - oy) < 0.7) oy -= 0.55
+  }
+  state.floats.push({ id: nid(state, 'f'), x, y: oy, text, color, life: 0.85 })
 }
 
 function equippedParts(state: RunState): PartDef[] {
