@@ -24,6 +24,16 @@ npm run build
 
 点宠物或基因芯片可查看完整说明。
 
+## 实时吸收版
+
+站点根路径仍是原来的回合制对战。实时俯视角吸收玩法在 `/realtime/`：
+
+```bash
+npm run dev
+```
+
+然后打开 `http://localhost:5173/realtime/`。构建后对应 `dist/realtime/index.html`。数值来自 `src/realtime/data/`。
+
 ## GitHub Pages
 
 仓库已包含 `.github/workflows/deploy.yml`。Vite `base` 为 `./`，同一份构建可部署在项目页或任意静态目录。

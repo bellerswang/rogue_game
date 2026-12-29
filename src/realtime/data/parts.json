@@ -1,0 +1,172 @@
+[
+  {
+    "id": "frog_gland",
+    "name": "毒腺",
+    "monsterId": "poison_frog",
+    "tier": "small",
+    "slot": "tail",
+    "kind": "passive",
+    "desc": "半径 2.5 内有敌人时自动喷出毒液，每 3 秒最多一次，造成 3 点伤害并中毒（每秒 1 点，持续 3 秒）。",
+    "effect": {
+      "type": "aoe",
+      "interval": 3,
+      "radius": 2.5,
+      "damage": 3,
+      "status": {
+        "type": "poison",
+        "damage": 1,
+        "interval": 1,
+        "duration": 3
+      }
+    },
+    "pixels": {
+      "shape": "drop",
+      "color": "#6BBE45"
+    }
+  },
+  {
+    "id": "frog_sac",
+    "name": "剧毒囊",
+    "monsterId": "poison_frog",
+    "tier": "big",
+    "slot": "tail",
+    "kind": "passive",
+    "desc": "半径 3 内有敌人时自动释放毒雾，每 2 秒最多一次，造成 4 点伤害并中毒（每秒 2 点，持续 3 秒）。",
+    "effect": {
+      "type": "aoe",
+      "interval": 2,
+      "radius": 3,
+      "damage": 4,
+      "status": {
+        "type": "poison",
+        "damage": 2,
+        "interval": 1,
+        "duration": 3
+      }
+    },
+    "pixels": {
+      "shape": "blob",
+      "color": "#3E8E2F"
+    }
+  },
+  {
+    "id": "beetle_shell",
+    "name": "硬壳",
+    "monsterId": "shell_beetle",
+    "tier": "small",
+    "slot": "back",
+    "kind": "passive",
+    "desc": "被敌人直接攻击命中时，攻击者受到 4 点反伤。对付围上来的低血量怪群很有效。",
+    "effect": {
+      "type": "thorns",
+      "damage": 4
+    },
+    "pixels": {
+      "shape": "square",
+      "color": "#8C6A3F"
+    }
+  },
+  {
+    "id": "beetle_fortress",
+    "name": "甲壳堡",
+    "monsterId": "shell_beetle",
+    "tier": "big",
+    "slot": "back",
+    "kind": "passive",
+    "desc": "装上时以及之后每 6 秒，将护盾补到 8 点。1 点护盾抵挡 1 点伤害。",
+    "effect": {
+      "type": "shield",
+      "interval": 6,
+      "amount": 8,
+      "duration": 0
+    },
+    "pixels": {
+      "shape": "hex",
+      "color": "#5C4528"
+    }
+  },
+  {
+    "id": "bat_wing",
+    "name": "翼膜",
+    "monsterId": "bat",
+    "tier": "small",
+    "slot": "back",
+    "kind": "passive",
+    "desc": "移动速度 +2（6 → 8），一直生效。适合持续走位躲开头目和 Boss 的招式。",
+    "effect": {
+      "type": "stat_mod",
+      "stat": "speed",
+      "add": 2
+    },
+    "pixels": {
+      "shape": "wing",
+      "color": "#7A5AA6"
+    }
+  },
+  {
+    "id": "bat_dive",
+    "name": "音波俯冲",
+    "monsterId": "bat",
+    "tier": "big",
+    "slot": "head",
+    "kind": "active",
+    "desc": "主动：朝移动方向俯冲 5 格，路径上的敌人受到 12 点伤害，期间无敌。冷却 3 秒。",
+    "effect": {
+      "type": "dash",
+      "cooldown": 3,
+      "distance": 5,
+      "duration": 0.25,
+      "damage": 12,
+      "width": 1.5,
+      "invulnerable": 0.25
+    },
+    "pixels": {
+      "shape": "triangle",
+      "color": "#4E3570"
+    }
+  },
+  {
+    "id": "lizard_scale",
+    "name": "火鳞",
+    "monsterId": "fire_lizard",
+    "tier": "small",
+    "slot": "head",
+    "kind": "passive",
+    "desc": "普攻伤害 +1（4 → 5）。每次普攻立即生效，适合收掉残血小怪。",
+    "effect": {
+      "type": "stat_mod",
+      "stat": "attack",
+      "add": 1
+    },
+    "pixels": {
+      "shape": "diamond",
+      "color": "#E0632F"
+    }
+  },
+  {
+    "id": "lizard_breath",
+    "name": "烈焰吐息",
+    "monsterId": "fire_lizard",
+    "tier": "big",
+    "slot": "head",
+    "kind": "active",
+    "desc": "主动：向前方 90 度、距离 4 的扇形喷火，造成 10 点伤害并灼烧（每秒 2 点，持续 3 秒）。冷却 4 秒。",
+    "effect": {
+      "type": "cone",
+      "cooldown": 4,
+      "range": 4,
+      "angle": 90,
+      "damage": 10,
+      "status": {
+        "type": "burn",
+        "damage": 2,
+        "interval": 1,
+        "duration": 3
+      }
+    },
+    "pixels": {
+      "shape": "flame",
+      "color": "#B83A1B"
+    }
+  }
+]
