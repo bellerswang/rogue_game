@@ -44,7 +44,7 @@ func run():
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
-		scene.begin(0)
+	scene.begin(0)
 	scene.pointer(1,Vector2(200,320),true)
 	scene.pointer(2,scene.KEYS[0],true)
 	check(scene.contacts.size()==2,"simultaneous touch")
@@ -82,5 +82,3 @@ func run():
 			print("SHOT_"+panel+"="+Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.72)))
 	print("LAB_PASS" if not failed else "FAILED")
 	quit(int(failed))
-
-
