@@ -237,6 +237,10 @@ export interface TuningDef {
   wallPadding: number
   playerSpawn: { x: number; y: number }
   preyIdleRadius: number
+  playerBodyPx: number
+  partGrowDuration: number
+  partSkillDuration: number
+  partShapes: Record<string, { size: number; color: string; accent: string }>
 }
 
 export interface GameData {

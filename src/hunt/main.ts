@@ -1,12 +1,14 @@
 import './style.css'
 import { loadDefaultData } from './loadDefault'
-import { cameraTarget, clampCamera, drawPartIcon, partById, renderWorld, slotLabel, type ViewLayout } from './render'
+import { cameraTarget, clampCamera, drawPartIcon, partById, renderWorld, slotLabel, type BodyAnim, type ViewLayout } from './render'
 import { createRun, resolvePartOffer, tick, type RunState } from './sim'
 import type { InputFrame, SlotId } from './sim/types'
 
 const data = loadDefaultData()
 const app = document.getElementById('app')!
-const debugBoss = new URLSearchParams(location.search).get('debug') === 'boss'
+const debugParams = new URLSearchParams(location.search)
+const debugBoss = debugParams.get('debug') === 'boss'
+const debugBody = debugParams.get('debug') === 'body'
 
 app.innerHTML = `
   <div class="hud hidden" id="hud">
@@ -69,6 +71,12 @@ let camX = data.tuning.playerSpawn.x
 let camY = data.tuning.playerSpawn.y
 let bannerTimer = 0
 let offerLock = false
+const bodyAnim: BodyAnim = {
+  grow: { head: 0, back: 0, tail: 0 },
+  skill: { head: 0, back: 0, tail: 0 },
+}
+let prevSlots: Record<SlotId, string | null> = { head: null, back: null, tail: null }
+let prevCooldowns: Record<SlotId, number> = { head: 0, back: 0, tail: 0 }
 
 const keys = new Set<string>()
 const queued = { attack: false, dodge: false, devour: false, skillHead: false, skillBack: false, skillTail: false }
@@ -100,7 +108,21 @@ function showBanner(text: string): void {
 }
 
 function startRun(): void {
-  state = createRun(data, debugBoss ? { startAt: 'boss', grantParts: ['pincer', 'wings', 'tentacle'], seed: 1 } : { seed: Date.now() })
+  const bodyParts = debugParams.get('parts')
+  const staged =
+    bodyParts === '1' ? ['tentacle'] :
+    bodyParts === '3' ? ['long_tentacle', 'wings', 'giant_pincer'] :
+    bodyParts === 'fused' ? ['dive_grab'] :
+    bodyParts === '0' ? [] :
+    null
+  state = createRun(
+    data,
+    debugBoss
+      ? { startAt: 'boss', grantParts: ['pincer', 'wings', 'tentacle'], seed: 1 }
+      : staged
+        ? { seed: 1, grantParts: staged }
+        : { seed: Date.now() },
+  )
   running = true
   last = performance.now()
   camX = state.player.x
@@ -114,6 +136,15 @@ function startRun(): void {
   resetStick()
   resize()
   if (debugBoss) showBanner('调试：已进入首领战')
+  if (debugBody && state) {
+    for (const prey of state.prey) {
+      prey.alive = false
+      prey.devoured = true
+    }
+    showBanner('调试：部位展示')
+  }
+  prevSlots = { ...state.player.slots }
+  prevCooldowns = { ...state.player.skillCooldowns }
 }
 
 function inputFrame(): InputFrame {
@@ -332,7 +363,19 @@ function frame(now: number): void {
     const clamped = clampCamera(camX, camY, state.rules.arena.width, state.rules.arena.height, w, h, tile)
     camX = clamped.x
     camY = clamped.y
-    renderWorld(ctx, state, layoutFor(state))
+    for (const slot of ['head', 'back', 'tail'] as SlotId[]) {
+      if (state.player.slots[slot] && state.player.slots[slot] !== prevSlots[slot]) {
+        bodyAnim.grow[slot] = data.tuning.partGrowDuration
+      }
+      if (state.player.skillCooldowns[slot] > prevCooldowns[slot] + 0.05) {
+        bodyAnim.skill[slot] = data.tuning.partSkillDuration
+      }
+      bodyAnim.grow[slot] = Math.max(0, bodyAnim.grow[slot] - dt)
+      bodyAnim.skill[slot] = Math.max(0, bodyAnim.skill[slot] - dt)
+      prevSlots[slot] = state.player.slots[slot]
+      prevCooldowns[slot] = state.player.skillCooldowns[slot]
+    }
+    renderWorld(ctx, state, layoutFor(state), bodyAnim)
     if (state.phase === 'play') drawStick()
     syncHud(state)
     if (bannerTimer > 0) {
