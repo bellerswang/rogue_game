@@ -171,7 +171,7 @@ function syncHud(run: RunState): void {
   slotsEl.innerHTML = (['head', 'back', 'tail'] as SlotId[])
     .map((slot) => {
       const part = partById(run.data, run.player.slots[slot])
-      return `<div class="slot"><small>${slotLabel(slot)}</small>${part ? part.name : '空'}</div>`
+      return `<div class="slot"><small>${slotLabel(slot)}</small><span>${part ? part.name : '空'}</span></div>`
     })
     .join('')
   ;(document.getElementById('skill-head') as HTMLButtonElement).textContent = skillName(run, 'head', '头技')

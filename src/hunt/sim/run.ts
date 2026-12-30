@@ -70,7 +70,16 @@ function cloneState(state: RunState): RunState {
 }
 
 function addFloat(state: RunState, x: number, y: number, text: string, color: string): void {
-  state.floats.push({ id: nid(state, 'f'), x, y, text, color, life: state.data.tuning.floatLife })
+  if (state.floats.some((floater) => floater.text === text && Math.hypot(floater.x - x, floater.y - y) < 1.1)) return
+  let oy = y
+  let ox = x
+  for (const floater of state.floats) {
+    if (Math.hypot(floater.x - ox, floater.y - oy) < 0.85) {
+      oy -= 0.42
+      ox += 0.28
+    }
+  }
+  state.floats.push({ id: nid(state, 'f'), x: ox, y: oy, text, color, life: state.data.tuning.floatLife })
 }
 
 function notice(state: RunState, text: string): void {
@@ -351,7 +360,7 @@ function hurtPrey(
     dmgMuls.push(armor.damagePercent / 100)
     brkMuls.push(armor.breakPercent / 100)
     kind = 'armor'
-    addFloat(state, prey.x, prey.y - 0.95, '正面减伤', '#d0c0a0')
+    addFloat(state, prey.x + 0.7, prey.y - 0.35, '正面减伤', '#d0c0a0')
   }
   if (prey.statuses.flipped > 0) {
     const limit = def.traits.flipLimit
@@ -366,7 +375,7 @@ function hurtPrey(
     if (prey.cycle === 'recovery' || prey.statuses.staggered > 0) {
       brkMuls.push(state.rules.break.recoveryMultiplier)
       if (kind === 'normal') kind = 'punish'
-      addFloat(state, prey.x, prey.y - 1.15, '破绽!', '#ffe08a')
+      /* recovery ring already marks the punish window */
     }
     if (isCounterHit(state, prey, opts.part ?? null)) {
       brkMuls.push(state.rules.break.counterMultiplier)
@@ -395,7 +404,7 @@ function hurtPrey(
   }
   state.hitstop = Math.max(state.hitstop, state.rules.player.hitstop)
   state.lastHitKind = kind
-  addFloat(state, prey.x, prey.y - 0.5, `${dmg}`, front ? '#cbbba6' : '#fff4c2')
+  addFloat(state, prey.x - 0.55, prey.y - 0.85, `${dmg}`, front ? '#cbbba6' : '#fff4c2')
 
   if (prey.break >= prey.breakMax) knockDown(state, prey, true)
   else if (prey.hp <= 0) knockDown(state, prey, false)
@@ -868,8 +877,8 @@ function startMove(state: RunState, prey: PreyState, move: MoveDef): void {
   state.telegraphs.push({
     preyId: prey.id,
     kind,
-    x: move.type === 'dive' ? prey.lockedX : prey.x,
-    y: move.type === 'dive' ? prey.lockedY : prey.y,
+    x: move.type === 'dive' ? prey.lockedX : prey.x + (kind === 'line' ? dir.x * prey.radius : 0),
+    y: move.type === 'dive' ? prey.lockedY : prey.y + (kind === 'line' ? dir.y * prey.radius : 0),
     dirX: dir.x,
     dirY: dir.y,
     radius: move.radius ?? 1.5,
@@ -1214,6 +1223,32 @@ function updatePlayer(state: RunState, dt: number, input: InputFrame): void {
   p.y = clamped.y
 }
 
+function separateBodies(state: RunState): void {
+  const p = state.player
+  for (const prey of state.prey) {
+    if (!prey.alive || prey.devoured) continue
+    let dx = p.x - prey.x
+    let dy = p.y - prey.y
+    let d = Math.hypot(dx, dy)
+    const min = Math.max(p.radius + prey.radius + 0.12, 1.55)
+    if (d >= min) continue
+    if (d < 1e-5) {
+      dx = p.facingX
+      dy = p.facingY
+      d = 1
+    }
+    const push = (min - Math.hypot(p.x - prey.x, p.y - prey.y)) / 2
+    const nx = dx / d
+    const ny = dy / d
+    const playerPos = clampArena(state, p.x + nx * push, p.y + ny * push, p.radius)
+    const preyPos = clampArena(state, prey.x - nx * push, prey.y - ny * push, prey.radius)
+    p.x = playerPos.x
+    p.y = playerPos.y
+    prey.x = preyPos.x
+    prey.y = preyPos.y
+  }
+}
+
 export function tick(state: RunState, dt: number, input: InputFrame = idleInput): RunState {
   const next = cloneState(state)
   if (next.phase === 'reveal') {
@@ -1250,6 +1285,7 @@ export function tick(state: RunState, dt: number, input: InputFrame = idleInput)
   updatePlayer(next, dt, input)
   updateReveal(next)
   for (const prey of next.prey) updatePrey(next, prey, dt)
+  separateBodies(next)
   for (const floater of next.floats) floater.life -= dt
   next.floats = next.floats.filter((floater) => floater.life > 0)
   next.telegraphs = next.telegraphs.filter((tel) => tel.remaining > 0)

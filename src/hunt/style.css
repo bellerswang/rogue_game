@@ -63,7 +63,8 @@ html, body {
   justify-content: space-between;
   gap: 4px;
 }
-.slot small { color: var(--muted); font-size: 10px; }
+.slot small { color: var(--muted); font-size: 10px; flex: 0 0 auto; }
+.slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 canvas#view {
   flex: 1;

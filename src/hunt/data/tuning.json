@@ -1,6 +1,6 @@
 {
   "tilePx": 32,
-  "viewTiles": 10.2,
+  "viewTiles": 7.2,
   "cameraLerp": 8.5,
   "cameraFocusPreyWeight": 0.42,
   "hitFlash": 0.14,
