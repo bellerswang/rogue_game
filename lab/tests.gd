@@ -44,15 +44,43 @@ func run():
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
+		scene.begin(0)
+	scene.pointer(1,Vector2(200,320),true)
+	scene.pointer(2,scene.KEYS[0],true)
+	check(scene.contacts.size()==2,"simultaneous touch")
+	scene.pointer(2,Vector2.ZERO,false)
+	check(scene.contacts.size()==1,"release attack only")
+	scene.lab()
+	check(scene.contacts.is_empty(),"pause releases held inputs")
+	scene.choose("part1")
+	check(scene.d.gear[1]==3,"swap defence")
+	scene.reset_run()
+	scene.choose("fight0")
+	for n in 3:
+		check(scene.d.target==n,"route order")
+		scene.d.damage(500,100)
+		scene.d.timer=0
+		scene.d.freeze=0
+		scene._physics_process(0.02)
+		check(scene.screen=="loot","absorption")
+		scene.choose("loot"+str(int(scene.d.prey.loot[0])))
+		if n==0:
+			scene.choose("next1")
+	check(scene.d.target==3,"boss unlocked")
+	scene.reset_run()
 	for panel in ["pick","play","lab","loot","result"]:
 		scene.show_panel(panel)
+		if panel=="play":
+			scene.d.origin=scene.d.foe
+			scene.d.end=scene.d.hero
+			scene.d.change("tell",1.0)
 		await process_frame
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
-		if DisplayServer.get_name() != "headless":
 			var img = root.get_texture().get_image()
 			img.resize(576,324)
 			print("SHOT_"+panel+"="+Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.72)))
 	print("LAB_PASS" if not failed else "FAILED")
 	quit(int(failed))
+
 

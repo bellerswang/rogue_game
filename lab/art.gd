@@ -61,16 +61,17 @@ func grove():
 				draw_rect(Rect2(p+Vector2(8,12),Vector2(8,3)),Color("214148"))
 				draw_rect(Rect2(p+Vector2(18,9),Vector2(4,3)),Color("28494a"))
 	for i in 78:
-		var p = Vector2((i*179)%1152,80+(i*43)%38 if i%2 else 556+(i*31)%89)
+		var p = Vector2((i*179)%1152,80+(i*43)%38 if i%2 else 443+(i*31)%89)
 		for j in 3:
 			var q = p+Vector2(j*8,-(i*j)%9)
 			draw_rect(Rect2(q,Vector2(12,22)),Color("0e2429"))
 			draw_rect(Rect2(q,Vector2(8,14)),Color("266057" if i%3 else "264857"))
 			draw_rect(Rect2(q,Vector2(4,4)),Color("55ae89" if i%5 else "ffbf78"))
-	draw_rect(Rect2(42,103,1068,454),Color("41716f"),false,2)
-	for r in [90,98,186]:
-		draw_arc(Vector2(576,330),r,0,TAU,64,Color("275058"),2)
+	draw_rect(Rect2(42,103,1068,337),Color("41716f"),false,2)
+	for r in [86,94,158]:
+		draw_arc(Vector2(576,271),r,0,TAU,64,Color("275058"),2)
 	for i in 8:
 		var u = Vector2.RIGHT.rotated(i*PI/4)
-		draw_line(Vector2(576,330)+u*97,Vector2(576,330)+u*115,Color("326269"),4)
+		draw_line(Vector2(576,271)+u*97,Vector2(576,271)+u*115,Color("326269"),4)
+
 

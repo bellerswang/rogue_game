@@ -1,9 +1,10 @@
 extends RefCounted
 # Combat has no scene or input dependencies. Coordinates are arena pixels.
-const FIELD = Rect2(66,126,1020,408)
+const FIELD = Rect2(66,126,1020,291)
 const CONTACT = 45.0
 const WIDTH = [54.0,41.0,72.0]
 var rules = JSON.parse_string(FileAccess.get_file_as_string("res://rules.json"))
+var boost = [0,0,0]
 var gear = [0,2,4]
 var target = 0
 var prey
@@ -40,8 +41,8 @@ func start(index:int, fresh=true):
 	target = index
 	prey = rules.prey[index]
 	kind = index % 3
-	hero = Vector2(399,316)
-	foe = Vector2(765,316)
+	hero = Vector2(399,271)
+	foe = Vector2(765,271)
 	facing = Vector2.LEFT
 	origin = foe
 	end = hero
@@ -150,7 +151,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 		return
 	elapsed += dt
 	for i in 3:
-		cd[i] = maxf(0,cd[i]-dt)
+		cd[i] = maxf(0,cd[i]-dt*(1+boost[i]/100.0))
 	timer -= dt
 	safe = maxf(0,safe-dt)
 	guard = maxf(0,guard-dt)
@@ -216,3 +217,4 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 			away = Vector2.RIGHT
 		hero = bound(foe+away*CONTACT)
 		foe = bound(hero-away*CONTACT)
+

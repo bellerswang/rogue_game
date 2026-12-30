@@ -2,6 +2,29 @@
 
 > 接手本项目前请先读 [docs/DESIGN.md](docs/DESIGN.md)：用户的设计意图、准则和每一版的改动原因都在里面。
 
+## V4 · Wildsplice / Combat Lab
+
+[横屏试玩](https://bellerswang.github.io/rogue_game/lab/) · [Windows x64](https://bellerswang.github.io/rogue_game/lab/Wildsplice.exe)
+
+用 Godot 4.4.1 标准版导入 lab/project.godot，按 F5 运行。旧的 npm 开发服务器只负责 V1–V3。
+
+| 操作 | 键鼠 | 手柄 | 触屏 |
+| --- | --- | --- | --- |
+| 选择和确认 | 方向键、回车或点击 | 方向键、A | 点卡片 |
+| 移动 | WASD | 左摇杆 | 左半屏拖动 |
+| 自动朝向并连续攻击 | 按住 J 或左键 | 按住 A | 按住头部技能 |
+| 冲刺或反击 | 空格或右键 | B | 背部技能 |
+| 震荡或拉拽 | K 或中键 | X | 尾部技能 |
+| 暂停和调参 | Tab | Start | LAB |
+
+避开红色攻击轨迹，趁 EXPOSED 进攻。黄色破防条蓄满后靠近即可吞噬，超时自动结算。先破防且全程无伤为 S，先破防为 A，先打空血量为 B。奖励会随机给其中一个槽位更高的冷却恢复速度，S/A/B 分别为 +30%/+22%/+15%，另一个固定 +10%。每次吸收回复 35 HP，上限 120。
+
+LAB 可以换部位、跳关、重置当前对决、开启无敌与判定显示、调节时间倍率。五项战斗参数点 Save & Back 后保存在本机。重置对决会回满血并重置统计。
+
+在 lab 下执行 `godot --headless --script tests.gd` 运行模拟测试。CI 用虚拟显示器额外验证实际渲染并导出 Web 单线程版和 Windows x64 单文件。
+
+## V1–V3
+
 手机竖屏优先的纯前端肉鸽对战：三宠轮换、四属性克制、基因触发与 6 连战。数值全部来自 `src/data/` 中的配置。
 
 ## 本地运行

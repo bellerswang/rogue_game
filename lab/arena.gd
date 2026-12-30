@@ -7,8 +7,8 @@ const WHITE = Color("ebfaf5")
 const DIM = Color("9abbbf")
 const INK = Color("0b1923")
 const PANEL = Color("142c38")
-const STICK = Vector2(128,525)
-const KEYS = [Vector2(1028,518),Vector2(897,553),Vector2(940,426)]
+const STICK = Vector2(129,546)
+const KEYS = [Vector2(1035,546),Vector2(900,546),Vector2(771,546)]
 const TUNING = [
 	["speed","Move speed",15,120,450],
 	["interval","Attack gap",0.02,0.16,0.66],
@@ -32,12 +32,14 @@ var clock = 0.0
 var touch = false
 var pad = false
 var grade = ""
+var boosts = [0,0]
 var last_hits = 0
 
 func _ready():
 	get_viewport().size_changed.connect(layout)
 	layout()
 	load_tuning()
+	print("WILDSPLICE_READY")
 
 func layout():
 	position = ((get_viewport_rect().size-Vector2(1152,648))/2).round()
@@ -84,6 +86,7 @@ func _notification(what):
 			lab()
 
 func begin(index):
+	d.boost = [0,0,0]
 	d.start(index)
 	last_hits = 0
 	options = [0,1,2]
@@ -92,6 +95,7 @@ func begin(index):
 
 func reset_run():
 	d.gear = [0,2,4]
+	d.boost = [0,0,0]
 	d.start(0)
 	options = [0,1,2]
 	show_panel("pick")
@@ -124,6 +128,7 @@ func choose(action):
 	elif action.begins_with("loot"):
 		var id = int(action.right(1))
 		d.gear[id>>1] = id
+		d.boost[id>>1] += boosts[int(id==int(d.prey.loot[1]))]
 		last_hits = d.hits
 		if options.size()==2:
 			show_panel("next")
@@ -230,6 +235,8 @@ func _physics_process(dt):
 			pending[2]=false
 		if d.phase in ["won","dead"]:
 			grade = "S" if d.hits==last_hits and d.broken else ("A" if d.broken else "B")
+			boosts = [10,10]
+			boosts[randi_range(0,1)] = {"S":30,"A":22,"B":15}[grade]
 			show_panel("loot" if d.phase=="won" and d.target!=3 else "result")
 			break
 func label(x,y,msg,size=20,col=WHITE):
@@ -296,7 +303,7 @@ func reward():
 		preview[id>>1]=id
 		button(Rect2(x-189,220,378,288),"loot"+str(id))
 		creature(Vector2(x,306),0,6,clock,preview)
-		label(x,393,d.rules.parts[id][0],28)
+		label(x,393,d.rules.parts[id][0]+"   +%d%% haste"%boosts[i],23)
 		label(x,434,d.rules.parts[id][1],19,DIM)
 		label(x,478,["ATTACK","DEFENCE","TAIL"][id>>1]+"   /   "+("KEEP" if d.gear[id>>1]==id else "Replace "+d.ability(id>>1)[0]),18,MINT)
 	label(576,571,"Next    /    "+("Choose prey" if options.size()==2 else d.rules.prey[options[0] if options.size() else 3].name),20)
@@ -319,7 +326,7 @@ func settings():
 	for i in 3:
 		var x = 243+333*i
 		button(Rect2(x-155,91,310,93),"part"+str(i))
-		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0],21,GOLD)
+		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0]+" +%d%%"%d.boost[i],19,GOLD)
 		label(x,163,d.ability(i)[1],17)
 	for i in 5:
 		var t = TUNING[i]
@@ -395,7 +402,9 @@ func battle():
 		var key = ["A","B","X"][i] if pad else ["J","SPACE","K"][i]
 		label(p.x,p.y-5,d.ability(i)[0],20,c)
 		label(p.x,p.y+21,("%.1f"%d.cd[i]) if d.cd[i]>0 else (["HOLD","TAP","TAP"][i] if touch else key),16)
-	draw_rect(Rect2(242,563,568,77),INK)
-	label(526,592,d.prey.hint,19,GOLD)
-	label(526,623,readout(),17,DIM)
+	draw_rect(Rect2(222,504,470,90),INK)
+	label(457,539,d.prey.hint,19,GOLD)
+	label(457,573,readout(),17,DIM)
+
+
 

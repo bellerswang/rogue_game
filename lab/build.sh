@@ -24,4 +24,4 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$dir/test.log"; then exit 1; fi
 test -s ../dist/lab/index.wasm
 test -s ../out/Wildsplice.exe
 cp ../out/Wildsplice.exe ../dist/lab/
-
+timeout 45 node smoke.mjs
