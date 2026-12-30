@@ -111,7 +111,13 @@ canvas#view {
 }
 .skills button { height: 36px; font-size: 12px; }
 .bigs button { height: 64px; font-size: 16px; }
-.bigs button.attack { background: #6a3a22; }
+.bigs button.attack { background: #6a3a22; transition: transform 0.06s ease, filter 0.06s ease, background 0.06s ease; }
+.bigs button.attack.pressed,
+.bigs button.attack:active {
+  transform: scale(0.9);
+  filter: brightness(1.35);
+  background: #a85a28;
+}
 .bigs button.dodge { background: #2a3d4a; }
 .bigs button.devour { background: #4a3a18; }
 .controls button:disabled { opacity: 0.45; }

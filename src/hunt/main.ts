@@ -469,12 +469,20 @@ function bindButton(id: string, key: keyof typeof queued): void {
     e.stopPropagation()
     pointers.set(e.pointerId, { role: 'button' })
     queued[key] = true
+    el.classList.add('pressed')
+    if (key === 'attack' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(18)
+    }
     try {
       el.setPointerCapture(e.pointerId)
     } catch {
       /* synthetic events may not own a pointer */
     }
   })
+  const clearPress = () => el.classList.remove('pressed')
+  el.addEventListener('pointerup', clearPress)
+  el.addEventListener('pointercancel', clearPress)
+  el.addEventListener('pointerleave', clearPress)
 }
 bindButton('btn-attack', 'attack')
 bindButton('btn-dodge', 'dodge')

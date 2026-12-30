@@ -237,6 +237,10 @@ export interface TuningDef {
   wallPadding: number
   playerSpawn: { x: number; y: number }
   preyIdleRadius: number
+  autoFaceRange: number
+  swingDuration: number
+  attackHitstop: number
+  attackFlash: number
   playerBodyPx: number
   playerPixelDivisor: number
   playerPixelMin: number

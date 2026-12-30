@@ -315,15 +315,51 @@ function canHitPrey(state: RunState, prey: PreyState, fromAir: boolean): boolean
   if (!prey.alive || prey.devoured) return false
   if (!canSeePrey(prey)) {
     state.lastHitKind = 'miss_invis'
-    addFloat(state, prey.x, prey.y - 0.8, '隐身打不到', '#9ad0b0')
+    addFloat(state, prey.x, prey.y - 0.8, '看不见', '#9ad0b0')
     return false
   }
   if (prey.statuses.airborne > 0 && !fromAir && state.player.airborne <= 0) {
     state.lastHitKind = 'miss_air'
-    addFloat(state, prey.x, prey.y - 0.8, '空中打不到', '#9ecbff')
+    addFloat(state, prey.x, prey.y - 0.8, '够不着', '#9ecbff')
     return false
   }
   return true
+}
+
+export function pickAutoFaceTarget(
+  player: { x: number; y: number },
+  preyList: PreyState[],
+  range: number,
+): PreyState | null {
+  let best: PreyState | null = null
+  let bestD = range
+  for (const prey of preyList) {
+    if (!prey.alive || prey.devoured) continue
+    if (prey.statuses.downed > 0) continue
+    if (prey.statuses.invisible > 0 && !prey.revealed) continue
+    const d = dist(player.x, player.y, prey.x, prey.y)
+    if (d > range || d >= bestD) continue
+    best = prey
+    bestD = d
+  }
+  return best
+}
+
+function skillNeedsFacing(state: RunState, slot: SlotId): boolean {
+  const id = state.player.slots[slot]
+  if (!id) return false
+  const part = state.data.partsById[id]
+  if (!part || part.kind !== 'active') return false
+  return part.effect.type === 'grab' || part.effect.type === 'leap' || part.effect.type === 'pull'
+}
+
+function autoFaceNearest(state: RunState): void {
+  const target = pickAutoFaceTarget(state.player, state.prey, state.data.tuning.autoFaceRange)
+  if (!target) return
+  const dir = norm(target.x - state.player.x, target.y - state.player.y)
+  if (dir.x === 0 && dir.y === 0) return
+  state.player.facingX = dir.x
+  state.player.facingY = dir.y
 }
 
 function isCounterHit(state: RunState, prey: PreyState, part: PartDef | null): boolean {
@@ -360,7 +396,7 @@ function hurtPrey(
     dmgMuls.push(armor.damagePercent / 100)
     brkMuls.push(armor.breakPercent / 100)
     kind = 'armor'
-    addFloat(state, prey.x + 0.7, prey.y - 0.35, '正面减伤', '#d0c0a0')
+    addFloat(state, prey.x + 0.7, prey.y - 0.35, '硬壳挡住', '#d0c0a0')
   }
   if (prey.statuses.flipped > 0) {
     const limit = def.traits.flipLimit
@@ -395,14 +431,14 @@ function hurtPrey(
 
   prey.hp = Math.max(0, prey.hp - dmg)
   prey.break += brk
-  prey.hitFlash = state.data.tuning.hitFlash
+  prey.hitFlash = Math.max(state.data.tuning.hitFlash, state.data.tuning.attackFlash)
   if (knockback > 0 && prey.statuses.flipped <= 0 && prey.statuses.downed <= 0) {
     const dir = norm(prey.x - opts.fromX, prey.y - opts.fromY)
     const dest = clampArena(state, prey.x + dir.x * knockback, prey.y + dir.y * knockback, prey.radius)
     prey.x = dest.x
     prey.y = dest.y
   }
-  state.hitstop = Math.max(state.hitstop, state.rules.player.hitstop)
+  state.hitstop = Math.max(state.hitstop, state.rules.player.hitstop, state.data.tuning.attackHitstop)
   state.lastHitKind = kind
   addFloat(state, prey.x - 0.55, prey.y - 0.85, `${dmg}`, front ? '#cbbba6' : '#fff4c2')
 
@@ -525,6 +561,7 @@ function livingPrey(state: RunState): PreyState[] {
 function startCombo(state: RunState): void {
   const p = state.player
   if (p.dodgeTimer > 0 || playerBusy(state) || p.comboElapsed > 0) return
+  autoFaceNearest(state)
   const combo = state.rules.player.combo
   let next = 0
   if (p.comboIndex > 0 && p.comboIndex < combo.length && p.comboWindowLeft > 0) next = p.comboIndex
@@ -1213,9 +1250,18 @@ function updatePlayer(state: RunState, dt: number, input: InputFrame): void {
   }
 
   if (input.attack) startCombo(state)
-  if (input.skillHead) useSkill(state, 'head')
-  if (input.skillBack) useSkill(state, 'back')
-  if (input.skillTail) useSkill(state, 'tail')
+  if (input.skillHead) {
+    if (skillNeedsFacing(state, 'head')) autoFaceNearest(state)
+    useSkill(state, 'head')
+  }
+  if (input.skillBack) {
+    if (skillNeedsFacing(state, 'back')) autoFaceNearest(state)
+    useSkill(state, 'back')
+  }
+  if (input.skillTail) {
+    if (skillNeedsFacing(state, 'tail')) autoFaceNearest(state)
+    useSkill(state, 'tail')
+  }
   if (input.devour) tryDevour(state)
 
   const clamped = clampArena(state, p.x, p.y, p.radius)

@@ -544,6 +544,35 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
   }
 }
 
+function drawSwingArc(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
+  const p = state.player
+  if (p.comboIndex <= 0 || p.comboElapsed <= 0) return
+  const hit = state.rules.player.combo[p.comboIndex - 1]
+  if (!hit) return
+  const duration = Math.max(0.001, state.data.tuning.swingDuration)
+  const elapsed = hit.duration - p.comboElapsed
+  if (elapsed > duration) return
+  const fade = 1 - elapsed / duration
+  const whiff = p.comboHitDone && state.lastHitKind === 'none'
+  const c = worldToScreen(p.x, p.y, layout)
+  const facing = Math.atan2(p.facingY, p.facingX)
+  const half = ((hit.arc / 2) * Math.PI) / 180
+  const radius = hit.range * layout.tile
+  const third = p.comboIndex >= 3
+  ctx.save()
+  ctx.globalAlpha = (whiff ? 0.34 : 0.92) * fade
+  ctx.strokeStyle = third ? '#ffe08a' : '#fff8dc'
+  ctx.fillStyle = third ? 'rgba(255, 208, 96, 0.38)' : 'rgba(255, 244, 194, 0.32)'
+  ctx.lineWidth = third ? 6 : 4
+  ctx.beginPath()
+  ctx.moveTo(c.x, c.y)
+  ctx.arc(c.x, c.y, radius * (third ? 1.12 : 1), facing - half, facing + half)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.restore()
+}
+
 export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout, anim?: BodyAnim): void {
   ctx.imageSmoothingEnabled = false
   drawArena(ctx, state, layout)
@@ -551,6 +580,7 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
   const ordered = [...state.prey].sort((a, b) => a.y - b.y)
   for (const prey of ordered) drawPrey(ctx, state, prey, layout)
   drawPlayer(ctx, state, layout, anim)
+  drawSwingArc(ctx, state, layout)
   for (const floater of state.floats) {
     const p = worldToScreen(floater.x, floater.y, layout)
     ctx.globalAlpha = Math.max(0, floater.life / state.data.tuning.floatLife)
