@@ -1,0 +1,218 @@
+extends RefCounted
+# Combat has no scene or input dependencies. Coordinates are arena pixels.
+const FIELD = Rect2(66,126,1020,408)
+const CONTACT = 45.0
+const WIDTH = [54.0,41.0,72.0]
+var rules = JSON.parse_string(FileAccess.get_file_as_string("res://rules.json"))
+var gear = [0,2,4]
+var target = 0
+var prey
+var kind = 0
+var hero: Vector2
+var foe: Vector2
+var origin: Vector2
+var end: Vector2
+var facing: Vector2
+var hp = 120
+var life = 0
+var stagger = 0
+var phase = ""
+var timer = 0.0
+var duration = 0.0
+var cd = [0.0,0.0,0.0]
+var dash_left = 0.0
+var dash_dir = Vector2.ZERO
+var safe = 0.0
+var guard = 0.0
+var elapsed = 0.0
+var hits = 0
+var dealt = 0
+var immortal = false
+var effects = []
+var rounds = 0
+var broken = false
+var freeze = 0.0
+
+func _init():
+	start(0)
+
+func start(index:int, fresh=true):
+	target = index
+	prey = rules.prey[index]
+	kind = index % 3
+	hero = Vector2(399,316)
+	foe = Vector2(765,316)
+	facing = Vector2.LEFT
+	origin = foe
+	end = hero
+	if fresh:
+		hp = 120
+		elapsed = 0
+		hits = 0
+		dealt = 0
+	else:
+		hp = mini(120,hp+35)
+	life = int(prey.hp)
+	rounds = 0
+	stagger = 0
+	cd = [0.0,0.0,0.0]
+	dash_left = 0
+	guard = 0
+	safe = 0
+	freeze = 0
+	effects.clear()
+	broken = false
+	change("stalk",1.25)
+
+func change(state:String,seconds:float):
+	phase = state
+	timer = seconds
+	duration = seconds
+
+func bound(p:Vector2) -> Vector2:
+	return p.clamp(FIELD.position,FIELD.end)
+
+func ability(i:int):
+	return rules.parts[gear[i]]
+
+func fx(where:Vector2,msg:String,color:String,style="",dest=Vector2.ZERO):
+	effects.append([where,msg,Color(color),0.48,style,dest])
+
+func concealed():
+	return kind == 2 and phase == "stalk"
+
+func flying():
+	return kind == 1 and phase in ["stalk","tell"]
+
+func damage(amount:int,poise:int,stun=0.0):
+	var old = life
+	life = maxi(0,life-amount)
+	dealt += old-life
+	stagger = mini(100,stagger+poise)
+	fx(foe,"-%d"%amount,"fff6d5")
+	freeze = 0.045
+	if stagger >= 100 or life == 0:
+		broken = stagger >= 100
+		change("down",1.5)
+	elif stun > 0:
+		change("open",stun)
+
+func attack():
+	var dist = hero.distance_to(foe)
+	var ranged = gear[0] == 1
+	var spec = ability(0)
+	cd[0] = rules.interval * (1.32 if ranged else 1.0)
+	var tip = hero+hero.direction_to(foe)*minf(dist,spec[2])
+	fx(hero,"","8efbe0","bolt" if ranged else "bite",tip)
+	if dist > spec[2] or concealed() or (flying() and not ranged):
+		fx(hero,"HIDDEN" if concealed() else ("AIR" if flying() and not ranged else "CLOSER"),"ffcf80")
+		return
+	var frontal = kind == 0 and phase != "open" and facing.dot(foe.direction_to(hero)) > 0.3
+	if frontal and not ranged:
+		fx(foe,"SHELL","ffc069")
+		damage(4,4)
+	else:
+		damage(int(spec[3]) + (5 if phase=="open" else 0),17 if phase=="open" else 8)
+
+func defend(move:Vector2):
+	cd[1] = ability(1)[2]
+	if gear[1] == 2:
+		dash_left = rules.dash
+		dash_dir = move.normalized() if move.length()>0.1 else foe.direction_to(hero)
+		safe = rules.immune
+	else:
+		guard = rules.immune+0.12
+
+func special():
+	var hook = gear[2] == 5
+	var reach = 410 if hook else 180
+	fx(hero,"","ffd179","hook" if hook else "pulse",hero+hero.direction_to(foe)*minf(reach,hero.distance_to(foe)))
+	if hero.distance_to(foe)>reach:
+		fx(hero,"CLOSER","ffcf80")
+		cd[2] = 0.25
+		return
+	cd[2] = ability(2)[2]
+	if hook:
+		foe = bound(hero+hero.direction_to(foe)*66)
+	damage(int(ability(2)[3]),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78)
+
+func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
+	for e in effects:
+		e[3] -= dt
+	while effects.size() and effects[0][3]<=0:
+		effects.pop_front()
+	if phase in ["dead","won"]:
+		return
+	if freeze>0:
+		freeze -= dt
+		if dodge and cd[1]<=0:
+			defend(move)
+		return
+	elapsed += dt
+	for i in 3:
+		cd[i] = maxf(0,cd[i]-dt)
+	timer -= dt
+	safe = maxf(0,safe-dt)
+	guard = maxf(0,guard-dt)
+	if dodge and cd[1]<=0:
+		defend(move)
+	if dash_left>0:
+		hero = bound(hero+dash_dir*minf(dt,dash_left)*840)
+		dash_left -= dt
+	elif guard<=0:
+		hero = bound(hero+move.limit_length()*rules.speed*dt)
+	if phase=="down":
+		if hero.distance_to(foe)<100 or timer<=0:
+			change("won",0)
+		return
+	if guard<=0 and dash_left<=0:
+		if skill and cd[2]<=0:
+			special()
+		if fire and cd[0]<=0 and phase!="down":
+			attack()
+	if phase=="down":
+		return
+	match phase:
+		"stalk":
+			facing = foe.direction_to(hero)
+			if foe.distance_to(hero)>[90,190,145][kind]:
+				foe = foe.move_toward(hero,prey.speed*dt)
+			if timer<=0:
+				origin = foe
+				end = bound(foe+facing*[435,525,350][kind])
+				change("tell",prey.tell*rules.windup)
+		"tell":
+			if timer<=0:
+				change("strike",0.24)
+		"strike":
+			var before = foe
+			foe = origin.lerp(end,clampf(1-timer/duration,0,1))
+			if safe<=0 and Geometry2D.get_closest_point_to_segment(hero,before,foe).distance_to(hero)<=WIDTH[kind]:
+				if guard>0:
+					guard = 0
+					fx(hero,"PARRY","89ffca")
+					damage(int(ability(1)[3]),45,1.42)
+					return
+				if not immortal:
+					hp = maxi(0,hp-int(prey.damage))
+				hits += 1
+				safe = 0.65
+				fx(hero,"-%d"%int(prey.damage),"ff817c")
+				freeze = 0.07
+				if hp==0:
+					change("dead",0)
+					return
+			if timer<=0:
+				change("open",1.22)
+		"open":
+			if timer<=0:
+				rounds += 1
+				if target==3:
+					kind = rounds%3
+				change("stalk",1.05)
+	if phase!="strike" and dash_left<=0 and hero.distance_to(foe)<CONTACT:
+		var away = foe.direction_to(hero)
+		if away==Vector2.ZERO:
+			away = Vector2.RIGHT
+		hero = bound(foe+away*CONTACT)
+		foe = bound(hero-away*CONTACT)

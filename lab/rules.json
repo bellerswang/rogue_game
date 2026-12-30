@@ -1,0 +1,17 @@
+{
+  "speed": 255, "interval": 0.34, "dash": 0.19, "immune": 0.26, "windup": 1.0,
+  "prey": [
+    {"name":"IRON BEETLE","hp":140,"speed":112,"tell":1.08,"damage":15,"hint":"Flank its shell or parry the charge","loot":[1,3]},
+    {"name":"DUSK BAT","hp":150,"speed":151,"tell":0.91,"damage":13,"hint":"Pull it down with Hook or fire Spines","loot":[2,5]},
+    {"name":"VEIL NEWT","hp":176,"speed":134,"tell":0.96,"damage":17,"hint":"Follow its shadow or expose it with Pulse","loot":[0,4]},
+    {"name":"CHIMERA","hp":290,"speed":155,"tell":0.85,"damage":20,"hint":"Watch for all three attack patterns","loot":[]}
+  ],
+  "parts": [
+    ["Fangs","Fast bite up close",102,15],
+    ["Spines","Pierce armour at range",315,10],
+    ["Wings","Dash through danger",1.05,0],
+    ["Shell","Block and counter on impact",1.35,28],
+    ["Pulse","Reveal and stun nearby prey",3.8,21],
+    ["Hook","Pull prey out of the air",3.2,14]
+  ]
+}
