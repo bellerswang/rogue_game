@@ -1,3 +1,4 @@
+import { readStartChoice, rollStartChoice } from '../configAdapter'
 import { loadGameData } from './data'
 import {
   AGGRO_RANGE,
@@ -252,6 +253,7 @@ export function createRun(data: GameData, options: CreateRunOptions = {}): RunSt
     noticeSeq: 0,
     nextId: 1,
     lastHitKind: 'none',
+    startChoices: [],
   }
 
   const preyDefs = loaded.prey.filter((item) => item.role === 'prey')
@@ -855,6 +857,29 @@ function afterDevour(state: RunState): void {
     state.paused = false
     state.bossWait = state.rules.boss.appearDelay
   }
+}
+
+export function openStartChoice(state: RunState): RunState {
+  const next = cloneState(state)
+  const choice = readStartChoice(next.data)
+  next.startChoices = rollStartChoice(choice.pool, choice.count, rngOf(next))
+  next.phase = 'startPick'
+  next.paused = true
+  next.revealLeft = next.data.tuning.revealDuration
+  return next
+}
+
+export function chooseStartPart(state: RunState, partId: string): RunState {
+  const next = cloneState(state)
+  if (next.phase !== 'startPick' || !next.startChoices.includes(partId)) return next
+  grantPart(next, partId)
+  const part = next.data.partsById[partId]
+  if (part) notice(next, `已装备 ${part.name}`)
+  next.startChoices = []
+  next.phase = 'play'
+  next.paused = false
+  next.revealLeft = 0
+  return next
 }
 
 export function resolvePartOffer(state: RunState, choice: 'equip' | 'discard'): RunState {

@@ -1,7 +1,8 @@
 import './style.css'
 import { loadDefaultData } from './loadDefault'
-import { cameraTarget, clampCamera, drawPartIcon, partById, renderWorld, slotLabel, type BodyAnim, type ViewLayout } from './render'
-import { createRun, resolvePartOffer, tick, type RunState } from './sim'
+import { recapContent } from './configAdapter'
+import { cameraTarget, clampCamera, drawPartIcon, drawRecapCreature, partById, renderWorld, slotLabel, type BodyAnim, type ViewLayout } from './render'
+import { chooseStartPart, createRun, openStartChoice, resolvePartOffer, tick, type RunState } from './sim'
 import type { InputFrame, SlotId } from './sim/types'
 
 const data = loadDefaultData()
@@ -140,6 +141,11 @@ function startRun(): void {
   controlsEl.classList.remove('hidden')
   resetStick()
   resize()
+  const skipStartPick = Boolean(debugBoss || debugBody || debugCombat || staged)
+  if (!skipStartPick && state) {
+    state = openStartChoice(state)
+    showStartPick(state)
+  }
   if (debugBoss) showBanner('调试：已进入首领战')
   if (debugBody && state) {
     for (const prey of state.prey) {
@@ -311,19 +317,78 @@ function showOffer(run: RunState): void {
   }
 }
 
+function showStartPick(run: RunState): void {
+  if (run.phase !== 'startPick') {
+    revealEl.classList.add('hidden')
+    return
+  }
+  resetStick()
+  revealEl.classList.remove('hidden')
+  const revealing = run.revealLeft > 0
+  if (revealing) {
+    revealEl.innerHTML = `
+      <div class="card">
+        <h2>开局盲盒</h2>
+        <div class="reveal-grade">?</div>
+        <div class="reveal-outcome">选出一个起始部位</div>
+      </div>
+    `
+    return
+  }
+  revealEl.innerHTML = `
+    <div class="card">
+      <h2>选择起始部位</h2>
+      <div class="start-picks">
+        ${run.startChoices
+          .map((id) => {
+            const part = run.data.partsById[id]
+            return `<button type="button" class="start-pick" data-part="${id}">
+              <canvas class="swatch" data-icon="${id}" width="64" height="64"></canvas>
+              <span>${part?.name ?? id}</span>
+            </button>`
+          })
+          .join('')}
+      </div>
+    </div>
+  `
+  for (const canvasEl of revealEl.querySelectorAll('canvas[data-icon]')) {
+    const id = (canvasEl as HTMLCanvasElement).dataset.icon ?? ''
+    drawPartIcon(canvasEl as HTMLCanvasElement, run.data.partsById[id] ?? null)
+  }
+  for (const button of revealEl.querySelectorAll('button[data-part]')) {
+    ;(button as HTMLButtonElement).onclick = () => {
+      if (!state || state.phase !== 'startPick') return
+      const id = (button as HTMLButtonElement).dataset.part
+      if (!id) return
+      state = chooseStartPart(state, id)
+      revealEl.classList.add('hidden')
+      if (state.notice) showBanner(state.notice)
+      syncHud(state)
+    }
+  }
+}
+
 function showEnd(run: RunState): void {
   resetStick()
   offerEl.classList.add('hidden')
   revealEl.classList.add('hidden')
   endEl.classList.remove('hidden')
   const win = run.phase === 'victory'
+  const recap = recapContent(run)
   endEl.innerHTML = `
     <div class="card">
       <h2>${win ? '狩猎完成' : '本局结束'}</h2>
-      <p>${win ? '三相猎王已被吞噬。' : '骨架倒下了。可以立即重新开始。'}</p>
-      <div class="actions"><button id="restart-btn" type="button">立即重开</button></div>
+      <canvas id="recap-creature" class="recap-creature"></canvas>
+      <div class="recap-slots">
+        ${recap.slots.map((slot) => `<div><small>${slot.label}</small><span>${slot.name}</span></div>`).join('')}
+      </div>
+      <div class="actions"><button id="restart-btn" type="button">再来一局</button></div>
     </div>
   `
+  const recapCanvas = document.getElementById('recap-creature') as HTMLCanvasElement
+  recapCanvas.style.width = `${run.data.tuning.recapCanvas}px`
+  recapCanvas.style.height = `${run.data.tuning.recapCanvas}px`
+  drawRecapCreature(recapCanvas, run)
   document.getElementById('restart-btn')!.onclick = () => startRun()
 }
 
@@ -363,6 +428,11 @@ function frame(now: number): void {
     const prevOffer = state.pendingOffer?.partId ?? null
     if (state.phase === 'play' || state.phase === 'reveal') {
       state = tick(state, dt, state.phase === 'play' ? inputFrame() : undefined)
+    }
+    if (state.phase === 'startPick' && state.revealLeft > 0) {
+      const wasRevealing = state.revealLeft > 0
+      state.revealLeft = Math.max(0, state.revealLeft - dt)
+      if (wasRevealing && state.revealLeft <= 0) showStartPick(state)
     }
     if (state.notice && state.noticeSeq !== prevNotice) showBanner(state.notice)
     if (state.phase === 'reveal' && prevPhase !== 'reveal') showReveal(state)

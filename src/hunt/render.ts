@@ -1,3 +1,4 @@
+import { preyPreview } from './configAdapter'
 import { drawGrownPart, partAnchor, type PartPose } from './partsDraw'
 import type { GameData, PartDef, PreyState, RunState, SlotId } from './sim/types'
 
@@ -544,6 +545,50 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
   }
 }
 
+function drawPreyPreview(ctx: CanvasRenderingContext2D, state: RunState, prey: PreyState, layout: ViewLayout): void {
+  if (!prey.alive || prey.devoured) return
+  const def = state.data.preyById[prey.defId]
+  if (!def) return
+  const preview = preyPreview(state.data, def)
+  if (!preview.compact) return
+  const tuning = state.data.tuning
+  const near = Math.hypot(prey.x - state.player.x, prey.y - state.player.y) <= tuning.preyPreviewRange
+  const telegraph = state.telegraphs.some((tel) => tel.preyId === prey.id)
+  const lift = prey.statuses.airborne > 0 ? layout.tile * 0.85 : 0
+  const c = worldToScreen(prey.x, prey.y, layout)
+  const scale = telegraph ? tuning.preyLabelTelegraphScale : 1
+  const font = Math.max(8, Math.round((near ? tuning.preyLabelFont : tuning.preyLabelCompactFont) * scale))
+  const text = near ? preview.expanded : preview.compact
+  ctx.save()
+  ctx.globalAlpha = telegraph ? tuning.preyLabelTelegraphAlpha : 0.92
+  ctx.font = `bold ${font}px "PingFang SC", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#f6efe4'
+  ctx.fillText(text, c.x, c.y - lift - layout.tile * tuning.preyLabelOffset)
+  ctx.restore()
+}
+
+export function drawRecapCreature(canvas: HTMLCanvasElement, state: RunState): void {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const size = state.data.tuning.recapCanvas
+  canvas.width = size
+  canvas.height = size
+  ctx.imageSmoothingEnabled = false
+  ctx.clearRect(0, 0, size, size)
+  const tile = state.data.tuning.recapTile
+  const layout: ViewLayout = {
+    camX: state.player.x,
+    camY: state.player.y,
+    viewW: size,
+    viewH: size,
+    originX: size / 2,
+    originY: size / 2,
+    tile,
+  }
+  drawPlayer(ctx, { ...state, player: { ...state.player, airborne: 0, hitFlash: 0, invulnerable: 0 } }, layout)
+}
+
 function drawSwingArc(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
   const p = state.player
   if (p.comboIndex <= 0 || p.comboElapsed <= 0) return
@@ -579,6 +624,7 @@ export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layo
   drawTelegraph(ctx, state, layout)
   const ordered = [...state.prey].sort((a, b) => a.y - b.y)
   for (const prey of ordered) drawPrey(ctx, state, prey, layout)
+  for (const prey of ordered) drawPreyPreview(ctx, state, prey, layout)
   drawPlayer(ctx, state, layout, anim)
   drawSwingArc(ctx, state, layout)
   for (const floater of state.floats) {
