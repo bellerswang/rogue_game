@@ -18,6 +18,8 @@ export interface PreviewPart {
 export interface PreyPreview {
   drops: PreviewPart[]
   weakTo: PreviewPart[]
+  dropFamilies: PreviewPart[]
+  weakFamilies: PreviewPart[]
   compact: string
   expanded: string
 }
@@ -81,14 +83,44 @@ function names(parts: PreviewPart[]): string {
   return parts.map((part) => part.name).join('/')
 }
 
+function baseFamiliesOf(data: GameData, partId: string): string[] {
+  const part = data.partsById[partId]
+  if (!part) return []
+  if (part.category === 'fusion' && part.fusedFrom?.length) {
+    return part.fusedFrom.flatMap((source) => baseFamiliesOf(data, source))
+  }
+  return [part.family]
+}
+
+function familyGlyph(data: GameData, family: string): PreviewPart {
+  const glyph = data.tuning.preyFamilyGlyphs[family]
+  const base = data.parts.find((part) => part.category === 'base' && (part.id === family || part.family === family))
+  return { id: family, name: glyph ?? base?.name.slice(0, 1) ?? family }
+}
+
+function collapseFamilies(data: GameData, ids: string[]): PreviewPart[] {
+  const seen = new Set<string>()
+  const families: PreviewPart[] = []
+  for (const id of ids) {
+    for (const family of baseFamiliesOf(data, id)) {
+      if (seen.has(family)) continue
+      seen.add(family)
+      families.push(familyGlyph(data, family))
+    }
+  }
+  return families
+}
+
 export function preyPreview(data: GameData, prey: PreyDef): PreyPreview {
   const drops = (prey.drops ?? []).map((id) => resolvePreviewPart(data, id))
   const weakTo = weaknessIds(prey).map((token) => resolvePreviewPart(data, token))
-  const dropText = names(drops)
-  const weakText = names(weakTo)
-  const compact = [dropText, weakText].filter(Boolean).join(' · ')
-  const expanded = weakText ? `掉落：${dropText} · 怕：${weakText}` : `掉落：${dropText}`
-  return { drops, weakTo, compact, expanded }
+  const dropFamilies = collapseFamilies(data, prey.drops ?? [])
+  const weakFamilies = collapseFamilies(data, weaknessIds(prey))
+  const dropText = names(dropFamilies)
+  const weakText = names(weakFamilies)
+  const compact = weakText ? `掉 ${dropText} · 怕 ${weakText}` : `掉 ${dropText}`
+  const expanded = weakText ? `掉落：${dropText}\n怕：${weakText}` : `掉落：${dropText}`
+  return { drops, weakTo, dropFamilies, weakFamilies, compact, expanded }
 }
 
 export function recapContent(state: RunState): { slots: RecapSlot[] } {

@@ -256,6 +256,11 @@ export interface TuningDef {
   preyLabelTelegraphAlpha: number
   preyLabelTelegraphScale: number
   preyLabelOffset: number
+  preyLabelGap: number
+  preyLabelLineGap: number
+  preyStatusSide: number
+  preyLabelEdgePad: number
+  preyFamilyGlyphs: Record<string, string>
   recapCanvas: number
   recapTile: number
   autoFaceRange: number

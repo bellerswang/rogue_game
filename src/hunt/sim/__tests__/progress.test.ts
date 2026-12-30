@@ -72,6 +72,9 @@ describe('prey preview labels', () => {
     expect(preview.compact.length).toBeGreaterThan(0)
     expect(preview.expanded).toContain('掉落：')
     expect(preview.expanded).toContain('怕：')
+    expect(preview.compact).toContain('怕 ')
+    expect(preview.compact).not.toMatch(/怕\d/)
+    expect(preview.weakFamilies.map((item) => item.name)).toEqual(['钳', '翼', '壳'])
 
     const missing = preyPreview(loaded, { ...beetle, weakTo: undefined, counterPartIds: [] })
     expect(missing.weakTo).toEqual([])
@@ -80,7 +83,8 @@ describe('prey preview labels', () => {
 
     const tagged = preyPreview(loaded, { ...beetle, weakTo: ['dive_grab', 'pincer'] })
     expect(tagged.weakTo.map((item) => item.name)).toEqual(['俯冲抓取', '钳子'])
-    expect(tagged.expanded).toContain('怕：俯冲抓取/钳子')
+    expect(tagged.weakFamilies.map((item) => item.name)).toEqual(['翼', '钳'])
+    expect(tagged.expanded).toContain('怕：翼/钳')
   })
 })
 
