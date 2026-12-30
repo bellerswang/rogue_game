@@ -1,4 +1,10 @@
+import { drawGrownPart, partAnchor, type PartPose } from './partsDraw'
 import type { GameData, PartDef, PreyState, RunState, SlotId } from './sim/types'
+
+export interface BodyAnim {
+  grow: Record<SlotId, number>
+  skill: Record<SlotId, number>
+}
 
 const SLOT_LABEL: Record<SlotId, string> = { head: '头部', back: '背部', tail: '尾部' }
 
@@ -23,7 +29,7 @@ export function partById(data: GameData, id: string | null): PartDef | null {
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string): void {
   ctx.fillStyle = color
-  ctx.fillRect(Math.round(x), Math.round(y), s, s)
+  ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(s)), Math.max(1, Math.round(s)))
 }
 
 function drawBlocks(
@@ -479,7 +485,7 @@ function canShowFlipHint(state: RunState, prey: PreyState): boolean {
   return prey.statuses.downed > 0 && prey.knockdownFromBreak && limit.allowedPhases.includes('breakDown')
 }
 
-function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
+function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout, anim?: BodyAnim): void {
   const p = state.player
   const lift = p.airborne > 0 ? layout.tile * 0.55 : 0
   const c = worldToScreen(p.x, p.y, layout)
@@ -489,92 +495,62 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
     ctx.ellipse(c.x, c.y + 8, layout.tile * 0.35, layout.tile * 0.14, 0, 0, Math.PI * 2)
     ctx.fill()
   }
-  const scale = Math.max(4, Math.round(layout.tile / 5.2))
+  const tuning = state.data.tuning
+  const scale = Math.max(tuning.playerPixelMin, Math.round(layout.tile / tuning.playerPixelDivisor))
   const flash = p.invulnerable > 0 && Math.floor(state.time * 20) % 2 === 0
   const body = p.hitFlash > 0 ? '#fff6ea' : flash ? '#ffffff' : '#e8d3b0'
   const dark = '#b08968'
-  ctx.strokeStyle = '#1a120b'
-  ctx.lineWidth = 3
-  ctx.beginPath()
-  ctx.ellipse(c.x, c.y - lift, scale * 5.2, scale * 5.6, 0, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.strokeStyle = '#f6efe4'
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-  const ox = c.x - scale * 4
-  const oy = c.y - lift - scale * 4.2
-  drawBlocks(ctx, ox, oy, scale, [
-    [3, 0, body], [4, 0, body],
-    [2, 1, body], [3, 1, body], [4, 1, body], [5, 1, body],
-    [1, 2, body], [2, 2, body], [3, 2, '#2a2118'], [4, 2, '#2a2118'], [5, 2, body], [6, 2, body],
-    [1, 3, body], [2, 3, body], [3, 3, dark], [4, 3, dark], [5, 3, body], [6, 3, body],
-    [2, 4, body], [3, 4, body], [4, 4, body], [5, 4, body],
-    [2, 5, body], [3, 5, body], [4, 5, body], [5, 5, body],
-    [3, 6, body], [4, 6, body],
-    [2, 7, dark], [5, 7, dark],
-  ])
+  const outline = '#3a2a1c'
+  const ox = Math.round(c.x - scale * 5)
+  const oy = Math.round(c.y - lift - scale * 5.2)
+  const cells: Array<[number, number, string]> = [
+    [4, 0, dark], [5, 0, body], [6, 0, body], [7, 0, dark],
+    [3, 1, body], [4, 1, body], [5, 1, body], [6, 1, body], [7, 1, body], [8, 1, body],
+    [2, 2, body], [3, 2, body], [4, 2, body], [5, 2, '#2a2118'], [6, 2, '#2a2118'], [7, 2, body], [8, 2, body], [9, 2, body],
+    [2, 3, dark], [3, 3, body], [4, 3, body], [5, 3, body], [6, 3, body], [7, 3, body], [8, 3, body], [9, 3, dark],
+    [2, 4, body], [3, 4, body], [4, 4, dark], [5, 4, body], [6, 4, body], [7, 4, dark], [8, 4, body], [9, 4, body],
+    [3, 5, body], [4, 5, body], [5, 5, body], [6, 5, body], [7, 5, body], [8, 5, body],
+    [3, 6, body], [4, 6, body], [5, 6, body], [6, 6, body], [7, 6, body], [8, 6, body],
+    [4, 7, body], [5, 7, body], [6, 7, body], [7, 7, body],
+    [4, 8, dark], [7, 8, dark],
+    [3, 9, dark], [8, 9, dark],
+  ]
 
-  const attach = (slot: SlotId, partId: string | null) => {
-    if (!partId) return
-    const part = state.data.partsById[partId]
+  const poseOf = (slot: SlotId): PartPose => ({
+    grow: anim?.grow[slot] ?? 0,
+    skill: anim?.skill[slot] ?? 0,
+  })
+  const drawSlot = (slot: SlotId) => {
+    const part = partById(state.data, p.slots[slot])
     if (!part) return
-    let ax = c.x
-    let ay = c.y - lift
-    const reach = layout.tile * (part.category === 'base' ? 0.95 : 1.08)
-    if (slot === 'head') {
-      ax += p.facingX * reach
-      ay += p.facingY * reach
-    } else if (slot === 'tail') {
-      ax -= p.facingX * reach
-      ay -= p.facingY * reach
-    } else {
-      ax += -p.facingY * reach * 0.85
-      ay += p.facingX * reach * 0.85
-    }
-    const scaleMul = part.category === 'base' ? 1 : part.category === 'mutation' ? 1.35 : 1.5
-    const ps = Math.max(3, Math.round((layout.tile / 11) * scaleMul))
-    if (part.category !== 'base') {
-      ctx.fillStyle = part.category === 'fusion' ? 'rgba(255, 224, 138, 0.28)' : 'rgba(255, 122, 212, 0.26)'
-      ctx.beginPath()
-      ctx.arc(ax, ay, ps * 4.2, 0, Math.PI * 2)
-      ctx.fill()
-      const spark = part.category === 'fusion' ? '#ffe08a' : '#ff9ae0'
-      ctx.fillStyle = spark
-      ctx.fillRect(ax + ps * 2.4, ay - ps * 2.2, Math.max(2, ps * 0.45), Math.max(2, ps * 0.45))
-      ctx.fillRect(ax - ps * 2.8, ay + ps * 1.6, Math.max(2, ps * 0.4), Math.max(2, ps * 0.4))
-    }
-    const layers = part.pixels.layers.length ? part.pixels.layers : [part.pixels.shape]
-    layers.forEach((layer, index) => {
-      drawShape(
-        ctx,
-        ax - ps * 3.2 + index * ps * 1.1,
-        ay - ps * 2.4 - index * ps * 0.7,
-        ps,
-        layer,
-        index === 0 ? part.pixels.color : (part.pixels.accent ?? part.pixels.color),
-      )
-    })
+    const anchor = partAnchor(slot, c.x, c.y - lift, p.facingX, p.facingY, layout.tile, tuning)
+    drawGrownPart(ctx, part, tuning, anchor.x, anchor.y, p.facingX, p.facingY, layout.tile, poseOf(slot))
   }
-  attach('tail', p.slots.tail)
-  attach('back', p.slots.back)
-  attach('head', p.slots.head)
+  drawSlot('back')
+  ctx.fillStyle = outline
+  for (const [cx, cy] of cells) {
+    ctx.fillRect(Math.round(ox + cx * scale) - 1, Math.round(oy + cy * scale) - 1, scale + 2, scale + 2)
+  }
+  drawBlocks(ctx, ox, oy, scale, cells)
+  drawSlot('tail')
+  drawSlot('head')
 
   if (p.guardTimer > 0) {
     ctx.strokeStyle = '#d0c0a0'
     ctx.lineWidth = 3
     ctx.beginPath()
-    ctx.arc(c.x, c.y - lift, layout.tile * 0.7, 0, Math.PI * 2)
+    ctx.arc(c.x, c.y - lift, layout.tile * 0.85, 0, Math.PI * 2)
     ctx.stroke()
   }
 }
 
-export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout): void {
+export function renderWorld(ctx: CanvasRenderingContext2D, state: RunState, layout: ViewLayout, anim?: BodyAnim): void {
   ctx.imageSmoothingEnabled = false
   drawArena(ctx, state, layout)
   drawTelegraph(ctx, state, layout)
   const ordered = [...state.prey].sort((a, b) => a.y - b.y)
   for (const prey of ordered) drawPrey(ctx, state, prey, layout)
-  drawPlayer(ctx, state, layout)
+  drawPlayer(ctx, state, layout, anim)
   for (const floater of state.floats) {
     const p = worldToScreen(floater.x, floater.y, layout)
     ctx.globalAlpha = Math.max(0, floater.life / state.data.tuning.floatLife)

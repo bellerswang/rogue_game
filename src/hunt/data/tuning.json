@@ -19,5 +19,33 @@
   "controlBarPx": 168,
   "wallPadding": 0.55,
   "playerSpawn": { "x": 12, "y": 11.4 },
-  "preyIdleRadius": 1.2
+  "preyIdleRadius": 1.2,
+  "playerBodyPx": 8.6,
+  "playerPixelDivisor": 7.4,
+  "playerPixelMin": 4,
+  "partGrowDuration": 0.5,
+  "partSkillDuration": 0.32,
+  "partReach": {
+    "wing": 0.5,
+    "claw": 0.34,
+    "coil": 0.42,
+    "headAnchor": 0.7,
+    "tailAnchor": 0.58
+  },
+  "partShapes": {
+    "claw": { "size": 1.05, "color": "#A34B22", "accent": "#F0C27A" },
+    "big_claw": { "size": 1.18, "color": "#8B3418", "accent": "#FFD27A" },
+    "wing_claw": { "size": 1.12, "color": "#C45A28", "accent": "#F3D7A0" },
+    "shell": { "size": 0.92, "color": "#6E5332", "accent": "#c4a06a" },
+    "spike_shell": { "size": 1.02, "color": "#4A3722", "accent": "#efe2c4" },
+    "shell_claw": { "size": 1.0, "color": "#6E5332", "accent": "#8C6A3F" },
+    "wing": { "size": 0.95, "color": "#7A5AA6", "accent": "#c9b6ea" },
+    "bone_wing": { "size": 1.05, "color": "#D8D0C0", "accent": "#8a8070" },
+    "wing_tongue": { "size": 1.0, "color": "#7A5AA6", "accent": "#D46A8A" },
+    "antenna": { "size": 0.9, "color": "#5FAF6B", "accent": "#d8ffe4" },
+    "coil_antenna": { "size": 1.0, "color": "#2F7D45", "accent": "#9dffb8" },
+    "tongue": { "size": 0.92, "color": "#D46A8A", "accent": "#ffd0dc" },
+    "barbed_tongue": { "size": 1.05, "color": "#A33D62", "accent": "#ffb0c4" },
+    "antenna_tongue": { "size": 1.0, "color": "#D46A8A", "accent": "#5FAF6B" }
+  }
 }
