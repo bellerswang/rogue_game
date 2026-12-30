@@ -44,5 +44,15 @@ func run():
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
+	for panel in ["pick","play","lab","loot","result"]:
+		scene.show_panel(panel)
+		await process_frame
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+		if DisplayServer.get_name() != "headless":
+			var img = root.get_texture().get_image()
+			img.resize(576,324)
+			print("SHOT_"+panel+"="+Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.72)))
 	print("LAB_PASS" if not failed else "FAILED")
 	quit(int(failed))
+

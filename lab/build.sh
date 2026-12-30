@@ -16,7 +16,7 @@ unzip -qo -j '*.tpz' 'templates/web*release*.zip' 'templates/windows*release*x86
 engine="$dir/Godot_v4.4.1-stable_linux.x86_64"
 cd "$root/lab"
 "$engine" --headless --import
-timeout 45 "$engine" --headless --script tests.gd 2>&1 | tee "$dir/test.log"
+timeout 55 xvfb-run -a "$engine" --rendering-method gl_compatibility --audio-driver Dummy --script tests.gd 2>&1 | tee "$dir/test.log"
 grep -q LAB_PASS "$dir/test.log"
 if grep -E 'SCRIPT ERROR|ERROR:' "$dir/test.log"; then exit 1; fi
 "$engine" --headless --export-release Web ../dist/lab/index.html
@@ -24,3 +24,4 @@ if grep -E 'SCRIPT ERROR|ERROR:' "$dir/test.log"; then exit 1; fi
 test -s ../dist/lab/index.wasm
 test -s ../out/Wildsplice.exe
 cp ../out/Wildsplice.exe ../dist/lab/
+
