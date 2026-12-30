@@ -10,6 +10,12 @@ function realtimeSlashRedirect(): Plugin {
       res.end()
       return
     }
+    if (url === '/hunt' || url.startsWith('/hunt?')) {
+      res.statusCode = 302
+      res.setHeader('Location', url.replace('/hunt', '/hunt/'))
+      res.end()
+      return
+    }
     next()
   }
   return {
@@ -32,6 +38,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         realtime: 'realtime/index.html',
+        hunt: 'hunt/index.html',
       },
     },
   },
