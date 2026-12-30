@@ -43,7 +43,13 @@ export interface RulesDef {
   startChoice?: {
     count?: number
     pool?: string[]
+    pick?: number
+    distinct?: boolean
+    required?: boolean
+    pause?: boolean
+    autoEquip?: boolean
   }
+  recommendedFirstPreyId?: string
   player: {
     hp: number
     speed: number
@@ -96,6 +102,7 @@ export interface FlipLimitTrait {
   damagePercent: number
   breakPercent: number
   maxDuration: number
+  skillBreakPercent?: number
 }
 
 export interface PreyTraits {

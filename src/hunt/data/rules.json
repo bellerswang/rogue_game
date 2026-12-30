@@ -5,15 +5,15 @@
     "preySpawns": [
       [
         6,
-        4
+        13
       ],
       [
         18,
         4
       ],
       [
-        12,
-        13
+        6,
+        4
       ]
     ],
     "bossSpawn": [
@@ -22,7 +22,7 @@
     ]
   },
   "player": {
-    "hp": 100,
+    "hp": 120,
     "speed": 5,
     "radius": 0.4,
     "slots": [
@@ -82,11 +82,11 @@
   },
   "rating": {
     "hpEmptyGrade": "B",
-    "sMaxHitsTaken": 1,
-    "aMaxHitsTaken": 3
+    "sMaxHitsTaken": 2,
+    "aMaxHitsTaken": 5
   },
   "absorb": {
-    "healOnDevour": 15,
+    "healOnDevour": 35,
     "pauseOnChoice": true
   },
   "boss": {
@@ -95,6 +95,23 @@
   "timeEstimate": {
     "travelPerPrey": 6,
     "absorbChoice": 5,
-    "bossIntro": 3
-  }
+    "bossIntro": 3,
+    "startChoice": 5
+  },
+  "startChoice": {
+    "count": 3,
+    "pool": [
+      "pincer",
+      "shell",
+      "wings",
+      "tentacle",
+      "tongue"
+    ],
+    "pick": 1,
+    "distinct": true,
+    "required": true,
+    "pause": true,
+    "autoEquip": true
+  },
+  "recommendedFirstPreyId": "iron_beetle"
 }

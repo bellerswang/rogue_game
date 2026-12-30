@@ -1,4 +1,4 @@
-import { readStartChoice, rollStartChoice } from '../configAdapter'
+import { readStartChoice, rollStartChoice, weaknessIds } from '../configAdapter'
 import { loadGameData } from './data'
 import {
   AGGRO_RANGE,
@@ -364,13 +364,22 @@ function autoFaceNearest(state: RunState): void {
   state.player.facingY = dir.y
 }
 
+function weaknessOf(state: RunState, prey: PreyState): string[] {
+  return weaknessIds(preyDef(state, prey))
+}
+
+function isPincerSkill(part: PartDef | null | undefined): boolean {
+  if (!part) return false
+  return part.family === 'pincer' || part.effect.type === 'grab' || Boolean(part.effect.grab) || Boolean(part.effect.parryFlip)
+}
+
 function isCounterHit(state: RunState, prey: PreyState, part: PartDef | null): boolean {
-  const def = preyDef(state, prey)
-  if (part && def.counterPartIds.includes(part.id)) return true
+  const weak = weaknessOf(state, prey)
+  if (part && weak.includes(part.id)) return true
   if (prey.statuses.flipped > 0) return true
   if (state.player.airborne > 0) {
-    const wing = equipped(state).find((item) => item.family === 'wings' || def.counterPartIds.includes(item.id) && item.effect.type === 'leap')
-    if (wing && def.counterPartIds.includes(wing.id)) return true
+    const wing = equipped(state).find((item) => item.family === 'wings' || weak.includes(item.id) && item.effect.type === 'leap')
+    if (wing && weak.includes(wing.id)) return true
   }
   return false
 }
@@ -416,7 +425,10 @@ function hurtPrey(
       /* recovery ring already marks the punish window */
     }
     if (isCounterHit(state, prey, opts.part ?? null)) {
-      brkMuls.push(state.rules.break.counterMultiplier)
+      const limit = def.traits.flipLimit
+      const skillBreak = limit?.skillBreakPercent
+      if (skillBreak != null && isPincerSkill(opts.part)) brkMuls.push(skillBreak / 100)
+      else brkMuls.push(state.rules.break.counterMultiplier)
       if (kind === 'normal') kind = 'counter'
     }
   }
@@ -862,9 +874,9 @@ function afterDevour(state: RunState): void {
 export function openStartChoice(state: RunState): RunState {
   const next = cloneState(state)
   const choice = readStartChoice(next.data)
-  next.startChoices = rollStartChoice(choice.pool, choice.count, rngOf(next))
+  next.startChoices = rollStartChoice(choice.pool, choice.count, rngOf(next), choice.distinct)
   next.phase = 'startPick'
-  next.paused = true
+  next.paused = choice.pause
   next.revealLeft = next.data.tuning.revealDuration
   return next
 }
@@ -872,7 +884,8 @@ export function openStartChoice(state: RunState): RunState {
 export function chooseStartPart(state: RunState, partId: string): RunState {
   const next = cloneState(state)
   if (next.phase !== 'startPick' || !next.startChoices.includes(partId)) return next
-  grantPart(next, partId)
+  const choice = readStartChoice(next.data)
+  if (choice.autoEquip) grantPart(next, partId)
   const part = next.data.partsById[partId]
   if (part) notice(next, `已装备 ${part.name}`)
   next.startChoices = []

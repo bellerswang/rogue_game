@@ -558,13 +558,24 @@ function drawPreyPreview(ctx: CanvasRenderingContext2D, state: RunState, prey: P
   const c = worldToScreen(prey.x, prey.y, layout)
   const scale = telegraph ? tuning.preyLabelTelegraphScale : 1
   const font = Math.max(8, Math.round((near ? tuning.preyLabelFont : tuning.preyLabelCompactFont) * scale))
-  const text = near ? preview.expanded : preview.compact
+  const dropNames = preview.drops.map((item) => item.name)
+  const weakNames = preview.weakTo.map((item) => item.name)
+  const lines = near
+    ? [`掉落：${dropNames.join('/') || '无'}`, weakNames.length ? `怕：${weakNames.slice(0, 4).join('/')}${weakNames.length > 4 ? '…' : ''}` : '']
+    : [`${dropNames.join('/') || '无'}${weakNames.length ? ` · 怕${weakNames.length}` : ''}`]
   ctx.save()
   ctx.globalAlpha = telegraph ? tuning.preyLabelTelegraphAlpha : 0.92
   ctx.font = `bold ${font}px "PingFang SC", sans-serif`
   ctx.textAlign = 'center'
   ctx.fillStyle = '#f6efe4'
-  ctx.fillText(text, c.x, c.y - lift - layout.tile * tuning.preyLabelOffset)
+  const baseY = c.y - lift - layout.tile * tuning.preyLabelOffset
+  lines.filter(Boolean).forEach((line, index) => {
+    ctx.fillText(line, c.x, baseY + index * (font + 2))
+  })
+  if (state.rules.recommendedFirstPreyId === prey.defId && prey.role === 'prey') {
+    ctx.fillStyle = '#ffe08a'
+    ctx.fillText('推荐', c.x, c.y - lift - layout.tile * (tuning.preyLabelOffset + 0.38))
+  }
   ctx.restore()
 }
 

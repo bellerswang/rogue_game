@@ -68,9 +68,15 @@ describe('prey preview labels', () => {
     const preview = preyPreview(loaded, beetle)
     expect(preview.drops.map((item) => item.id)).toEqual(beetle.drops)
     expect(preview.drops.every((item) => item.name.length > 0)).toBe(true)
-    expect(preview.weakTo).toEqual([])
+    expect(preview.weakTo.map((item) => item.id)).toEqual(beetle.weakTo)
     expect(preview.compact.length).toBeGreaterThan(0)
     expect(preview.expanded).toContain('掉落：')
+    expect(preview.expanded).toContain('怕：')
+
+    const missing = preyPreview(loaded, { ...beetle, weakTo: undefined, counterPartIds: [] })
+    expect(missing.weakTo).toEqual([])
+    const fallback = preyPreview(loaded, { ...beetle, weakTo: undefined })
+    expect(fallback.weakTo.map((item) => item.id)).toEqual(beetle.counterPartIds)
 
     const tagged = preyPreview(loaded, { ...beetle, weakTo: ['dive_grab', 'pincer'] })
     expect(tagged.weakTo.map((item) => item.name)).toEqual(['俯冲抓取', '钳子'])
@@ -85,6 +91,7 @@ describe('run recap', () => {
       grantParts: ['long_tentacle', 'wings', 'dive_grab'],
     })
     const recap = recapContent(state)
+    expect(state.player.maxHp).toBe(state.rules.player.hp)
     expect(recap.slots).toEqual([
       { slot: 'head', label: '头部', name: '缠绕触须' },
       { slot: 'back', label: '背部', name: '翅膀' },

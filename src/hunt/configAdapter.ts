@@ -3,6 +3,11 @@ import type { GameData, PartDef, PreyDef, RunState, SlotId } from './sim/types'
 export interface StartChoiceConfig {
   count: number
   pool: string[]
+  pick: number
+  distinct: boolean
+  required: boolean
+  pause: boolean
+  autoEquip: boolean
 }
 
 export interface PreviewPart {
@@ -34,10 +39,21 @@ export function readStartChoice(data: GameData): StartChoiceConfig {
   const poolSource = raw?.pool?.length ? raw.pool : basePartIds(data)
   const pool = poolSource.filter((id) => Boolean(data.partsById[id]))
   const count = Math.max(0, Math.min(raw?.count ?? data.tuning.startChoiceCount, pool.length))
-  return { count, pool }
+  return {
+    count,
+    pool,
+    pick: raw?.pick ?? 1,
+    distinct: raw?.distinct ?? true,
+    required: raw?.required ?? true,
+    pause: raw?.pause ?? true,
+    autoEquip: raw?.autoEquip ?? true,
+  }
 }
 
-export function rollStartChoice(pool: string[], count: number, rng: () => number): string[] {
+export function rollStartChoice(pool: string[], count: number, rng: () => number, distinct = true): string[] {
+  if (!distinct) {
+    return Array.from({ length: Math.min(count, pool.length) }, () => pool[Math.floor(rng() * pool.length)]!).filter(Boolean)
+  }
   const bag = [...pool]
   for (let i = bag.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1))
@@ -46,6 +62,11 @@ export function rollStartChoice(pool: string[], count: number, rng: () => number
     bag[j] = swap
   }
   return bag.slice(0, Math.min(count, bag.length))
+}
+
+export function weaknessIds(prey: PreyDef): string[] {
+  if (prey.weakTo) return prey.weakTo
+  return prey.counterPartIds ?? []
 }
 
 function resolvePreviewPart(data: GameData, token: string): PreviewPart {
@@ -62,7 +83,7 @@ function names(parts: PreviewPart[]): string {
 
 export function preyPreview(data: GameData, prey: PreyDef): PreyPreview {
   const drops = (prey.drops ?? []).map((id) => resolvePreviewPart(data, id))
-  const weakTo = (prey.weakTo ?? []).map((token) => resolvePreviewPart(data, token))
+  const weakTo = weaknessIds(prey).map((token) => resolvePreviewPart(data, token))
   const dropText = names(drops)
   const weakText = names(weakTo)
   const compact = [dropText, weakText].filter(Boolean).join(' · ')
