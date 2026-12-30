@@ -1,0 +1,23 @@
+{
+  "grades": {
+    "S": { "normal": 50, "mutation": 30, "fusion": 20 },
+    "A": { "normal": 70, "mutation": 20, "fusion": 10 },
+    "B": { "normal": 88, "mutation": 9, "fusion": 3 }
+  },
+  "dropPick": "uniform",
+  "mutationOf": {
+    "pincer": "giant_pincer",
+    "shell": "spike_shell",
+    "wings": "bone_wings",
+    "tentacle": "long_tentacle",
+    "tongue": "barbed_tongue"
+  },
+  "fusionFallback": "mutation",
+  "fusionUsesFamily": true,
+  "recipes": [
+    { "id": "recipe_dive_grab", "inputs": ["wings", "pincer"], "result": "dive_grab" },
+    { "id": "recipe_sense_tongue", "inputs": ["tentacle", "tongue"], "result": "sense_tongue" },
+    { "id": "recipe_shell_pincer", "inputs": ["shell", "pincer"], "result": "shell_pincer" },
+    { "id": "recipe_leap_tongue", "inputs": ["wings", "tongue"], "result": "leap_tongue" }
+  ]
+}

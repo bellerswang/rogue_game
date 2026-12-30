@@ -34,6 +34,16 @@ npm run dev
 
 然后打开 `http://localhost:5173/realtime/`。构建后对应 `dist/realtime/index.html`。数值来自 `src/realtime/data/`。
 
+## 狩猎决斗版
+
+第三种玩法在 `/hunt/`：一对一读招、破防吞噬、部位盲盒。
+
+```bash
+npm run dev
+```
+
+然后打开 `http://localhost:5173/hunt/`。构建后对应 `dist/hunt/index.html`。数值来自 `src/hunt/data/` 的正式配置表，结算以 `EFFECTS.md` 为准。调试首领战可打开 `http://localhost:5173/hunt/?debug=boss`。
+
 ## GitHub Pages
 
 仓库已包含 `.github/workflows/deploy.yml`。Vite `base` 为 `./`，同一份构建可部署在项目页或任意静态目录。

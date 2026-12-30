@@ -1,0 +1,472 @@
+[
+  {
+    "id": "pincer",
+    "name": "钳子",
+    "category": "base",
+    "family": "pincer",
+    "slot": "tail",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle"
+    ],
+    "desc": "主动：向前夹击，造成 6 点伤害和 8 点破防。命中带正面硬壳的目标时把它掀翻 1.8 秒：翻倒期间硬壳失效，受到的伤害和破防 ×2。冷却 6 秒。",
+    "effect": {
+      "type": "grab",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 90,
+      "damage": 6,
+      "break": 8,
+      "flipDuration": 1.8,
+      "holdDuration": 1
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "claw",
+      "color": "#8C6A3F",
+      "layers": [
+        "claw"
+      ]
+    }
+  },
+  {
+    "id": "shell",
+    "name": "硬壳",
+    "category": "base",
+    "family": "shell",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle"
+    ],
+    "desc": "主动：举壳格挡 0.5 秒，期间正面来的伤害为 0。格挡开始后 0.18 秒内被正面命中则弹反：攻击者硬直 1.2 秒，视为破绽期。冷却 3 秒。",
+    "effect": {
+      "type": "guard",
+      "cooldown": 3,
+      "guardDuration": 0.5,
+      "parryWindow": 0.18,
+      "parryStagger": 1.2,
+      "reflectDamage": 0,
+      "reflectBreak": 0
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "shell",
+      "color": "#6E5332",
+      "layers": [
+        "shell"
+      ]
+    }
+  },
+  {
+    "id": "wings",
+    "name": "翅膀",
+    "category": "base",
+    "family": "wings",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat"
+    ],
+    "desc": "主动：朝移动方向跳起滑翔 3 格，滞空 1.3 秒。滞空期间可以打中空中目标，并且不受地面攻击伤害。冷却 4 秒。",
+    "effect": {
+      "type": "leap",
+      "cooldown": 4,
+      "distance": 3,
+      "airborneDuration": 1.3,
+      "damage": 0,
+      "break": 0,
+      "landRecovery": 0
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "wing",
+      "color": "#7A5AA6",
+      "layers": [
+        "wing"
+      ]
+    }
+  },
+  {
+    "id": "tentacle",
+    "name": "触须",
+    "category": "base",
+    "family": "tentacle",
+    "slot": "head",
+    "kind": "passive",
+    "sourcePreyIds": [
+      "chameleon"
+    ],
+    "desc": "被动：半径 8 格内的隐身敌人显形。显形的敌人身上标出弱点，玩家对它的每次命中额外 +2 伤害、+2 破防。",
+    "effect": {
+      "type": "reveal",
+      "radius": 8,
+      "weakPointDamageAdd": 2,
+      "weakPointBreakAdd": 2
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "antenna",
+      "color": "#5FAF6B",
+      "layers": [
+        "antenna"
+      ]
+    }
+  },
+  {
+    "id": "tongue",
+    "name": "长舌",
+    "category": "base",
+    "family": "tongue",
+    "slot": "head",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat",
+      "chameleon"
+    ],
+    "desc": "主动：伸出 6 格长舌，造成 4 点伤害和 6 点破防，把敌人拉到身前。若敌人在空中，则把它拽到地面并强制留地 2.5 秒。冷却 5 秒。",
+    "effect": {
+      "type": "pull",
+      "cooldown": 5,
+      "range": 6,
+      "width": 0.8,
+      "damage": 4,
+      "break": 6,
+      "groundDuration": 2.5,
+      "selfRecovery": 0
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "tongue",
+      "color": "#D46A8A",
+      "layers": [
+        "tongue"
+      ]
+    }
+  },
+  {
+    "id": "giant_pincer",
+    "name": "巨钳",
+    "category": "mutation",
+    "family": "pincer",
+    "slot": "tail",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle"
+    ],
+    "desc": "变异钳子：夹击造成 10 点伤害和 12 点破防，掀翻延长到 4 秒。代价：冷却 7 秒，且夹击后自身僵直 0.6 秒，不能移动或攻击。适合等对方收招后再夹，一次翻倒打满输出。",
+    "effect": {
+      "type": "grab",
+      "cooldown": 7,
+      "range": 2.2,
+      "arc": 90,
+      "damage": 10,
+      "break": 12,
+      "flipDuration": 4,
+      "holdDuration": 1.5,
+      "selfRoot": 0.6
+    },
+    "drawback": {
+      "text": "冷却 7 秒，使用后自身僵直 0.6 秒",
+      "selfRoot": 0.6
+    },
+    "pixels": {
+      "shape": "big_claw",
+      "color": "#5C4528",
+      "layers": [
+        "big_claw"
+      ]
+    }
+  },
+  {
+    "id": "spike_shell",
+    "name": "尖刺壳",
+    "category": "mutation",
+    "family": "shell",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle"
+    ],
+    "desc": "变异硬壳：弹反成功时反刺攻击者 10 点伤害和 16 点破防。代价：格挡只有 0.35 秒，弹反窗口只有 0.12 秒，装备期间移动速度 -1。适合熟悉招式节奏、能稳定弹反的玩家。",
+    "effect": {
+      "type": "guard",
+      "cooldown": 3,
+      "guardDuration": 0.35,
+      "parryWindow": 0.12,
+      "parryStagger": 1.2,
+      "reflectDamage": 10,
+      "reflectBreak": 16
+    },
+    "drawback": {
+      "text": "格挡与弹反窗口更短，装备期间移动速度 -1",
+      "speedAdd": -1
+    },
+    "pixels": {
+      "shape": "spike_shell",
+      "color": "#4A3722",
+      "layers": [
+        "spike_shell"
+      ]
+    }
+  },
+  {
+    "id": "bone_wings",
+    "name": "骨翼",
+    "category": "mutation",
+    "family": "wings",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat"
+    ],
+    "desc": "变异翅膀：滑翔 4 格，滞空 1.6 秒，落地时对周围 1.5 格造成 6 点伤害和 6 点破防。代价：落地后硬直 0.45 秒，且冷却 6 秒。适合在敌人长时间滞空时多打几下。",
+    "effect": {
+      "type": "leap",
+      "cooldown": 6,
+      "distance": 4,
+      "airborneDuration": 1.6,
+      "damage": 6,
+      "break": 6,
+      "landRadius": 1.5,
+      "landRecovery": 0.45
+    },
+    "drawback": {
+      "text": "落地硬直 0.45 秒，冷却 6 秒",
+      "landRecovery": 0.45
+    },
+    "pixels": {
+      "shape": "bone_wing",
+      "color": "#D8D0C0",
+      "layers": [
+        "bone_wing"
+      ]
+    }
+  },
+  {
+    "id": "long_tentacle",
+    "name": "缠绕触须",
+    "category": "mutation",
+    "family": "tentacle",
+    "slot": "head",
+    "kind": "passive",
+    "sourcePreyIds": [
+      "chameleon"
+    ],
+    "desc": "变异触须：显形半径 10 格，弱点额外加成提高到 +4 伤害、+4 破防。代价：装备期间移动速度 -1。适合贴身缠斗、不依赖走位拉开距离的打法。",
+    "effect": {
+      "type": "reveal",
+      "radius": 10,
+      "weakPointDamageAdd": 4,
+      "weakPointBreakAdd": 4
+    },
+    "drawback": {
+      "text": "装备期间移动速度 -1",
+      "speedAdd": -1
+    },
+    "pixels": {
+      "shape": "coil_antenna",
+      "color": "#2F7D45",
+      "layers": [
+        "coil_antenna"
+      ]
+    }
+  },
+  {
+    "id": "barbed_tongue",
+    "name": "倒钩舌",
+    "category": "mutation",
+    "family": "tongue",
+    "slot": "head",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat",
+      "chameleon"
+    ],
+    "desc": "变异长舌：射程 7 格，造成 8 点伤害和 10 点破防，把空中敌人拽下并强制留地 3.5 秒。代价：收回舌头时自身硬直 0.4 秒，冷却 7 秒。适合把飞行敌人拽下来后接一套连击。",
+    "effect": {
+      "type": "pull",
+      "cooldown": 7,
+      "range": 7,
+      "width": 0.8,
+      "damage": 8,
+      "break": 10,
+      "groundDuration": 3.5,
+      "selfRecovery": 0.4
+    },
+    "drawback": {
+      "text": "使用后自身硬直 0.4 秒，冷却 7 秒",
+      "selfRecovery": 0.4
+    },
+    "pixels": {
+      "shape": "barbed_tongue",
+      "color": "#A33D62",
+      "layers": [
+        "barbed_tongue"
+      ]
+    }
+  },
+  {
+    "id": "dive_grab",
+    "name": "俯冲抓取",
+    "category": "fusion",
+    "family": "dive_grab",
+    "slot": "tail",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle",
+      "night_bat"
+    ],
+    "fusedFrom": [
+      "wings",
+      "pincer"
+    ],
+    "desc": "翅膀 + 钳子：张开翅膀俯冲 4 格，滞空 1.3 秒，期间可以普攻空中目标。落地时用钳子抓住目标，造成 8 点伤害和 10 点破防；命中带正面硬壳的目标时掀翻 1.8 秒，命中空中目标时把它拽到地面并强制留地 2 秒。冷却 6 秒。",
+    "effect": {
+      "type": "leap",
+      "cooldown": 6,
+      "distance": 4,
+      "airborneDuration": 1.3,
+      "damage": 8,
+      "break": 10,
+      "landRecovery": 0,
+      "grab": true,
+      "flipDuration": 1.8,
+      "holdDuration": 1,
+      "groundDuration": 2
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "wing_claw",
+      "color": "#7A5AA6",
+      "accent": "#8C6A3F",
+      "layers": [
+        "wing",
+        "claw"
+      ]
+    }
+  },
+  {
+    "id": "sense_tongue",
+    "name": "感知长舌",
+    "category": "fusion",
+    "family": "sense_tongue",
+    "slot": "head",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat",
+      "chameleon"
+    ],
+    "fusedFrom": [
+      "tentacle",
+      "tongue"
+    ],
+    "desc": "触须 + 长舌：被动保留触须的显形与弱点（半径 8 格，+2 伤害、+2 破防）。主动伸出 6 格长舌，造成 4 点伤害和 6 点破防并拉到身前，空中目标被拽下并强制留地 2.5 秒。冷却 5 秒。",
+    "effect": {
+      "type": "pull",
+      "cooldown": 5,
+      "range": 6,
+      "width": 0.8,
+      "damage": 4,
+      "break": 6,
+      "groundDuration": 2.5,
+      "selfRecovery": 0,
+      "reveal": {
+        "radius": 8,
+        "weakPointDamageAdd": 2,
+        "weakPointBreakAdd": 2
+      }
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "antenna_tongue",
+      "color": "#D46A8A",
+      "accent": "#5FAF6B",
+      "layers": [
+        "antenna",
+        "tongue"
+      ]
+    }
+  },
+  {
+    "id": "shell_pincer",
+    "name": "钳壳",
+    "category": "fusion",
+    "family": "shell_pincer",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "iron_beetle"
+    ],
+    "fusedFrom": [
+      "shell",
+      "pincer"
+    ],
+    "desc": "硬壳 + 钳子：举壳格挡 0.5 秒，规则同硬壳。弹反成功时，壳边的钳子顺势夹住攻击者：造成 6 点伤害和 8 点破防，并把它掀翻 1.8 秒（没有硬壳的目标改为定身 1 秒）。冷却 3 秒。",
+    "effect": {
+      "type": "guard",
+      "cooldown": 3,
+      "guardDuration": 0.5,
+      "parryWindow": 0.18,
+      "parryStagger": 1.2,
+      "reflectDamage": 6,
+      "reflectBreak": 8,
+      "parryFlip": true,
+      "flipDuration": 1.8,
+      "holdDuration": 1
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "shell_claw",
+      "color": "#6E5332",
+      "accent": "#8C6A3F",
+      "layers": [
+        "shell",
+        "claw"
+      ]
+    }
+  },
+  {
+    "id": "leap_tongue",
+    "name": "跃空长舌",
+    "category": "fusion",
+    "family": "leap_tongue",
+    "slot": "back",
+    "kind": "active",
+    "sourcePreyIds": [
+      "night_bat",
+      "chameleon"
+    ],
+    "fusedFrom": [
+      "wings",
+      "tongue"
+    ],
+    "desc": "翅膀 + 长舌：跳起滑翔 3 格，滞空 1.3 秒，期间可打空中目标并越过地面攻击。起跳同时向前伸出 5 格长舌，造成 4 点伤害和 6 点破防；命中空中目标时把它拽下来并强制留地 2.5 秒，但不把它拉近。冷却 5 秒。",
+    "effect": {
+      "type": "leap",
+      "cooldown": 5,
+      "distance": 3,
+      "airborneDuration": 1.3,
+      "damage": 0,
+      "break": 0,
+      "landRecovery": 0,
+      "tongue": {
+        "range": 5,
+        "width": 0.8,
+        "damage": 4,
+        "break": 6,
+        "groundDuration": 2.5
+      }
+    },
+    "drawback": null,
+    "pixels": {
+      "shape": "wing_tongue",
+      "color": "#7A5AA6",
+      "accent": "#D46A8A",
+      "layers": [
+        "wing",
+        "tongue"
+      ]
+    }
+  }
+]

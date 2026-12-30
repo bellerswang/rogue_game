@@ -1,0 +1,316 @@
+[
+  {
+    "id": "iron_beetle",
+    "name": "铁甲虫",
+    "role": "prey",
+    "hp": 200,
+    "breakMax": 260,
+    "speed": 2.5,
+    "radius": 0.8,
+    "color": "#8C6A3F",
+    "traits": {
+      "frontArmor": {
+        "damagePercent": 25,
+        "breakPercent": 50
+      },
+      "flight": null,
+      "stealth": null
+    },
+    "counterPartIds": [
+      "pincer",
+      "giant_pincer",
+      "dive_grab",
+      "shell_pincer"
+    ],
+    "drops": [
+      "pincer",
+      "shell"
+    ],
+    "movePattern": [
+      "horn_charge",
+      "shell_slam",
+      "horn_sweep"
+    ],
+    "moves": [
+      {
+        "id": "horn_charge",
+        "name": "顶角冲撞",
+        "type": "charge",
+        "windup": 0.8,
+        "active": 0.5,
+        "recovery": 1.1,
+        "gap": 0.5,
+        "damage": 10,
+        "distance": 6,
+        "speed": 12,
+        "width": 1.4,
+        "selfState": null
+      },
+      {
+        "id": "shell_slam",
+        "name": "甲壳砸地",
+        "type": "slam",
+        "windup": 1.0,
+        "active": 0.3,
+        "recovery": 1.2,
+        "gap": 0.5,
+        "damage": 12,
+        "radius": 2.2,
+        "angle": 360,
+        "selfState": null
+      },
+      {
+        "id": "horn_sweep",
+        "name": "横扫顶角",
+        "type": "slam",
+        "windup": 0.7,
+        "active": 0.3,
+        "recovery": 1.0,
+        "gap": 0.4,
+        "damage": 8,
+        "radius": 2.2,
+        "angle": 120,
+        "selfState": null
+      }
+    ]
+  },
+  {
+    "id": "night_bat",
+    "name": "夜蝠",
+    "role": "prey",
+    "hp": 190,
+    "breakMax": 240,
+    "speed": 4.5,
+    "radius": 0.6,
+    "color": "#7A5AA6",
+    "traits": {
+      "frontArmor": null,
+      "flight": {
+        "groundHitsMiss": true
+      },
+      "stealth": null
+    },
+    "counterPartIds": [
+      "wings",
+      "bone_wings",
+      "tongue",
+      "barbed_tongue",
+      "dive_grab",
+      "leap_tongue"
+    ],
+    "drops": [
+      "wings",
+      "tongue"
+    ],
+    "movePattern": [
+      "claw_sweep",
+      "takeoff",
+      "dive"
+    ],
+    "moves": [
+      {
+        "id": "claw_sweep",
+        "name": "爪击",
+        "type": "slam",
+        "windup": 0.7,
+        "active": 0.3,
+        "recovery": 1.1,
+        "gap": 0.4,
+        "damage": 8,
+        "radius": 1.8,
+        "angle": 140,
+        "selfState": null
+      },
+      {
+        "id": "takeoff",
+        "name": "振翅起飞",
+        "type": "takeoff",
+        "windup": 0.6,
+        "active": 0.3,
+        "recovery": 0,
+        "gap": 0,
+        "damage": 0,
+        "airDuration": 1.8,
+        "selfState": "airborne"
+      },
+      {
+        "id": "dive",
+        "name": "俯冲",
+        "type": "dive",
+        "windup": 0.8,
+        "active": 0.4,
+        "recovery": 1.2,
+        "gap": 0.5,
+        "damage": 11,
+        "radius": 1.6,
+        "selfState": "airborne"
+      }
+    ]
+  },
+  {
+    "id": "chameleon",
+    "name": "变色蜥",
+    "role": "prey",
+    "hp": 200,
+    "breakMax": 250,
+    "speed": 3.5,
+    "radius": 0.6,
+    "color": "#5FAF6B",
+    "traits": {
+      "frontArmor": null,
+      "flight": null,
+      "stealth": {
+        "footprints": true
+      }
+    },
+    "counterPartIds": [
+      "tentacle",
+      "long_tentacle",
+      "sense_tongue"
+    ],
+    "drops": [
+      "tentacle",
+      "tongue"
+    ],
+    "movePattern": [
+      "tongue_lash",
+      "vanish_strike",
+      "tail_sweep"
+    ],
+    "moves": [
+      {
+        "id": "tongue_lash",
+        "name": "舌鞭",
+        "type": "line",
+        "windup": 0.8,
+        "active": 0.25,
+        "recovery": 1.1,
+        "gap": 0.8,
+        "damage": 8,
+        "range": 5,
+        "width": 0.8,
+        "selfState": null,
+        "hideDuringGap": true
+      },
+      {
+        "id": "vanish_strike",
+        "name": "隐形突袭",
+        "type": "vanish",
+        "windup": 0.7,
+        "active": 1.6,
+        "recovery": 1.2,
+        "gap": 0.4,
+        "damage": 10,
+        "range": 2,
+        "width": 1.2,
+        "selfState": "invisible",
+        "hideDuringGap": false
+      },
+      {
+        "id": "tail_sweep",
+        "name": "甩尾",
+        "type": "slam",
+        "windup": 0.9,
+        "active": 0.3,
+        "recovery": 1.1,
+        "gap": 0.7,
+        "damage": 9,
+        "radius": 2,
+        "angle": 180,
+        "selfState": null,
+        "hideDuringGap": true
+      }
+    ]
+  },
+  {
+    "id": "alpha_chimera",
+    "name": "嵌合首领",
+    "role": "boss",
+    "hp": 560,
+    "breakMax": 640,
+    "speed": 3,
+    "radius": 1,
+    "color": "#A6443C",
+    "traits": {
+      "frontArmor": {
+        "damagePercent": 25,
+        "breakPercent": 50
+      },
+      "flight": {
+        "groundHitsMiss": true
+      },
+      "stealth": {
+        "footprints": true
+      },
+      "flipLimit": {
+        "allowedPhases": ["breakDown", "recovery"],
+        "damagePercent": 150,
+        "breakPercent": 150,
+        "maxDuration": 1.5
+      }
+    },
+    "counterPartIds": [
+      "pincer",
+      "giant_pincer",
+      "dive_grab",
+      "shell_pincer",
+      "wings",
+      "bone_wings",
+      "tongue",
+      "barbed_tongue",
+      "leap_tongue",
+      "tentacle",
+      "long_tentacle",
+      "sense_tongue"
+    ],
+    "drops": [],
+    "movePattern": [
+      "armor_charge",
+      "sky_dive",
+      "vanish_strike"
+    ],
+    "moves": [
+      {
+        "id": "armor_charge",
+        "name": "铁甲冲撞",
+        "type": "charge",
+        "windup": 0.9,
+        "active": 0.55,
+        "recovery": 1.2,
+        "gap": 0.5,
+        "damage": 13,
+        "distance": 7,
+        "speed": 12,
+        "width": 1.8,
+        "selfState": null
+      },
+      {
+        "id": "sky_dive",
+        "name": "升空俯冲",
+        "type": "dive",
+        "windup": 1.0,
+        "active": 0.5,
+        "recovery": 1.2,
+        "gap": 0.5,
+        "damage": 14,
+        "radius": 2,
+        "airBeforeDive": 1.6,
+        "selfState": "airborne"
+      },
+      {
+        "id": "vanish_strike",
+        "name": "隐形突袭",
+        "type": "vanish",
+        "windup": 0.8,
+        "active": 1.6,
+        "recovery": 1.2,
+        "gap": 0.6,
+        "damage": 12,
+        "range": 2.4,
+        "width": 1.6,
+        "selfState": "invisible",
+        "hideDuringGap": true
+      }
+    ]
+  }
+]
