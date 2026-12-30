@@ -495,20 +495,25 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
     ctx.ellipse(c.x, c.y + 8, layout.tile * 0.35, layout.tile * 0.14, 0, 0, Math.PI * 2)
     ctx.fill()
   }
-  const scale = Math.max(5, Math.round(layout.tile / 4.4))
+  const scale = Math.max(8, Math.round(layout.tile / 3.35))
   const flash = p.invulnerable > 0 && Math.floor(state.time * 20) % 2 === 0
   const body = p.hitFlash > 0 ? '#fff6ea' : flash ? '#ffffff' : '#e8d3b0'
   const dark = '#b08968'
-  ctx.strokeStyle = '#1a120b'
-  ctx.lineWidth = 3
-  ctx.beginPath()
-  ctx.ellipse(c.x, c.y - lift, scale * 5.2, scale * 5.6, 0, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.strokeStyle = '#f6efe4'
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-  const ox = c.x - scale * 4
-  const oy = c.y - lift - scale * 4.2
+  const outline = '#3a2a1c'
+  const ox = c.x - scale * 5
+  const oy = c.y - lift - scale * 5.2
+  const cells: Array<[number, number, string]> = [
+    [4, 0, dark], [5, 0, body], [6, 0, body], [7, 0, dark],
+    [3, 1, body], [4, 1, body], [5, 1, body], [6, 1, body], [7, 1, body], [8, 1, body],
+    [2, 2, body], [3, 2, body], [4, 2, body], [5, 2, '#2a2118'], [6, 2, '#2a2118'], [7, 2, body], [8, 2, body], [9, 2, body],
+    [2, 3, dark], [3, 3, body], [4, 3, body], [5, 3, body], [6, 3, body], [7, 3, body], [8, 3, body], [9, 3, dark],
+    [2, 4, body], [3, 4, body], [4, 4, dark], [5, 4, body], [6, 4, body], [7, 4, dark], [8, 4, body], [9, 4, body],
+    [3, 5, body], [4, 5, body], [5, 5, body], [6, 5, body], [7, 5, body], [8, 5, body],
+    [3, 6, body], [4, 6, body], [5, 6, body], [6, 6, body], [7, 6, body], [8, 6, body],
+    [4, 7, body], [5, 7, body], [6, 7, body], [7, 7, body],
+    [4, 8, dark], [7, 8, dark],
+    [3, 9, dark], [8, 9, dark],
+  ]
 
   const poseOf = (slot: SlotId): PartPose => ({
     grow: anim?.grow[slot] ?? 0,
@@ -521,16 +526,11 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
     drawGrownPart(ctx, part, state.data.tuning, anchor.x, anchor.y, p.facingX, p.facingY, layout.tile, poseOf(slot))
   }
   drawSlot('back')
-  drawBlocks(ctx, ox, oy, scale, [
-    [3, 0, body], [4, 0, body],
-    [2, 1, body], [3, 1, body], [4, 1, body], [5, 1, body],
-    [1, 2, body], [2, 2, body], [3, 2, '#2a2118'], [4, 2, '#2a2118'], [5, 2, body], [6, 2, body],
-    [1, 3, body], [2, 3, body], [3, 3, dark], [4, 3, dark], [5, 3, body], [6, 3, body],
-    [2, 4, body], [3, 4, body], [4, 4, body], [5, 4, body],
-    [2, 5, body], [3, 5, body], [4, 5, body], [5, 5, body],
-    [3, 6, body], [4, 6, body],
-    [2, 7, dark], [5, 7, dark],
-  ])
+  ctx.fillStyle = outline
+  for (const [cx, cy] of cells) {
+    ctx.fillRect(Math.round(ox + cx * scale) - 1, Math.round(oy + cy * scale) - 1, scale + 2, scale + 2)
+  }
+  drawBlocks(ctx, ox, oy, scale, cells)
   drawSlot('tail')
   drawSlot('head')
 

@@ -113,6 +113,8 @@ function startRun(): void {
     bodyParts === '1' ? ['tentacle'] :
     bodyParts === '3' ? ['long_tentacle', 'wings', 'giant_pincer'] :
     bodyParts === 'fused' ? ['dive_grab'] :
+    bodyParts === 'compare' ? ['tentacle'] :
+    bodyParts === 'mutated' ? ['long_tentacle'] :
     bodyParts === '0' ? [] :
     null
   state = createRun(
@@ -145,6 +147,17 @@ function startRun(): void {
   }
   prevSlots = { ...state.player.slots }
   prevCooldowns = { ...state.player.skillCooldowns }
+  const pose = debugParams.get('pose')
+  if (pose === 'skill') {
+    bodyAnim.skill.head = data.tuning.partSkillDuration * 0.5
+    bodyAnim.skill.back = data.tuning.partSkillDuration * 0.5
+    bodyAnim.skill.tail = data.tuning.partSkillDuration * 0.5
+  }
+  if (pose === 'grow') {
+    bodyAnim.grow.head = data.tuning.partGrowDuration * 0.72
+    bodyAnim.grow.back = data.tuning.partGrowDuration * 0.72
+    bodyAnim.grow.tail = data.tuning.partGrowDuration * 0.72
+  }
 }
 
 function inputFrame(): InputFrame {
@@ -370,8 +383,10 @@ function frame(now: number): void {
       if (state.player.skillCooldowns[slot] > prevCooldowns[slot] + 0.05) {
         bodyAnim.skill[slot] = data.tuning.partSkillDuration
       }
-      bodyAnim.grow[slot] = Math.max(0, bodyAnim.grow[slot] - dt)
-      bodyAnim.skill[slot] = Math.max(0, bodyAnim.skill[slot] - dt)
+      if (!debugParams.get('pose')) {
+        bodyAnim.grow[slot] = Math.max(0, bodyAnim.grow[slot] - dt)
+        bodyAnim.skill[slot] = Math.max(0, bodyAnim.skill[slot] - dt)
+      }
       prevSlots[slot] = state.player.slots[slot]
       prevCooldowns[slot] = state.player.skillCooldowns[slot]
     }
