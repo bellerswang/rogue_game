@@ -7,6 +7,7 @@ import { assertKnownEffect, assertKnownMove, assertKnownStatus } from '../data'
 import {
   createRun,
   loadGameData,
+  pickAutoFaceTarget,
   resolvePartOffer,
   tick,
   type GameData,
@@ -401,5 +402,82 @@ describe('boss', () => {
     preyOf(flying, 'alpha_chimera').statuses.airborne = 2
     const airHp = preyOf(flying, 'alpha_chimera').hp
     expect(preyOf(attackOnce(flying), 'alpha_chimera').hp).toBe(airHp)
+  })
+})
+
+describe('auto face and attack feedback', () => {
+  it('picks the nearest attackable prey within autoFaceRange and ignores the rest', () => {
+    const state = createRun(data(), { seed: 8 })
+    const range = state.data.tuning.autoFaceRange
+    expect(range).toBe(3.5)
+    const near = preyOf(state, 'chameleon')
+    const far = preyOf(state, 'iron_beetle')
+    const hidden = preyOf(state, 'night_bat')
+    state.player.x = 12
+    state.player.y = 8
+    near.x = 13.2
+    near.y = 8
+    near.alive = true
+    far.x = 12
+    far.y = 8 + range + 0.4
+    hidden.x = 12.4
+    hidden.y = 8
+    hidden.statuses.invisible = 2
+    hidden.revealed = false
+    const picked = pickAutoFaceTarget(state.player, state.prey, range)
+    expect(picked?.id).toBe(near.id)
+
+    near.alive = false
+    hidden.revealed = true
+    const revealed = pickAutoFaceTarget(state.player, state.prey, range)
+    expect(revealed?.id).toBe(hidden.id)
+
+    hidden.statuses.downed = 2
+    expect(pickAutoFaceTarget(state.player, state.prey, range)).toBeNull()
+  })
+
+  it('turns toward a side prey and hits it with a basic attack', () => {
+    let state = createRun(data(), { seed: 9 })
+    for (const other of state.prey) {
+      if (other.defId !== 'chameleon') {
+        other.alive = false
+        other.devoured = true
+      }
+    }
+    const prey = preyOf(state, 'chameleon')
+    prey.aggro = true
+    prey.cycle = 'recovery'
+    prey.phaseLeft = 2
+    prey.pose = 'recover'
+    state.player.x = prey.x - 1.2
+    state.player.y = prey.y
+    state.player.facingX = 0
+    state.player.facingY = -1
+    const hp = prey.hp
+    state = tick(state, 0.016, press({ attack: true }))
+    expect(state.player.facingX).toBeGreaterThan(0.7)
+    state = tick(state, 0.12, idle)
+    expect(preyOf(state, 'chameleon').hp).toBeLessThan(hp)
+    expect(state.lastHitKind).not.toBe('none')
+  })
+
+  it('reports air, invisible, and beetle-front misses', () => {
+    let air = standBehind(createRun(data(), { seed: 10 }), 'night_bat')
+    preyOf(air, 'night_bat').statuses.airborne = 2
+    air = attackOnce(air)
+    expect(air.lastHitKind).toBe('miss_air')
+    expect(air.floats.some((floater) => floater.text === '够不着')).toBe(true)
+
+    let hidden = standBehind(createRun(data(), { seed: 11 }), 'chameleon')
+    preyOf(hidden, 'chameleon').statuses.invisible = 2
+    preyOf(hidden, 'chameleon').revealed = false
+    hidden = attackOnce(hidden)
+    expect(hidden.lastHitKind).toBe('miss_invis')
+    expect(hidden.floats.some((floater) => floater.text === '看不见')).toBe(true)
+
+    let front = standInFront(createRun(data(), { seed: 12 }), 'iron_beetle')
+    front = attackOnce(front)
+    expect(front.lastHitKind).toBe('armor')
+    expect(front.floats.some((floater) => floater.text === '硬壳挡住')).toBe(true)
   })
 })
