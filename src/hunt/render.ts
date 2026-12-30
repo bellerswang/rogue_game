@@ -29,7 +29,7 @@ export function partById(data: GameData, id: string | null): PartDef | null {
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string): void {
   ctx.fillStyle = color
-  ctx.fillRect(Math.round(x), Math.round(y), s, s)
+  ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(s)), Math.max(1, Math.round(s)))
 }
 
 function drawBlocks(
@@ -495,13 +495,14 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
     ctx.ellipse(c.x, c.y + 8, layout.tile * 0.35, layout.tile * 0.14, 0, 0, Math.PI * 2)
     ctx.fill()
   }
-  const scale = Math.max(8, Math.round(layout.tile / 3.35))
+  const tuning = state.data.tuning
+  const scale = Math.max(tuning.playerPixelMin, Math.round(layout.tile / tuning.playerPixelDivisor))
   const flash = p.invulnerable > 0 && Math.floor(state.time * 20) % 2 === 0
   const body = p.hitFlash > 0 ? '#fff6ea' : flash ? '#ffffff' : '#e8d3b0'
   const dark = '#b08968'
   const outline = '#3a2a1c'
-  const ox = c.x - scale * 5
-  const oy = c.y - lift - scale * 5.2
+  const ox = Math.round(c.x - scale * 5)
+  const oy = Math.round(c.y - lift - scale * 5.2)
   const cells: Array<[number, number, string]> = [
     [4, 0, dark], [5, 0, body], [6, 0, body], [7, 0, dark],
     [3, 1, body], [4, 1, body], [5, 1, body], [6, 1, body], [7, 1, body], [8, 1, body],
@@ -522,8 +523,8 @@ function drawPlayer(ctx: CanvasRenderingContext2D, state: RunState, layout: View
   const drawSlot = (slot: SlotId) => {
     const part = partById(state.data, p.slots[slot])
     if (!part) return
-    const anchor = partAnchor(slot, c.x, c.y - lift, p.facingX, p.facingY, layout.tile)
-    drawGrownPart(ctx, part, state.data.tuning, anchor.x, anchor.y, p.facingX, p.facingY, layout.tile, poseOf(slot))
+    const anchor = partAnchor(slot, c.x, c.y - lift, p.facingX, p.facingY, layout.tile, tuning)
+    drawGrownPart(ctx, part, tuning, anchor.x, anchor.y, p.facingX, p.facingY, layout.tile, poseOf(slot))
   }
   drawSlot('back')
   ctx.fillStyle = outline

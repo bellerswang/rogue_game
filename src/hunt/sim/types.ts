@@ -238,8 +238,17 @@ export interface TuningDef {
   playerSpawn: { x: number; y: number }
   preyIdleRadius: number
   playerBodyPx: number
+  playerPixelDivisor: number
+  playerPixelMin: number
   partGrowDuration: number
   partSkillDuration: number
+  partReach: {
+    wing: number
+    claw: number
+    coil: number
+    headAnchor: number
+    tailAnchor: number
+  }
   partShapes: Record<string, { size: number; color: string; accent: string }>
 }
 

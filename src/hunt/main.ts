@@ -9,6 +9,7 @@ const app = document.getElementById('app')!
 const debugParams = new URLSearchParams(location.search)
 const debugBoss = debugParams.get('debug') === 'boss'
 const debugBody = debugParams.get('debug') === 'body'
+const debugCombat = debugParams.get('debug') === 'combat'
 
 app.innerHTML = `
   <div class="hud hidden" id="hud">
@@ -123,7 +124,9 @@ function startRun(): void {
       ? { startAt: 'boss', grantParts: ['pincer', 'wings', 'tentacle'], seed: 1 }
       : staged
         ? { seed: 1, grantParts: staged }
-        : { seed: Date.now() },
+        : debugCombat
+          ? { seed: 1 }
+          : { seed: Date.now() },
   )
   running = true
   last = performance.now()
