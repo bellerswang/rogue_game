@@ -40,6 +40,16 @@ export interface RulesDef {
     preySpawns: number[][]
     bossSpawn: number[]
   }
+  startChoice?: {
+    count?: number
+    pool?: string[]
+    pick?: number
+    distinct?: boolean
+    required?: boolean
+    pause?: boolean
+    autoEquip?: boolean
+  }
+  recommendedFirstPreyId?: string
   player: {
     hp: number
     speed: number
@@ -92,6 +102,7 @@ export interface FlipLimitTrait {
   damagePercent: number
   breakPercent: number
   maxDuration: number
+  skillBreakPercent?: number
 }
 
 export interface PreyTraits {
@@ -134,6 +145,7 @@ export interface PreyDef {
   traits: PreyTraits
   counterPartIds: string[]
   drops: string[]
+  weakTo?: string[]
   movePattern: string[]
   moves: MoveDef[]
 }
@@ -237,6 +249,20 @@ export interface TuningDef {
   wallPadding: number
   playerSpawn: { x: number; y: number }
   preyIdleRadius: number
+  startChoiceCount: number
+  preyPreviewRange: number
+  preyLabelFont: number
+  preyLabelCompactFont: number
+  preyLabelTelegraphAlpha: number
+  preyLabelTelegraphScale: number
+  preyLabelOffset: number
+  preyLabelGap: number
+  preyLabelLineGap: number
+  preyStatusSide: number
+  preyLabelEdgePad: number
+  preyFamilyGlyphs: Record<string, string>
+  recapCanvas: number
+  recapTile: number
   autoFaceRange: number
   swingDuration: number
   attackHitstop: number
@@ -422,7 +448,7 @@ export interface PendingOffer {
 
 export interface RunState {
   runId: string
-  phase: 'play' | 'reveal' | 'offer' | 'defeat' | 'victory' | 'bossWait'
+  phase: 'play' | 'reveal' | 'offer' | 'defeat' | 'victory' | 'bossWait' | 'startPick'
   paused: boolean
   time: number
   hitstop: number
@@ -441,4 +467,5 @@ export interface RunState {
   noticeSeq: number
   nextId: number
   lastHitKind: 'none' | 'normal' | 'punish' | 'counter' | 'armor' | 'miss_air' | 'miss_invis'
+  startChoices: string[]
 }

@@ -3,8 +3,8 @@
     "id": "iron_beetle",
     "name": "铁甲虫",
     "role": "prey",
-    "hp": 200,
-    "breakMax": 260,
+    "hp": 120,
+    "breakMax": 145,
     "speed": 2.5,
     "radius": 0.8,
     "color": "#8C6A3F",
@@ -16,15 +16,21 @@
       "flight": null,
       "stealth": null
     },
-    "counterPartIds": [
+    "drops": [
+      "pincer",
+      "shell"
+    ],
+    "weakTo": [
       "pincer",
       "giant_pincer",
       "dive_grab",
       "shell_pincer"
     ],
-    "drops": [
+    "counterPartIds": [
       "pincer",
-      "shell"
+      "giant_pincer",
+      "dive_grab",
+      "shell_pincer"
     ],
     "movePattern": [
       "horn_charge",
@@ -36,11 +42,11 @@
         "id": "horn_charge",
         "name": "顶角冲撞",
         "type": "charge",
-        "windup": 0.8,
+        "windup": 1.1,
         "active": 0.5,
-        "recovery": 1.1,
+        "recovery": 1.8,
         "gap": 0.5,
-        "damage": 10,
+        "damage": 5,
         "distance": 6,
         "speed": 12,
         "width": 1.4,
@@ -50,11 +56,11 @@
         "id": "shell_slam",
         "name": "甲壳砸地",
         "type": "slam",
-        "windup": 1.0,
+        "windup": 1.2,
         "active": 0.3,
-        "recovery": 1.2,
+        "recovery": 1.8,
         "gap": 0.5,
-        "damage": 12,
+        "damage": 6,
         "radius": 2.2,
         "angle": 360,
         "selfState": null
@@ -63,11 +69,11 @@
         "id": "horn_sweep",
         "name": "横扫顶角",
         "type": "slam",
-        "windup": 0.7,
+        "windup": 1.0,
         "active": 0.3,
-        "recovery": 1.0,
+        "recovery": 1.8,
         "gap": 0.4,
-        "damage": 8,
+        "damage": 4,
         "radius": 2.2,
         "angle": 120,
         "selfState": null
@@ -78,8 +84,8 @@
     "id": "night_bat",
     "name": "夜蝠",
     "role": "prey",
-    "hp": 190,
-    "breakMax": 240,
+    "hp": 114,
+    "breakMax": 144,
     "speed": 4.5,
     "radius": 0.6,
     "color": "#7A5AA6",
@@ -90,17 +96,27 @@
       },
       "stealth": null
     },
+    "drops": [
+      "wings",
+      "tongue"
+    ],
+    "weakTo": [
+      "wings",
+      "bone_wings",
+      "tongue",
+      "barbed_tongue",
+      "dive_grab",
+      "leap_tongue",
+      "sense_tongue"
+    ],
     "counterPartIds": [
       "wings",
       "bone_wings",
       "tongue",
       "barbed_tongue",
       "dive_grab",
-      "leap_tongue"
-    ],
-    "drops": [
-      "wings",
-      "tongue"
+      "leap_tongue",
+      "sense_tongue"
     ],
     "movePattern": [
       "claw_sweep",
@@ -112,11 +128,11 @@
         "id": "claw_sweep",
         "name": "爪击",
         "type": "slam",
-        "windup": 0.7,
+        "windup": 0.9,
         "active": 0.3,
-        "recovery": 1.1,
+        "recovery": 1.6,
         "gap": 0.4,
-        "damage": 8,
+        "damage": 4,
         "radius": 1.8,
         "angle": 140,
         "selfState": null
@@ -125,7 +141,7 @@
         "id": "takeoff",
         "name": "振翅起飞",
         "type": "takeoff",
-        "windup": 0.6,
+        "windup": 0.9,
         "active": 0.3,
         "recovery": 0,
         "gap": 0,
@@ -137,11 +153,11 @@
         "id": "dive",
         "name": "俯冲",
         "type": "dive",
-        "windup": 0.8,
+        "windup": 1.1,
         "active": 0.4,
-        "recovery": 1.2,
+        "recovery": 1.6,
         "gap": 0.5,
-        "damage": 11,
+        "damage": 6,
         "radius": 1.6,
         "selfState": "airborne"
       }
@@ -151,8 +167,8 @@
     "id": "chameleon",
     "name": "变色蜥",
     "role": "prey",
-    "hp": 200,
-    "breakMax": 250,
+    "hp": 130,
+    "breakMax": 170,
     "speed": 3.5,
     "radius": 0.6,
     "color": "#5FAF6B",
@@ -163,14 +179,19 @@
         "footprints": true
       }
     },
-    "counterPartIds": [
+    "drops": [
+      "tentacle",
+      "tongue"
+    ],
+    "weakTo": [
       "tentacle",
       "long_tentacle",
       "sense_tongue"
     ],
-    "drops": [
+    "counterPartIds": [
       "tentacle",
-      "tongue"
+      "long_tentacle",
+      "sense_tongue"
     ],
     "movePattern": [
       "tongue_lash",
@@ -182,11 +203,11 @@
         "id": "tongue_lash",
         "name": "舌鞭",
         "type": "line",
-        "windup": 0.8,
+        "windup": 1.0,
         "active": 0.25,
-        "recovery": 1.1,
+        "recovery": 1.6,
         "gap": 0.8,
-        "damage": 8,
+        "damage": 4,
         "range": 5,
         "width": 0.8,
         "selfState": null,
@@ -196,11 +217,11 @@
         "id": "vanish_strike",
         "name": "隐形突袭",
         "type": "vanish",
-        "windup": 0.7,
+        "windup": 1.1,
         "active": 1.6,
-        "recovery": 1.2,
+        "recovery": 1.6,
         "gap": 0.4,
-        "damage": 10,
+        "damage": 6,
         "range": 2,
         "width": 1.2,
         "selfState": "invisible",
@@ -210,11 +231,11 @@
         "id": "tail_sweep",
         "name": "甩尾",
         "type": "slam",
-        "windup": 0.9,
+        "windup": 1.2,
         "active": 0.3,
-        "recovery": 1.1,
+        "recovery": 1.6,
         "gap": 0.7,
-        "damage": 9,
+        "damage": 5,
         "radius": 2,
         "angle": 180,
         "selfState": null,
@@ -226,8 +247,8 @@
     "id": "alpha_chimera",
     "name": "嵌合首领",
     "role": "boss",
-    "hp": 560,
-    "breakMax": 640,
+    "hp": 420,
+    "breakMax": 580,
     "speed": 3,
     "radius": 1,
     "color": "#A6443C",
@@ -243,12 +264,31 @@
         "footprints": true
       },
       "flipLimit": {
-        "allowedPhases": ["breakDown", "recovery"],
+        "allowedPhases": [
+          "breakDown",
+          "recovery"
+        ],
         "damagePercent": 150,
         "breakPercent": 150,
-        "maxDuration": 1.5
+        "maxDuration": 1.5,
+        "skillBreakPercent": 100
       }
     },
+    "drops": [],
+    "weakTo": [
+      "pincer",
+      "giant_pincer",
+      "dive_grab",
+      "shell_pincer",
+      "wings",
+      "bone_wings",
+      "tongue",
+      "barbed_tongue",
+      "leap_tongue",
+      "tentacle",
+      "long_tentacle",
+      "sense_tongue"
+    ],
     "counterPartIds": [
       "pincer",
       "giant_pincer",
@@ -263,7 +303,6 @@
       "long_tentacle",
       "sense_tongue"
     ],
-    "drops": [],
     "movePattern": [
       "armor_charge",
       "sky_dive",
@@ -274,11 +313,11 @@
         "id": "armor_charge",
         "name": "铁甲冲撞",
         "type": "charge",
-        "windup": 0.9,
+        "windup": 1.1,
         "active": 0.55,
-        "recovery": 1.2,
+        "recovery": 1.8,
         "gap": 0.5,
-        "damage": 13,
+        "damage": 5,
         "distance": 7,
         "speed": 12,
         "width": 1.8,
@@ -288,11 +327,11 @@
         "id": "sky_dive",
         "name": "升空俯冲",
         "type": "dive",
-        "windup": 1.0,
+        "windup": 1.3,
         "active": 0.5,
-        "recovery": 1.2,
+        "recovery": 1.8,
         "gap": 0.5,
-        "damage": 14,
+        "damage": 6,
         "radius": 2,
         "airBeforeDive": 1.6,
         "selfState": "airborne"
@@ -301,11 +340,11 @@
         "id": "vanish_strike",
         "name": "隐形突袭",
         "type": "vanish",
-        "windup": 0.8,
+        "windup": 1.2,
         "active": 1.6,
-        "recovery": 1.2,
+        "recovery": 1.8,
         "gap": 0.6,
-        "damage": 12,
+        "damage": 5,
         "range": 2.4,
         "width": 1.6,
         "selfState": "invisible",

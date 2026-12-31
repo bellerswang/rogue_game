@@ -258,6 +258,41 @@ describe('break bar and knockdown', () => {
   })
 })
 
+describe('data-driven vitals', () => {
+  it('reads player hp, devour heal and grade thresholds from the json tables', () => {
+    const loaded = data()
+    expect(loaded.rules.player.hp).toBe(rulesJson.player.hp)
+    expect(loaded.rules.absorb.healOnDevour).toBe(rulesJson.absorb.healOnDevour)
+    expect(loaded.rules.rating.sMaxHitsTaken).toBe(rulesJson.rating.sMaxHitsTaken)
+    expect(loaded.rules.rating.aMaxHitsTaken).toBe(rulesJson.rating.aMaxHitsTaken)
+
+    let state = createRun(loaded, { seed: 7 })
+    expect(state.player.hp).toBe(loaded.rules.player.hp)
+    expect(state.player.maxHp).toBe(loaded.rules.player.hp)
+
+    state = standBehind(state, 'chameleon', 1.0)
+    state.player.hp = Math.max(1, loaded.rules.player.hp - loaded.rules.absorb.healOnDevour - 4)
+    const before = state.player.hp
+    const lizard = preyOf(state, 'chameleon')
+    lizard.statuses.downed = 3
+    lizard.knockdownFromBreak = true
+    lizard.fightHitsTaken = loaded.rules.rating.sMaxHitsTaken
+    lizard.hp = 10
+    state = tick(state, 0.016, press({ devour: true }))
+    expect(state.player.hp).toBe(Math.min(loaded.rules.player.hp, before + loaded.rules.absorb.healOnDevour))
+    expect(state.pendingReveal?.grade).toBe('S')
+
+    let edged = standBehind(createRun(loaded, { seed: 7, rng: always(0) }), 'chameleon', 1.0)
+    const prey = preyOf(edged, 'chameleon')
+    prey.statuses.downed = 3
+    prey.knockdownFromBreak = true
+    prey.fightHitsTaken = loaded.rules.rating.sMaxHitsTaken + 1
+    prey.hp = 10
+    edged = tick(edged, 0.016, press({ devour: true }))
+    expect(edged.pendingReveal?.grade).toBe(loaded.rules.rating.sMaxHitsTaken + 1 <= loaded.rules.rating.aMaxHitsTaken ? 'A' : 'B')
+  })
+})
+
 describe('devour grading', () => {
   it('awards S for a clean break knockdown and B if hp was emptied', () => {
     let clean = standBehind(createRun(data(), { seed: 7, rng: always(0) }), 'chameleon', 1.0)
@@ -373,6 +408,33 @@ describe('boss flipLimit', () => {
     open = tick(open, 0.12, idle)
     const lost = hpFlipped - preyOf(open, 'alpha_chimera').hp
     expect(lost).toBe(Math.max(1, Math.floor(open.rules.player.combo[0]!.damage * (limit.damagePercent / 100) + 1e-9)))
+  })
+
+  it('uses skillBreakPercent instead of the counter multiplier for pincer skills on an unflipped boss', () => {
+    const loaded = data()
+    const limit = loaded.preyById.alpha_chimera!.traits.flipLimit!
+    expect(limit.skillBreakPercent).toBe(100)
+    const pincer = loaded.partsById.pincer!
+    let state = standBehind(createRun(loaded, { seed: 12, startAt: 'boss', grantParts: ['pincer'] }), 'alpha_chimera')
+    const boss = preyOf(state, 'alpha_chimera')
+    boss.cycle = 'recovery'
+    boss.phaseLeft = 1.2
+    const before = boss.break
+    state = tick(state, 0.016, press({ skillTail: true }))
+    const gained = preyOf(state, 'alpha_chimera').break - before
+    const expected = Math.max(
+      1,
+      Math.floor(
+        (pincer.effect.break ?? 0) *
+          loaded.rules.break.recoveryMultiplier *
+          ((limit.skillBreakPercent ?? 100) / 100) +
+          1e-9,
+      ),
+    )
+    expect(gained).toBe(expected)
+    expect(gained).toBeLessThan(
+      Math.floor((pincer.effect.break ?? 0) * loaded.rules.break.recoveryMultiplier * loaded.rules.break.counterMultiplier + 1e-9),
+    )
   })
 })
 

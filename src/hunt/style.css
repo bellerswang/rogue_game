@@ -166,6 +166,23 @@ canvas#view {
 .swatch { width: 64px; height: 64px; image-rendering: pixelated; }
 .reveal-grade { font-size: 42px; font-weight: 800; color: #ffe08a; text-align: center; }
 .reveal-outcome { text-align: center; font-size: 18px; margin-top: 6px; }
+.start-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.start-pick {
+  border: 1px solid #6a5438;
+  border-radius: 12px;
+  background: #1a140f;
+  color: var(--ink);
+  padding: 8px 4px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.recap-creature { display: block; width: 220px; height: 220px; margin: 8px auto; image-rendering: pixelated; }
+.recap-slots { display: grid; gap: 4px; }
+.recap-slots div { display: flex; justify-content: space-between; font-size: 14px; }
+.recap-slots small { color: var(--muted); }
 .banner {
   position: absolute;
   left: 50%;
