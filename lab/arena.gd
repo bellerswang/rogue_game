@@ -131,7 +131,7 @@ func choose(action):
 		d.equip(d.gear[i]^1)
 	elif action.begins_with("grow"):
 		var i = int(action.right(1))
-		if d.ranks[i]>=3:
+		if d.ranks[i]>=5:
 			d.gear[i] = i*2
 			d.ranks[i] = 0
 			d.primed = 0
@@ -236,11 +236,7 @@ func _input(e):
 			elif k in [KEY_ENTER,KEY_J,KEY_SPACE]:
 				choose(buttons[selection][1])
 
-func _physics_process(dt):
-	clock+=dt
-	queue_redraw()
-	if screen!="play":
-		return
+func movement():
 	var move = Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 	for id in Input.get_connected_joypads():
 		var axis = Vector2(Input.get_joy_axis(id,JOY_AXIS_LEFT_X),Input.get_joy_axis(id,JOY_AXIS_LEFT_Y))
@@ -249,6 +245,14 @@ func _physics_process(dt):
 			pad=true
 	if stick.length()>0.1:
 		move=stick
+	return move
+
+func _physics_process(dt):
+	clock+=dt
+	queue_redraw()
+	if screen!="play":
+		return
+	var move = movement()
 	glow = maxf(0,glow-dt)
 	var repeat_count = 2 if rate==2 else 1
 	for i in repeat_count:
@@ -272,7 +276,7 @@ func tile(rect,col,border):
 	draw_rect(Rect2(rect.end-Vector2(11,4),Vector2(11,4)),border)
 
 func button(rect,action,msg="",accent=MINT):
-	var lit = (buttons.size()==selection and screen!="play") or rect.has_point(get_local_mouse_position())
+	var lit = (buttons.size()==selection and screen not in ["play","map"]) or rect.has_point(get_local_mouse_position())
 	buttons.append([rect,action])
 	tile(rect,Color("224443") if lit else PANEL,accent if lit else Color("41626c"))
 	if msg!="":
@@ -318,11 +322,13 @@ func link_text(parts,levels):
 
 func reward():
 	var ids = d.offers()
+	if ids.is_empty():
+		label(576,315,"No room to grow. Bank essence for permanent run damage.",23,GOLD)
 	creature(Vector2(139,85),0,5,clock,d.gear,false,d.ranks)
 	label(139,155,"NOW",16,DIM)
 	label(576,57,"GROW ONE TRAIT",35)
 	label(576,98,"%s    /    %s    /    +%d HP"%[d.prey.name,grade,mini(120-d.hp,d.recovery)],19,GOLD)
-	label(576,140,"One trait per slot. Replacing it removes its levels.",19,DIM)
+	label(576,140,"Load %d / %d    •    Each level costs 1. Swap resets the slot."%[d.load_of(d.ranks,d.frame),d.capacity()],18,DIM)
 	for i in ids.size():
 		var id = ids[i]
 		var slot = id>>1
@@ -344,13 +350,15 @@ func reward():
 		label(x,437,["Bite ","Shot ","Dash hit +","Counter ","Blast ","Pull "][id]+value+" damage",19,GOLD)
 		label(x,477,["Bite exposed prey to heal 4","Hit flying or armoured prey","Dash, then hit within 2s","Block instead of dodging","Reveal hidden prey","Drag prey into bite range"][id],18)
 		var cost = "Lose "+name_before+"  Lv.%d"%old if swap and old>0 else ("Replaces "+name_before if swap else "Keeps your other traits")
+		if swap and d.gene==d.gear[slot]:
+			cost = "Lose "+name_before+" and mutation"
 		label(x,507,cost,16,RED if swap and old>0 else DIM)
 		var link = link_text(state[0],state[1])
 		if link!="":
 			label(x,544,"+  "+link,19,MINT)
 		elif d.combo(d.gear,d.ranks)!=0:
 			label(x,544,"Breaks combo",17,RED)
-	label(576,612,"Next    /    "+("Choose prey" if options.size()==2 else d.rules.prey[options[0] if options.size() else 3].name),19)
+	button(Rect2(355,577,442,55),"bank","Keep body   /   +1 essence")
 
 func readout():
 	return "%.1f s      /      %d damage      /      %d hits taken"%[d.elapsed,d.dealt,d.hits]
@@ -370,9 +378,9 @@ func settings():
 	for i in 3:
 		var x = 243+333*i
 		button(Rect2(x-155,91,239,93),"part"+str(i))
-		button(Rect2(x+87,91,68,93),"grow"+str(i),"+" if d.ranks[i]<3 else "Base")
+		button(Rect2(x+87,91,68,93),"grow"+str(i),"+" if d.ranks[i]<5 else "Base")
 		x -= 35
-		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0]+"  %d/3"%d.ranks[i],17,GOLD)
+		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0]+"  %d/5"%d.ranks[i],17,GOLD)
 		label(x,163,d.ability(i)[1],15)
 	for i in 5:
 		var t = TUNING[i]
@@ -384,10 +392,10 @@ func settings():
 	button(Rect2(627,207,207,60),"boxes","Hitboxes   "+("ON" if boxes else "OFF"))
 	button(Rect2(856,207,207,60),"god","God mode   "+("ON" if d.immortal else "OFF"))
 	button(Rect2(627,284,207,60),"time","Speed   "+["0.5x","1x","2x"][rate])
-	button(Rect2(856,284,207,60),"retry","Reset duel")
-	label(842,396,"JUMP TO ENCOUNTER",17,GOLD)
+	button(Rect2(856,284,207,60),"warp","Gate warp")
+	label(842,396,"EXPEDITION TOOLS",17,GOLD)
 	for i in 4:
-		button(Rect2(627+(i%2)*229,411+floori(i/2.0)*58,207,49),"fight"+str(i),d.rules.prey[i].name)
+		button(Rect2(627+(i%2)*229,411+floori(i/2.0)*58,207,49),["reveal","evo","jump","retry"][i],["Reveal map","100 EVO","Next stage","Reset duel" if previous=="play" else "Back"][i])
 	if previous=="play":
 		button(Rect2(85,533,319,68),"kill","INSTANT KILL    /    F",RED)
 	label(737,563,readout(),19)
@@ -442,7 +450,7 @@ func battle():
 	bar(65,51,276,d.hp/120.0,MINT)
 	label(634,34,d.prey.name+"    "+str(d.life),21)
 	bar(423,46,424,float(d.life)/d.prey.hp,RED)
-	bar(423,63,424,d.stagger/100.0,GOLD,6)
+	bar(423,63,424,float(d.stagger)/d.threshold,GOLD,6)
 	button(Rect2(927,15,152,56),"lab","II   LAB")
 	draw_circle(stick_base,72,Color("091923a0"))
 	draw_circle(stick_base,72,Color("89bebe95"),false,3)

@@ -4,6 +4,54 @@ const FIELD = Rect2(66,126,1020,291)
 const CONTACT = 45.0
 const WIDTH = [54.0,41.0,72.0]
 var rules = JSON.parse_string(FileAccess.get_file_as_string("res://rules.json"))
+var stage = 1
+var frame = 0
+var gene = -1
+var mutation = 0
+var essence = 0
+var extra = 0
+var threshold = 100
+var strikes = 0
+var marsh = false
+
+func capacity():
+	return mini(18,9+4*(stage-1))+extra
+
+func load_of(levels,body):
+	return levels[0]+levels[1]+levels[2]+[0,3,2,1][body]
+
+func fits(id):
+	return load_of(preview(id)[1],frame)<=capacity()
+
+func tune(n,elite,progress):
+	marsh = stage%2==0
+	prey = rules.prey[n].duplicate(true)
+	if marsh:
+		var variant = rules.marsh[n]
+		prey.name = variant[0]
+		prey.hint = variant[1]
+		prey.loot = variant[2]
+		if n==1:
+			prey.damage += 4
+	var depth = stage-1
+	var scale_hp = (1+0.42*depth+0.06*depth*depth)*(1+0.07*progress)
+	var scale_break = (1+0.25*depth+0.028*depth*depth)*(1+0.04*progress)
+	if n==3:
+		scale_break *= 1.55
+	if elite>0:
+		scale_hp *= 1.4
+		scale_break *= 1.25
+		prey.name = ["","SWIFT ","SAVAGE "][elite]+prey.name
+		if elite==1:
+			prey.speed *= 1.36
+		else:
+			prey.damage *= 1.4
+	prey.hp = roundi(prey.hp*scale_hp)
+	life = prey.hp
+	threshold = roundi(100*scale_break)
+	prey.damage = roundi(prey.damage*(1+0.15*depth+0.025*depth*depth))
+	prey.tell *= maxf(0.69,1-0.04*depth)
+
 var ranks = [0,0,0]
 var primed = 0.0
 var recovery = 35
@@ -41,6 +89,9 @@ func _init():
 
 func start(index:int, fresh=true):
 	target = index
+	threshold = 100
+	strikes = 0
+	marsh = false
 	prey = rules.prey[index]
 	kind = index % 3
 	hero = Vector2(399,271)
@@ -86,10 +137,10 @@ func offers():
 	var ids = []
 	for raw in prey.loot:
 		var id = int(raw)
-		if gear[id>>1]!=id or ranks[id>>1]<3:
+		if (gear[id>>1]!=id or ranks[id>>1]<5) and fits(id):
 			ids.append(id)
 	for i in 3:
-		if ranks[i]>0 and ranks[i]<3 and not gear[i] in ids:
+		if ranks[i]>0 and ranks[i]<5 and not gear[i] in ids and fits(gear[i]):
 			ids.append(gear[i])
 			break
 	return ids
@@ -98,11 +149,15 @@ func preview(id:int):
 	var slot = id>>1
 	var parts = gear.duplicate()
 	var levels = ranks.duplicate()
-	levels[slot] = mini(3,levels[slot]+1) if parts[slot]==id else 1
+	levels[slot] = mini(5,levels[slot]+1) if parts[slot]==id else 1
 	parts[slot] = id
 	return [parts,levels]
 
 func equip(id:int):
+	if not fits(id):
+		return
+	if gene==gear[id>>1] and gene!=id:
+		gene = -1
 	var state = preview(id)
 	gear = state[0]
 	ranks = state[1]
@@ -120,7 +175,10 @@ func combo(parts,levels):
 	return Link.NONE
 
 func power(id:int,level:int):
-	return int(rules.growth[id][level])
+	var scale_power = 1+sqrt(essence)*0.09
+	if gene==id:
+		scale_power *= 1.5 if mutation==0 else 0.8
+	return roundi(rules.growth[id][level]*scale_power)
 
 func finish_now():
 	if phase not in ["won","dead"]:
@@ -141,11 +199,11 @@ func damage(amount:int,poise:int,stun=0.0):
 	var old = life
 	life = maxi(0,life-amount)
 	dealt += old-life
-	stagger = mini(100,stagger+poise)
+	stagger = mini(threshold,stagger+poise)
 	fx(foe,"-%d"%amount,"fff6d5")
 	freeze = 0.045
-	if stagger >= 100 or life == 0:
-		broken = stagger >= 100
+	if stagger >= threshold or life == 0:
+		broken = stagger >= threshold
 		change("down",1.5)
 	elif stun > 0:
 		change("open",stun)
@@ -166,8 +224,12 @@ func attack():
 		damage(4+3*ranks[0],4+3*ranks[0])
 	else:
 		var bonus = 0
+		strikes += 1
+		if frame==1 and strikes%3==0:
+			bonus = power(gear[0],ranks[0])
+			fx(hero,"TWIN","ffd179")
 		if primed>0:
-			bonus = power(2,ranks[1])
+			bonus += power(2,ranks[1])
 			primed = 0
 			fx(hero,"DIVE +%d"%bonus,"9ceaff")
 		if phase=="open" and ranks[0]>0 and not ranged:
@@ -197,7 +259,7 @@ func special():
 	cd[2] = ability(2)[2]
 	if hook:
 		foe = bound(hero+hero.direction_to(foe)*66)
-	damage(power(gear[2],ranks[2]),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78+0.22*ranks[2])
+	damage(roundi(power(gear[2],ranks[2])*(1.75 if frame==2 else 1.0)),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78+0.22*ranks[2])
 
 	if hook and phase!="down" and combo(gear,ranks)==Link.BITE:
 		attack()
@@ -218,7 +280,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 	elapsed += dt
 	primed = maxf(0,primed-dt)
 	for i in 3:
-		cd[i] = maxf(0,cd[i]-dt)
+		cd[i] = maxf(0,cd[i]-dt*((0.8 if mutation==0 else 1.65) if gear[i]==gene else 1.0))
 	timer -= dt
 	safe = maxf(0,safe-dt)
 	guard = maxf(0,guard-dt)
@@ -250,7 +312,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				foe = foe.move_toward(hero,prey.speed*dt)
 			if timer<=0:
 				origin = foe
-				end = bound(foe+facing*[435,525,350][kind])
+				end = bound(foe+facing*[435,525,510 if marsh else 350][kind])
 				change("tell",prey.tell*rules.windup)
 		"tell":
 			if timer<=0:
@@ -278,7 +340,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 					change("dead",0)
 					return
 			if timer<=0:
-				change("open",1.22)
+				change("open",0.82 if marsh and kind==0 else 1.22)
 		"open":
 			if timer<=0:
 				rounds += 1

@@ -61,10 +61,11 @@ func run():
 	combo.step(0.02,Vector2.ZERO,false,true,false)
 	check(combo.dealt==77,"pulse parry")
 	var scene = load("res://arena.tscn").instantiate()
+	scene.save_enabled=false
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
-	scene.begin(0)
+	scene.enter_site(0)
 	scene.pointer(1,Vector2(200,320),true)
 	scene.pointer(2,scene.KEYS[0],true)
 	check(scene.contacts.size()==2,"simultaneous touch")
@@ -75,38 +76,36 @@ func run():
 	scene.choose("part1")
 	check(scene.d.gear[1]==3,"swap defence")
 	scene.reset_run()
-	scene.choose("fight1")
-	scene.lab()
-	scene.choose("kill")
-	check(scene.screen=="loot" and scene.grade=="LAB","lab instant kill")
-	scene.choose("loot2")
-	scene.choose("next0")
-	scene.choose("kill")
-	check(scene.d.offers().has(2),"grow previous wings")
-	scene.choose("loot2")
-	check(scene.d.ranks==[0,2,0],"paired wings")
-	scene.choose("kill")
-	scene.choose("loot2")
-	check(scene.d.target==3 and scene.d.ranks[1]==3,"max wings")
-	scene.choose("kill")
-	check(scene.screen=="result","skip boss")
-	scene.d.equip(3)
-	check(scene.d.ranks[1]==1 and scene.d.gear[1]==3,"shell replaces wings")
+	for stage in range(1,5):
+		check(scene.sites.size()==23 and scene.d.stage==stage,"stage generation")
+		var gate=0
+		for i in scene.sites.size():
+			if scene.sites[i].code==9:
+				gate=i
+		scene.enter_site(gate)
+		check(scene.screen=="map","sealed gate")
+		for i in scene.sites.size():
+			if scene.sites[i].code>=3:
+				continue
+			scene.enter_site(i)
+			scene.choose("kill")
+			check(scene.screen=="loot","loot")
+			if scene.d.offers().has(2):
+				scene.choose("loot2")
+			else:
+				scene.choose("bank")
+		check(scene.evo==100 and scene.nests==2*((stage+1)%2),"evolution threshold")
+		scene.enter_site(gate)
+		check(scene.screen=="play" and scene.d.target==3,"guardian")
+		scene.choose("kill")
+		check(scene.cleared and scene.screen=="map","manual exit")
+		scene.enter_site(gate)
+		scene.choose("body1")
+		check(scene.screen=="arrival","ascend")
+		scene.choose("return")
 	scene.reset_run()
-	scene.choose("fight0")
-	for n in 3:
-		check(scene.d.target==n,"route order")
-		scene.d.damage(500,100)
-		scene.d.timer=0
-		scene.d.freeze=0
-		scene._physics_process(0.02)
-		check(scene.screen=="loot","absorption")
-		scene.choose("loot"+str(int(scene.d.prey.loot[0])))
-		if n==0:
-			scene.choose("next1")
-	check(scene.d.target==3,"boss unlocked")
-	scene.reset_run()
-	for panel in ["pick","play","lab","loot","result"]:
+	scene.previous="play"
+	for panel in ["map","play","lab","loot","breakthrough","arrival","body","result"]:
 		if panel=="loot":
 			scene.d.equip(2)
 			scene.options=[2]

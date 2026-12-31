@@ -1,4 +1,7 @@
 extends Node2D
+var body_preview=-1
+var silhouette=0
+var swamp_art=false
 # Pixel silhouettes. All anatomy is visual only.
 const FORMS = [
 	["    aa      aa   ","   abba    abba  ","   abbaaaaabba   ","  abbbbbbbbbba  ","  abccbbbbccba  ","  ab00bbbb00ba  ","   abbbccbbba   ","    aaaaaaaa    ","   abbcddcbba   ","  abbccddcc bba ","  aabbbbbbbbaa  ","   abba  abba   ","   aaa    aaa   "],
@@ -8,6 +11,8 @@ const FORMS = [
 const HUES = [Color("57e5bb"),Color("ff9562"),Color("b49aff"),Color("e7d25d")]
 func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false,ranks=[0,0,0]):
 	var hue = HUES[id] if not boss else Color("ff547d")
+	if swamp_art and id>0:
+		hue=[Color.WHITE,Color("e779ae"),Color("b9ee67"),Color("76d2f3")][id]
 	var palette = {"a":Color("09101c"),"b":hue,"c":hue.darkened(0.37),"d":Color("fffbdc"),"0":Color("182338")}
 	var bob = round(sin(t*5)*0.5)*z
 	draw_set_transform(p.round(),0,Vector2(z,z))
@@ -63,6 +68,21 @@ func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false,ranks=[0
 					var x = (2+j*2)*s-1
 					draw_rect(Rect2(x,-11+j,2,6),Color("ff8c71"))
 					draw_rect(Rect2(x,-12+j,2,2),Color("fff5c4"))
+	if id==0:
+		var body=body_preview if body_preview>=0 else silhouette
+		if body==1:
+			draw_rect(Rect2(5,-7,9,8),Color("132638"))
+			draw_rect(Rect2(6,-6,7,6),hue)
+			draw_rect(Rect2(8,-4,4,2),Color("081823"))
+			draw_rect(Rect2(11,-4,1,1),Color.WHITE)
+			draw_rect(Rect2(6,-9,2,3),hue)
+		if body==2:
+			for i in 6:
+				draw_rect(Rect2(4+i*2,5-i,3,2),Color("ffaf5c"))
+			draw_rect(Rect2(14,-2,4,4),Color("fff59e"))
+		if body==3:
+			draw_rect(Rect2(-4,2,8,3),Color("93a9df"))
+			draw_rect(Rect2(-2,3,4,3),Color("435893"))
 	if boss:
 		for i in 3:
 			draw_rect(Rect2(-5+i*4,-11,2,4),Color("ffe099"))
