@@ -27,6 +27,7 @@ var pending = [false,false,false]
 var held = false
 var boxes = false
 var rate = 1
+var feedback=true
 var clock = 0.0
 var touch = false
 var pad = false
@@ -48,6 +49,7 @@ func layout():
 func load_tuning():
 	var cfg = ConfigFile.new()
 	if cfg.load("user://lab.cfg")==OK:
+		feedback=cfg.get_value("view","feedback",true)
 		for t in TUNING:
 			d.rules[t[0]] = clampf(cfg.get_value("combat",t[0],d.rules[t[0]]),t[3],t[4])
 
@@ -55,6 +57,7 @@ func save_tuning():
 	var cfg = ConfigFile.new()
 	for t in TUNING:
 		cfg.set_value("combat",t[0],d.rules[t[0]])
+	cfg.set_value("view","feedback",feedback)
 	cfg.save("user://lab.cfg")
 
 func clear_input():
@@ -96,6 +99,8 @@ func choose(action):
 			d.finish_now()
 			finish_fight(true)
 
+	elif action=="shake":
+		feedback=not feedback
 	elif action=="boxes":
 		boxes = not boxes
 	elif action=="god":
@@ -215,7 +220,11 @@ func _physics_process(dt):
 	glow = maxf(0,glow-dt)
 	var repeat_count = 2 if rate==2 else 1
 	for i in repeat_count:
+		var prior=d.shake
 		d.step(dt*(0.5 if rate==0 else 1.0),move,held or contacts.values().has(0) or pending[0],pending[1],pending[2])
+		if feedback and pad and d.shake>prior and d.shake>=3:
+			for joy in Input.get_connected_joypads():
+				Input.start_joy_vibration(joy,0.23,minf(0.55,d.shake*0.06),0.075)
 		pending[0]=false
 		pending[1]=false
 		if d.freeze<=0 and d.dash_left<=0 and d.guard<=0:
@@ -248,6 +257,8 @@ func bar(x,y,w,f,c,h=10):
 
 func _draw():
 	buttons.clear()
+	if screen=="play" and feedback:
+		draw_set_transform(Vector2(sin(clock*153),cos(clock*127))*d.shake,0)
 	grove()
 	if screen=="play":
 		battle()
@@ -334,20 +345,60 @@ func settings():
 		button(Rect2(627+(i%2)*229,411+floori(i/2.0)*58,207,49),["reveal","evo","jump","retry"][i],["Reveal map","100 EVO","Next stage","Reset duel" if previous=="play" else "Back"][i])
 	if previous=="play":
 		button(Rect2(85,533,319,68),"kill","INSTANT KILL    /    F",RED)
-	label(737,563,readout(),19)
-	label(737,597,"Tap a slot to swap. Use + to grow. Kill with F / Y.",18,DIM)
+	button(Rect2(442,537,212,55),"shake","Shake   "+("ON" if feedback else "OFF"))
+	label(857,569,readout(),17)
+	label(737,619,"Tap a slot to swap. Use + to grow. Kill with F / Y.",18,DIM)
+
+func trail(points,col,weight):
+	for j in range(1,points.size()):
+		var k=float(j)/points.size()
+		draw_line(points[j-1],points[j],Color(col,0.55*k),weight*k+2)
+		draw_line(points[j-1],points[j],Color.WHITE,weight*0.32*k)
+	draw_circle(points.back(),weight,Color(col,0.32))
+	draw_circle(points.back(),weight*0.58,col)
+	draw_circle(points.back(),weight*0.26,WHITE)
+
+func warning_ring(p,r,ratio):
+	draw_circle(p,r,Color("e6483b46"))
+	draw_circle(p,r,RED,false,2)
+	draw_arc(p,r-5,-PI/2,-PI/2+TAU*clampf(ratio,0.01,1),50,GOLD,4)
 
 func battle():
 	var h = d.hero
-	var f = d.foe
+	var f = d.foe+d.recoil
 	var r = Duel.WIDTH[d.kind]
 	if d.phase in ["tell","strike"]:
-		draw_line(d.origin,d.end,Color("ff594339"),r*2)
-		var side = d.facing.orthogonal()*r
-		for s in [-1,1]:
-			draw_line(d.origin+side*s,d.end+side*s,RED,3)
-		draw_line(d.origin,d.origin.lerp(d.end,1-d.timer/d.duration),RED,5)
-		draw_circle(d.end,9,RED)
+		var u=clampf(1-d.timer/d.duration,0,1)
+		var firing=d.phase=="strike"
+		match d.kind:
+			0:
+				draw_line(d.origin,d.end,Color("ff59433b"),r*2)
+				var side = d.facing.orthogonal()*r
+				for s in [-1,1]:
+					draw_line(d.origin+side*s,d.end+side*s,RED,2)
+				for i in range(1,7):
+					var q=d.origin.lerp(d.end,i/7.0)
+					var c=GOLD if firing or i/7.0<u else RED
+					for s in [-1,1]:
+						draw_line(q+side*s*0.26-d.facing*9,q,c,4)
+			1:
+				warning_ring(d.end,84,1.0 if firing else u)
+				if firing:
+					draw_circle(d.foe,21,Color("07101bae"))
+					f.y-=sin(u*PI)*83
+			2:
+				for i in d.marks.size():
+					var dest=d.marks[i]
+					var age=d.duration-d.timer
+					var land=0.30+0.11*i
+					if not firing or age<land:
+						warning_ring(dest,61,1.0 if firing else u)
+					if firing and age<land:
+						var pts=[]
+						for j in 9:
+							var progress=maxf(0,(age-0.012*(8-j))/land)
+							pts.append(f.lerp(dest,progress)-Vector2(0,78*sin(progress*PI)))
+						trail(pts,Color("e2a0ff"),12)
 	if boxes:
 		draw_circle(h,d.ability(0)[2],Color("55ffbb77"),false,2)
 		draw_circle(h,20,MINT,false,2)
@@ -367,20 +418,38 @@ func battle():
 			draw_circle(f+Vector2(i*9,0),4,GOLD)
 	else:
 		creature(f-Vector2(0,12 if d.flying() else 0),d.kind+1,5 if d.target==3 else 4,clock,[],d.target==3)
-	var cue = {"tell":"DODGE","open":"EXPOSED","down":"ABSORB","strike":"!"}.get(d.phase,"")
+	if d.flash>0:
+		draw_circle(f,34,Color(1,0.85,0.58,d.flash*2.8))
+	for shot in d.shots:
+		trail(shot.trail,GOLD if shot.hook else MINT,11)
+		if shot.hook:
+			draw_arc(shot.p,12,0,PI*1.6,12,GOLD,4)
+	var cue = {"tell":["CHARGE","DIVE","VOLLEY"][d.kind],"open":"EXPOSED","down":"ABSORB","strike":"!"}.get(d.phase,"")
 	if cue!="":
 		label(clampf(f.x,85,1067),maxf(115,f.y-54),cue,19,RED if d.phase=="tell" else GOLD)
 	for e in d.effects:
 		var k = 0.48-e[3]
 		if k<0.16:
 			match e[4]:
-				"bolt","hook": draw_line(e[0],e[5],e[2],5)
-				"pulse": draw_circle(e[0],20+1000*k,e[2],false,4)
+				"impact":
+					for j in 11:
+						var ray=Vector2.RIGHT.rotated(j*2.4)
+						var gap=10+k*(186+(j%3)*83)
+						draw_line(e[0]+ray*gap,e[0]+ray*(gap+16*(1-k/0.16)),e[2],3)
+				"return": draw_circle(e[0].lerp(e[5],k/0.16),9,GOLD)
+				"slam","splash","pulse":
+					var radius={"slam":84,"splash":61,"pulse":180}[e[4]]
+					for delay in [0.0,0.04]:
+						if k>delay:
+							draw_circle(e[0],radius*(k-delay)/0.16,Color(e[2],1-k*4),false,6)
 				"bite":
 					var a = e[0].angle_to_point(e[5])
-					draw_arc(e[0],55+240*k,a-0.92,a+0.92,20,MINT,6)
+					for j in 5:
+						var cut=a-1.18+k*14
+						draw_arc(e[0],45+255*k+j*3,cut-1.1+j*0.1,cut+0.3,16,Color(MINT,0.35+j*0.14),4)
 		if e[1]!="":
 			label(e[0].x,e[0].y-36-87*k,e[1],22,e[2])
+	draw_set_transform(Vector2.ZERO,0)
 	draw_rect(Rect2(0,0,1152,87),INK)
 	label(203,35,"VITALS     %d / 120"%d.hp,19,MINT)
 	bar(65,51,276,d.hp/120.0,MINT)

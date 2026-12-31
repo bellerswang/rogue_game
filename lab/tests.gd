@@ -44,12 +44,15 @@ func run():
 	combo.equip(0)
 	combo.equip(5)
 	combo.special()
+	check(combo.dealt==0 and combo.shots.size()==1,"no instant hook damage")
+	for i in 27:
+		combo.step(1.0/60,Vector2.ZERO,false,false,false)
 	check(combo.dealt==56,"hook bite and exposure")
 	combo.start(0)
 	combo.equip(1)
 	combo.equip(2)
 	combo.defend(Vector2.RIGHT)
-	for i in 14:
+	for i in 33:
 		combo.step(1.0/60,Vector2.ZERO,false,false,false)
 	check(combo.dealt==30,"wing shot")
 	combo.start(0)
@@ -60,11 +63,24 @@ func run():
 	combo.change("strike",0.01)
 	combo.step(0.02,Vector2.ZERO,false,true,false)
 	check(combo.dealt==77,"pulse parry")
+	var shot=Duel.new()
+	shot.equip(1)
+	shot.foe=shot.hero+Vector2.RIGHT*260
+	shot.attack()
+	check(shot.dealt==0,"no hitscan damage")
+	shot.foe+=Vector2.UP*125
+	for i in 18:
+		shot.step(1.0/60,Vector2.ZERO,false,false,false)
+	check(shot.dealt==0 and shot.shots.is_empty(),"moving target can evade shot")
 	var scene = load("res://arena.tscn").instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
+	var start=scene.sites[0].p
+	scene.roam(0.25)
+	check(start!=scene.sites[0].p,"patrol movement")
+	check(scene.seen.size()<scene.sites.size(),"unexplored locations hidden")
 	scene.enter_site(0)
 	scene.pointer(1,Vector2(200,320),true)
 	scene.pointer(2,scene.KEYS[0],true)
@@ -140,7 +156,7 @@ func run():
 	check(not scene.d.fits(2) and scene.d.fits(3),"capacity")
 	scene.reset_run()
 	scene.previous="play"
-	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result","marsh","queen"]:
+	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result","marsh","queen","volley"]:
 		if panel=="loot":
 			scene.d.equip(2)
 			scene.d.start(0)
@@ -153,7 +169,12 @@ func run():
 			scene.seen=range(scene.sites.size())
 		if panel=="queen":
 			scene.duel(3,0)
-		scene.show_panel({"marsh":"map","queen":"play"}.get(panel,panel))
+		if panel=="volley":
+			scene.d.start(2)
+			scene.d.marks=[scene.d.hero,scene.d.hero+Vector2.UP*108,scene.d.hero+Vector2.DOWN*108]
+			scene.d.change("strike",0.54)
+			scene.d.timer=0.4
+		scene.show_panel({"marsh":"map","queen":"play","volley":"play"}.get(panel,panel))
 		if panel=="play":
 			scene.d.origin=scene.d.foe
 			scene.d.end=scene.d.hero

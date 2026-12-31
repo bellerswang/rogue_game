@@ -3,6 +3,10 @@ var save_file = "user://wild-v5.cfg"
 const NAMES = ["Starter","Twin skull","Forked tail","Carapace"]
 const FRAME_TEXT = ["","Every third clean hit strikes twice","Tail skills deal 75% more damage","Light load. Keep room for organs"]
 const SITE = ["Spring","Ruins","Cache","Oracle","Blood well","Sky rift","Gate","Gene pool"]
+const EXTENT=Vector2(2440,1310)
+var route=[]
+var scent=0.0
+var following=-1
 var sites = []
 var pos = Vector2(133,290)
 var destination = Vector2.ZERO
@@ -33,7 +37,7 @@ func checkpoint():
 	var cfg = ConfigFile.new()
 	cfg.set_value("record","stage",best)
 	if screen!="result":
-		for key in ["sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
+		for key in ["route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
 			cfg.set_value("map",key,get(key))
 		for key in ["stage","hp","gear","ranks","frame","extra","gene","mutation","essence","elapsed","hits","dealt"]:
 			cfg.set_value("body",key,d.get(key))
@@ -47,11 +51,19 @@ func restore():
 	if not cfg.has_section("map"):
 		return false
 	for key in cfg.get_section_keys("map"):
-		if key in ["sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
+		if key in ["route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
 			set(key,cfg.get_value("map",key))
 	for key in cfg.get_section_keys("body"):
 		if key in ["stage","hp","gear","ranks","frame","extra","gene","mutation","essence","elapsed","hits","dealt"]:
 			d.set(key,cfg.get_value("body",key))
+	if not sites.is_empty() and not sites[0].has("home"):
+		pos*=Vector2(2.1,2.45)
+		for s in sites:
+			s.p*=Vector2(2.1,2.45)
+			s.home=s.p
+			s.angle=0.0
+			s.speed=0.5
+	discover()
 	show_panel("map")
 	announce("Hunt resumed")
 	return true
@@ -80,43 +92,74 @@ func generate():
 	near=-1
 	seen=[]
 	field_seed=randi()%100000
-	pos=Vector2(118,339)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=field_seed
+	pos=EXTENT*0.5+Vector2(rng.randf_range(-255,255),rng.randf_range(-124,124))
 	destination=Vector2.ZERO
+	following=-1
+	route=[]
+	scent=0
 	sites=[]
-	var bag=[0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,7,8,10]
+	var bag=[0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,7,8,10]
 	bag.shuffle()
-	# First hunt always within view, with a bat for the secret route.
-	bag.erase(1)
-	bag.push_front(1)
+	var first=rng.randi_range(0,2)
+	var order=[first,(first+1)%3,(first+2)%3,9]+bag
+	var angle=rng.randf_range(-0.45,0.45)
 	var count=0
-	for cell in 24:
-		if cell==12:
-			continue
-		var p=Vector2(115+(cell%6)*184,145+floori(cell/6.0)*97)+Vector2(randi_range(-17,17),randi_range(-7,7))
-		var code=9 if cell==5 else int(bag.pop_front())
-		if cell==0:
-			p=Vector2(130,148)
+	for i in order.size():
+		var code=order[i]
+		var p=Vector2.ZERO
+		if i<3:
+			p=pos+Vector2.RIGHT.rotated(angle+i*TAU/3)*rng.randf_range(180,246)
+		else:
+			var best_score=-1.0
+			for trial in 80:
+				var candidate=Vector2(rng.randf_range(110,2330),rng.randf_range(95,1215))
+				var spacing=candidate.distance_to(pos)
+				if code!=9:
+					for other in sites:
+						spacing=minf(spacing,candidate.distance_to(other.home))
+				if spacing>best_score:
+					best_score=spacing
+					p=candidate
+				if spacing>(980 if code==9 else 275):
+					break
 		var elite=0
 		var nest=false
 		if code<3:
 			count+=1
 			nest=d.stage%2==0 and count in [5,11]
 			if nest or count in [4,9,13]:
-				elite=randi_range(1,2)
-		sites.append({"p":p,"code":code,"elite":elite,"nest":nest,"done":false})
+				elite=rng.randi_range(1,2)
+		sites.append({"p":p,"home":p,"angle":rng.randf()*TAU,"speed":rng.randf_range(0.34,0.85),"code":code,"elite":elite,"nest":nest,"done":false})
 	if not practice:
 		best=maxi(best,d.stage)
 	show_panel("map")
 	discover()
 	checkpoint()
 
+func offset_map():
+	return Vector2(0,86)-(pos-Vector2(576,203)).clamp(Vector2.ZERO,EXTENT-Vector2(1152,407))
+
+func roam(dt):
+	for s in sites:
+		if s.code>=3 or s.done or s.nest or s.p.distance_to(pos)<90:
+			continue
+		s.angle+=dt*s.speed
+		var wander=Vector2(cos(s.angle),sin(s.angle*1.7))*[48,71,55][s.code]
+		s.p=s.p.move_toward(s.home+wander,dt*[32,58,41][s.code])
+
 func discover():
+	if route.is_empty() or route.back().distance_to(pos)>70:
+		route.append(pos)
+		if route.size()>200:
+			route.pop_front()
 	near=-1
-	var dist=72.0
+	var dist=85.0
 	for i in sites.size():
 		var s=sites[i]
 		var delta=pos.distance_to(s.p)
-		if delta<(88 if s.code==8 else 266) or s.code==9 or (s.nest and evo>=100):
+		if delta<(110 if s.code==8 else 306) or (evo>=100 and (s.code==9 or s.nest)):
 			if not seen.has(i):
 				seen.append(i)
 		if not s.done and delta<dist:
@@ -192,6 +235,7 @@ func finish_fight(skip=false):
 		show_panel("loot")
 
 func back(msg):
+	following=-1
 	active=-1
 	near=-1
 	destination=Vector2.ZERO
@@ -225,6 +269,9 @@ func choose(action):
 	elif action=="return":
 		show_panel("map")
 		checkpoint()
+	elif action=="scan" and screen=="map":
+		if scent<=0:
+			scent=5.0
 	elif action=="use":
 		enter_site(near)
 	elif action=="sky":
@@ -352,19 +399,28 @@ func _input(e):
 			stick_base=point
 			destination=Vector2.ZERO
 		elif point.y>80 and point.y<500:
-			destination=point
+			destination=point-offset_map()
+			following=-1
+			for i in seen:
+				if not sites[i].done and destination.distance_to(sites[i].p)<45:
+					following=i
+					break
 		return
 	if e is InputEventScreenDrag:
 		super._input(e)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_B:
+		if e.keycode==KEY_Q:
+			choose("scan")
+		elif e.keycode==KEY_B:
 			choose("inspect")
 		elif e.keycode in [KEY_J,KEY_E,KEY_ENTER,KEY_SPACE]:
 			choose("use")
 		elif e.keycode in [KEY_TAB,KEY_ESCAPE]:
 			lab()
 	elif e is InputEventJoypadButton and e.pressed:
-		if e.button_index==JOY_BUTTON_X:
+		if e.button_index==JOY_BUTTON_Y:
+			choose("scan")
+		elif e.button_index==JOY_BUTTON_X:
 			choose("inspect")
 		elif e.button_index==JOY_BUTTON_A:
 			choose("use")
@@ -377,13 +433,22 @@ func _physics_process(dt):
 		return
 	clock+=dt
 	notice-=dt
+	scent=maxf(0,scent-dt)
+	roam(dt)
+	if following>=0:
+		destination=sites[following].p
 	var v=movement()
 	if v.length()>0.1:
 		destination=Vector2.ZERO
+		following=-1
 		pos+=v.limit_length()*dt*229
 	elif destination!=Vector2.ZERO:
-		pos=pos.move_toward(destination,dt*265)
-	pos=pos.clamp(Vector2(48,117),Vector2(1104,459))
+		if following>=0 and pos.distance_to(destination)<65:
+			following=-1
+			destination=Vector2.ZERO
+		else:
+			pos=pos.move_toward(destination,dt*265)
+	pos=pos.clamp(Vector2(48,48),EXTENT-Vector2(48,48))
 	discover()
 	queue_redraw()
 
@@ -438,15 +503,55 @@ func title_for(s):
 		return "ASCEND"
 	return SITE[s.code-3]
 
+func map_key():
+	var box=Rect2(217,510,216,117)
+	tile(box,INK,Color("456268"))
+	for walk in route:
+		draw_circle(box.position+walk/EXTENT*box.size,12,Color("204144"))
+	for i in seen:
+		var s=sites[i]
+		if not s.done:
+			var c=RED if s.nest else (GOLD if s.code>=3 else DIM)
+			draw_circle(box.position+s.p/EXTENT*box.size,5 if s.code==9 else 3,c)
+	draw_circle(box.position+pos/EXTENT*box.size,5,MINT)
+
 func draw_map():
-	habitat(Rect2(0,86,1152,407))
+	var off=offset_map()
+	var player=pos+off
+	habitat(Rect2(off,EXTENT))
+	for j in 97:
+		var q=Vector2(posmod(738*j+field_seed,2350)+40,posmod(j*j*49+field_seed,1200)+60)+off
+		if not Rect2(0,86,1152,407).has_point(q):
+			continue
+		var ink=Color("9564c6" if swamp_art else "85ad50")
+		for k in 4:
+			draw_line(q+Vector2(3*k,0),q+Vector2(k*6-5,-5-(j+k*7)%13),ink.darkened(k*0.15),3)
+	for j in 19:
+		draw_arc(player,215+j*21,0,TAU,96,Color(0.01,0.05,0.09,minf(0.69,j*0.052)),22)
+	var ping=scent>2.2
+	if ping:
+		draw_arc(player,(5-scent)*268,0,TAU,96,Color("72fcdc80"),3)
+	if destination!=Vector2.ZERO:
+		draw_circle(destination+off,13,MINT,false,2)
 	for i in sites.size():
 		var s=sites[i]
-		var p=s.p
+		var p=s.p+off
+		var dist=pos.distance_to(s.p)
+		var dir=pos.direction_to(s.p)
+		var visible=Rect2(25,116,1102,344).has_point(p)
+		var goal=evo>=100 and (s.nest or (s.code==9 and (cleared or d.stage%2==1 or nests==2)))
+		if not s.done and ((goal and not visible) or (ping and dist>280 and dist<790 and s.code!=8)):
+			var tip=player+dir*128
+			var color=GOLD if s.code>=3 else (RED if s.elite else MINT)
+			draw_colored_polygon(PackedVector2Array([tip+dir*9,tip-dir*6+dir.orthogonal()*6,tip-dir*6-dir.orthogonal()*6]),color)
 		if not seen.has(i):
-			draw_circle(p,31,Color("071921ce"))
-			draw_circle(p,33,Color("284a59"),false,2)
-			label(p.x,p.y+6,"?",21,DIM)
+			if not s.done and dist<490:
+				var clue=GOLD if s.code>=3 else Color("aae7bd")
+				for j in 4:
+					var q=player+dir*(124+19*j)+dir.orthogonal()*sin(j*3.6)*8
+					draw_circle(q,2.0+j*0.6,clue)
+			continue
+		if not visible:
 			continue
 		if s.done:
 			draw_circle(p,5,Color("759394"))
@@ -468,8 +573,8 @@ func draw_map():
 			var width=13+title_for(s).length()*9
 			draw_rect(Rect2(p.x-width/2.0,p.y+24,width,20),Color("07161de8"))
 			label(p.x,p.y+40,title_for(s),15,col)
-	draw_circle(pos,29+sin(clock*4)*3,MINT,false,2)
-	creature(pos,0,3,clock,d.gear,false,d.ranks)
+	draw_circle(player,29+sin(clock*4)*3,MINT,false,2)
+	creature(player,0,3,clock,d.gear,false,d.ranks)
 	draw_rect(Rect2(0,0,1152,87),INK)
 	label(158,33,"%02d   /   %s"%[d.stage,biome()],21,MINT)
 	label(158,65,"HP %d   •   LOAD %d/%d"%[d.hp,d.load_of(d.ranks,d.frame),d.capacity()],17)
@@ -481,9 +586,10 @@ func draw_map():
 	draw_rect(Rect2(0,491,1152,157),INK)
 	draw_circle(Vector2(128,563),60,PANEL)
 	draw_circle(Vector2(128,563)+stick*39,23,MINT)
+	map_key()
 	if near>=0:
 		var s=sites[near]
-		label(523,542,title_for(s),24,GOLD)
+		label(648,542,title_for(s),24,GOLD)
 		var hint="Inspect this location"
 		if s.code==9:
 			hint=objective()
@@ -492,11 +598,12 @@ func draw_map():
 		elif s.code<3:
 			var drop=d.rules.prey[s.code].loot if d.stage%2 else d.rules.marsh[s.code][2]
 			hint="%s   /   %s    +%d EVO"%[d.rules.parts[int(drop[0])][0],d.rules.parts[int(drop[1])][0],18 if s.elite else 10]
-		label(523,582,hint,19,DIM)
+		label(648,582,hint,17,DIM)
 		button(Rect2(867,522,241,86),"use","HUNT   /   J" if s.code<3 else "ENTER   /   J")
 	else:
-		label(565,544,"Tap to move   /   WASD or left stick",22)
-		label(565,584,"Approach a creature, then press J or A",18,DIM)
+		button(Rect2(867,522,241,86),"scan","TRACK   /   Q" if scent<=0 else "TRACK   %.1f"%scent)
+		label(650,544,"Follow tracks  •  Tap or WASD",19)
+		label(650,584,"Gold: relic    Red: elite    Mint: prey" if ping else "Get close, then press J or A",17,DIM)
 	if notice>0:
 		tile(Rect2(280,95,592,48),INK,MINT)
 		label(576,127,message,19,MINT)

@@ -11,6 +11,11 @@ var mutation = 0
 var essence = 0
 var extra = 0
 var threshold = 100
+var shots=[]
+var marks=[]
+var shake=0.0
+var flash=0.0
+var recoil=Vector2.ZERO
 var strikes = 0
 var marsh = false
 
@@ -88,6 +93,11 @@ func _init():
 	start(0)
 
 func start(index:int, fresh=true):
+	shots.clear()
+	marks.clear()
+	shake=0
+	flash=0
+	recoil=Vector2.ZERO
 	target = index
 	threshold = 100
 	strikes = 0
@@ -196,6 +206,10 @@ func flying():
 	return kind == 1 and phase in ["stalk","tell"]
 
 func damage(amount:int,poise:int,stun=0.0):
+	shake=maxf(shake,clampf(amount*0.12,2.2,6.0))
+	flash=0.11
+	recoil=hero.direction_to(foe)*minf(10,amount*0.35)
+	fx(foe,"","fff4ac","impact")
 	var old = life
 	life = maxi(0,life-amount)
 	dealt += old-life
@@ -214,10 +228,17 @@ func attack():
 	var spec = ability(0)
 	cd[0] = rules.interval * (1.32 if ranged else 1.0)
 	var tip = hero+hero.direction_to(foe)*minf(dist,spec[2])
-	fx(hero,"","8efbe0","bolt" if ranged else "bite",tip)
+	if not ranged:
+		fx(hero,"","8efbe0","bite",tip)
 	if dist > spec[2] or concealed() or (flying() and not ranged):
 		fx(hero,"HIDDEN" if concealed() else ("AIR" if flying() and not ranged else "CLOSER"),"ffcf80")
 		return
+	if ranged:
+		launch(false)
+		return
+	resolve_hit(false)
+
+func resolve_hit(ranged:bool):
 	var frontal = kind == 0 and phase != "open" and facing.dot(foe.direction_to(hero)) > 0.3
 	if frontal and not ranged and primed<=0:
 		fx(foe,"SHELL","ffc069")
@@ -251,12 +272,19 @@ func defend(move:Vector2):
 func special():
 	var hook = gear[2] == 5
 	var reach = 410 if hook else 180
-	fx(hero,"","ffd179","hook" if hook else "pulse",hero+hero.direction_to(foe)*minf(reach,hero.distance_to(foe)))
+	if not hook:
+		fx(hero,"","ffd179","pulse")
 	if hero.distance_to(foe)>reach:
 		fx(hero,"CLOSER","ffcf80")
 		cd[2] = 0.25
 		return
 	cd[2] = ability(2)[2]
+	if hook:
+		launch(true)
+	else:
+		resolve_tail(false)
+
+func resolve_tail(hook:bool):
 	if hook:
 		foe = bound(hero+hero.direction_to(foe)*66)
 	damage(roundi(power(gear[2],ranks[2])*(1.75 if frame==2 else 1.0)),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78+0.22*ranks[2])
@@ -265,7 +293,45 @@ func special():
 		attack()
 		cd[0] = 0
 
+func launch(hook:bool):
+	var velocity=1080.0 if hook else 1320.0
+	var travel=maxf(0.09,hero.distance_to(foe)/velocity)
+	var mid=hero.lerp(foe,0.5)
+	var curvature=hero.direction_to(foe).orthogonal()
+	var bend=curvature*minf(95,hero.distance_to(foe)*0.38)
+	if (mid+bend).y<110 or (mid+bend).y>426:
+		bend=-bend
+	shots.append({"p":hero,"start":hero,"control":mid+bend,"goal":foe,"age":0.0,"time":travel,"hook":hook,"trail":[hero]})
+
+func fly(dt):
+	for i in range(shots.size()-1,-1,-1):
+		var shot=shots[i]
+		shot.age+=dt
+		var old=shot.p
+		var ratio=minf(shot.age/shot.time,1)
+		shot.p=shot.start.bezier_interpolate(shot.control,shot.control,shot.goal,ratio)
+		shot.trail.append(shot.p)
+		if shot.trail.size()>10:
+			shot.trail.pop_front()
+		var hit=Geometry2D.get_closest_point_to_segment(foe,old,shot.p).distance_to(foe)<=32
+		if hit and (shot.hook or not concealed()):
+			shots.remove_at(i)
+			if shot.hook:
+				fx(foe,"","ffd179","return",hero)
+				resolve_tail(true)
+			else:
+				resolve_hit(true)
+			if phase=="down":
+				shots.clear()
+				return
+		elif ratio>=1:
+			fx(shot.p,"MISS","f1b574")
+			shots.remove_at(i)
+
 func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
+	shake=move_toward(shake,0.0,dt*36)
+	flash=maxf(0,flash-dt)
+	recoil=recoil.move_toward(Vector2.ZERO,dt*74)
 	for e in effects:
 		e[3] -= dt
 	while effects.size() and effects[0][3]<=0:
@@ -298,6 +364,9 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 		if hero.distance_to(foe)<100 or timer<=0:
 			change("won",0)
 		return
+	fly(dt)
+	if phase=="down":
+		return
 	if guard<=0 and dash_left<=0:
 		if skill and cd[2]<=0:
 			special()
@@ -312,15 +381,41 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				foe = foe.move_toward(hero,prey.speed*dt)
 			if timer<=0:
 				origin = foe
-				end = bound(foe+facing*[435,525,510 if marsh else 350][kind])
+				marks.clear()
+				end = bound(foe+facing*435)
+				if kind==1:
+					end=hero
+				elif kind==2:
+					end=foe
+					marks=[hero]
+					for side in [-1,1]:
+						marks.append(bound(hero+facing.orthogonal()*125*side+facing*55))
 				change("tell",prey.tell*rules.windup)
 		"tell":
 			if timer<=0:
-				change("strike",0.24)
+				change("strike",[0.24,0.30,0.54][kind])
 		"strike":
 			var before = foe
-			foe = origin.lerp(end,clampf(1-timer/duration,0,1))
-			if safe<=0 and Geometry2D.get_closest_point_to_segment(hero,before,foe).distance_to(hero)<=WIDTH[kind]:
+			var t=clampf(1-timer/duration,0,1)
+			var contact=false
+			if kind==0:
+				foe=origin.lerp(end,t*t)
+				contact=Geometry2D.get_closest_point_to_segment(hero,before,foe).distance_to(hero)<=WIDTH[0]
+			elif kind==1:
+				foe=origin.lerp(end,t)
+				if timer<=0:
+					contact=hero.distance_to(end)<=84
+					fx(end,"","ff9467","slam")
+					shake=maxf(shake,3)
+			else:
+				for i in marks.size():
+					var at=0.3+0.11*i
+					var age=duration-timer
+					if age>=at and age-dt<at:
+						fx(marks[i],"","e5a1ff","splash")
+						if marks[i].distance_to(hero)<=61:
+							contact=true
+			if safe<=0 and contact:
 				if guard>0:
 					guard = 0
 					fx(hero,"PARRY","89ffca")
@@ -333,6 +428,8 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				if not immortal:
 					hp = maxi(0,hp-int(prey.damage))
 				hits += 1
+				shake=8
+				fx(hero,"","ff704f","impact")
 				safe = 0.65
 				fx(hero,"-%d"%int(prey.damage),"ff817c")
 				freeze = 0.07
@@ -347,7 +444,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				if target==3:
 					kind = rounds%3
 				change("stalk",1.05)
-	if phase!="strike" and dash_left<=0 and hero.distance_to(foe)<CONTACT:
+	if phase not in ["strike","tell"] and dash_left<=0 and hero.distance_to(foe)<CONTACT:
 		var away = foe.direction_to(hero)
 		if away==Vector2.ZERO:
 			away = Vector2.RIGHT
