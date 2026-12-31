@@ -313,6 +313,9 @@ func hunt_menu():
 	button(Rect2(477,525,198,48),"lab","COMBAT LAB")
 	label(576,614,"Tap a card to hunt" if touch else ("D-pad   Select      A   Confirm      Start   Lab" if pad else "WASD   Move      Hold J   Attack      Space   Defend      K   Tail      Tab   Lab"),18,DIM)
 
+func link_text(parts,levels):
+	return ["","Hook auto-bites","Dash auto-shoots","Parry triggers Pulse"][d.combo(parts,levels)]
+
 func reward():
 	var ids = d.offers()
 	creature(Vector2(139,85),0,5,clock,d.gear,false,d.ranks)
@@ -337,11 +340,16 @@ func reward():
 		label(x,397,d.rules.parts[id][0]+"   Lv.%d"%rank,26)
 		var value = str(d.power(id,rank))
 		if not swap:
-			value = "%d > "%d.power(id,old)+value
-		label(x,437,["Bite ","Shot ","Dash bonus +","Counter ","Blast ","Pull "][id]+value+" damage",19,GOLD)
+			value = "%d → "%d.power(id,old)+value
+		label(x,437,["Bite ","Shot ","Dash hit +","Counter ","Blast ","Pull "][id]+value+" damage",19,GOLD)
 		label(x,477,["Bite exposed prey to heal 4","Hit flying or armoured prey","Dash, then hit within 2s","Block instead of dodging","Reveal hidden prey","Drag prey into bite range"][id],18)
 		var cost = "Lose "+name_before+"  Lv.%d"%old if swap and old>0 else ("Replaces "+name_before if swap else "Keeps your other traits")
-		label(x,532,cost,17,RED if swap else DIM)
+		label(x,507,cost,16,RED if swap and old>0 else DIM)
+		var link = link_text(state[0],state[1])
+		if link!="":
+			label(x,544,"+  "+link,19,MINT)
+		elif d.combo(d.gear,d.ranks)!=0:
+			label(x,544,"Breaks combo",17,RED)
 	label(576,612,"Next    /    "+("Choose prey" if options.size()==2 else d.rules.prey[options[0] if options.size() else 3].name),19)
 
 func readout():
@@ -383,7 +391,7 @@ func settings():
 	if previous=="play":
 		button(Rect2(85,533,319,68),"kill","INSTANT KILL    /    F",RED)
 	label(737,563,readout(),19)
-	label(737,597,"Tap a slot to replace it. Use + to grow it.",18,DIM)
+	label(737,597,"Tap a slot to swap. Use + to grow. Kill with F / Y.",18,DIM)
 
 func battle():
 	var h = d.hero
@@ -452,7 +460,8 @@ func battle():
 		label(p.x,p.y+21,("%.1f"%d.cd[i]) if d.cd[i]>0 else (["HOLD","TAP","TAP"][i] if touch else key),16)
 	draw_rect(Rect2(222,504,470,90),INK)
 	label(457,539,d.prey.hint,19,GOLD)
-	label(457,573,readout(),17,DIM)
+	var link = link_text(d.gear,d.ranks)
+	label(457,573,readout() if link=="" else link,18,MINT if link!="" else DIM)
 
 
 

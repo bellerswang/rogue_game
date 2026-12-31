@@ -40,6 +40,26 @@ func run():
 	d.change("strike",0.01)
 	d.step(0.02,Vector2.ZERO,false,false,false)
 	check(d.phase=="dead","death")
+	var combo = Duel.new()
+	combo.equip(0)
+	combo.equip(5)
+	combo.special()
+	check(combo.dealt==56,"hook bite and exposure")
+	combo.start(0)
+	combo.equip(1)
+	combo.equip(2)
+	combo.defend(Vector2.RIGHT)
+	for i in 14:
+		combo.step(1.0/60,Vector2.ZERO,false,false,false)
+	check(combo.dealt==30,"wing shot")
+	combo.start(0)
+	combo.equip(3)
+	combo.equip(4)
+	combo.origin = combo.foe
+	combo.end = combo.hero
+	combo.change("strike",0.01)
+	combo.step(0.02,Vector2.ZERO,false,true,false)
+	check(combo.dealt==77,"pulse parry")
 	var scene = load("res://arena.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame

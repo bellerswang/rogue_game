@@ -109,6 +109,16 @@ func equip(id:int):
 	cd[id>>1] = 0
 	primed = 0
 
+enum Link { NONE, BITE, SHOT, BLAST }
+func combo(parts,levels):
+	if levels[0] and levels[2] and parts[0]==0 and parts[2]==5:
+		return Link.BITE
+	if levels[0] and levels[1] and parts[0]==1 and parts[1]==2:
+		return Link.SHOT
+	if levels[1] and levels[2] and parts[1]==3 and parts[2]==4:
+		return Link.BLAST
+	return Link.NONE
+
 func power(id:int,level:int):
 	return int(rules.growth[id][level])
 
@@ -151,7 +161,7 @@ func attack():
 		fx(hero,"HIDDEN" if concealed() else ("AIR" if flying() and not ranged else "CLOSER"),"ffcf80")
 		return
 	var frontal = kind == 0 and phase != "open" and facing.dot(foe.direction_to(hero)) > 0.3
-	if frontal and not ranged:
+	if frontal and not ranged and primed<=0:
 		fx(foe,"SHELL","ffc069")
 		damage(4+3*ranks[0],4+3*ranks[0])
 	else:
@@ -189,6 +199,10 @@ func special():
 		foe = bound(hero+hero.direction_to(foe)*66)
 	damage(power(gear[2],ranks[2]),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78+0.22*ranks[2])
 
+	if hook and phase!="down" and combo(gear,ranks)==Link.BITE:
+		attack()
+		cd[0] = 0
+
 func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 	for e in effects:
 		e[3] -= dt
@@ -213,6 +227,9 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 	if dash_left>0:
 		hero = bound(hero+dash_dir*minf(dt,dash_left)*840)
 		dash_left -= dt
+		if dash_left<=0 and phase!="down" and combo(gear,ranks)==Link.SHOT:
+			attack()
+			cd[0] = 0
 	elif guard<=0:
 		hero = bound(hero+move.limit_length()*rules.speed*dt)
 	if phase=="down":
@@ -245,7 +262,11 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				if guard>0:
 					guard = 0
 					fx(hero,"PARRY","89ffca")
-					damage(power(3,ranks[1]),45,1.42)
+					var counter = power(3,ranks[1])
+					if combo(gear,ranks)==Link.BLAST:
+						counter += power(4,ranks[2])
+						fx(hero,"","ffd179","pulse")
+					damage(counter,45,1.42)
 					return
 				if not immortal:
 					hp = maxi(0,hp-int(prey.damage))
