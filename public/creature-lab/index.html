@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wildsplice · 巨拳鱼实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 10%,#122b30,#070f13 72%);color:#edf1db;font:15px system-ui,sans-serif;min-height:100vh}
+main{max-width:1160px;margin:auto;padding:4vh 3vw}header,.row,nav,footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{padding:12px 0 22px;border-bottom:1px solid #365055}b,small,output,.mono{font: bold 13px monospace;letter-spacing:1px;color:#7de2ca}
+header b{letter-spacing:4px;font-size:19px;color:#efd397}h1{font: bold 32px serif;letter-spacing:4px;margin:6px 0 0}
+article{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:22px;margin:24px 0}section,aside{border:1px solid #345054;background:#0b181d;border-radius:10px;overflow:hidden}
+section{display:flex;flex-direction:column}aside{padding:22px}button{font:inherit;color:#cadfda;cursor:pointer;background:#15292e;border:1px solid #345054;border-radius:6px;padding:9px 13px;min-height:40px;touch-action:manipulation}
+button:hover,button.on{color:#83ffdc;border-color:#58cead;background:#153932}button:disabled{opacity:.4;cursor:default}
+nav,footer{padding:14px;flex-wrap:wrap}nav{border-bottom:1px solid #274347}footer{border-top:1px solid #274347}
+#tank{flex:1;position:relative;display:grid;place-items:center;background:#061419;overflow:hidden}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#hit{background:#f1c37b;color:#171b19;border-color:#ffdb97;font-weight:bold;flex:1}#hit:active{background:white}
+#msg{position:absolute;bottom:9px;text-align:center;pointer-events:none;font-size:13px;color:#b3d3cd;padding:3px 10px;background:#06161bcb;border-radius:4px}
+label{display:flex;justify-content:space-between}input[type=range]{width:100%;accent-color:#7de2ca;height:25px;margin:6px 0 15px;cursor:pointer}
+hr{border:none;border-top:1px solid #2a4245;margin:18px 0}aside .row button{flex:1}#lock{flex:none}p{font-size:13px;color:#9db7b4;line-height:1.7;margin:10px 0 0}
+#bar{background:#263937;height:5px;margin-top:10px}#fill{background:#e8bd73;height:100%}
+#meter{font-size:13px;color:#e9c384}.files{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.files p{margin:0 auto 0 0}
+@media(max-width:850px){main{padding:10px}article{gap:10px;grid-template-columns:1fr 266px;margin:12px 0}aside{padding:14px}button{padding:7px 10px;font-size:14px}nav,footer{padding:9px}header{padding:8px 0}h1{font-size:23px}header b{font-size:15px}hr{margin:12px 0}}
+@media(max-width:700px){article{display:block}section{margin-bottom:10px}header small{font-size:10px}nav button{min-height:34px}#msg{font-size:11px;bottom:3px}.files p{width:100%}input[type=range]{margin-bottom:8px}}
+</style>
+<main>
+<header><b>◈ WILDSPLICE</b><small>CREATURE LAB　/　01</small></header>
+<article>
+<section>
+<nav><div><small>SPECIMEN　01</small><h1>巨拳鱼</h1></div><div><button id="fit">自动取景</button> <button id="debug">结构</button></div></nav>
+<div id="tank"><canvas width="384" height="240" aria-label="巨拳鱼试验池，拖动游泳"></canvas><span id="msg" role="status"></span></div>
+<footer><button id="turn">⇄ 转身</button><button id="home">归位</button><button id="swim">巡游</button><button id="hit">出拳　J</button></footer>
+</section>
+<aside>
+<div class="row"><b>器官调校</b><button id="undo">↶ 撤回</button></div><hr>
+<label for="size">拳宽 / 鱼身宽 <output></output></label>
+<input id="size" type="range" min="1" max="5" step=".1">
+<div class="row"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="5">5×</button><button id="lock">锁拳</button></div><hr>
+<label for="pos">腹部挂点 <output></output></label><input id="pos" type="range" min="0" max="100">
+<label for="len">肌腱长度 <output></output></label><input id="len" type="range" min="12" max="52">
+<div class="row"><button id="roll">⤨ 重抽肌腱</button><button id="reset">复原</button></div>
+<hr><div class="row" id="meter"><span>体力</span><span id="energy"></span></div><div id="bar"><div id="fill"></div></div>
+<p id="stats"></p>
+</aside>
+</article>
+<div class="files"><p>拖动水域或 WASD 游动，靠近琥珀靶出拳。<br>锁拳后重抽肌腱，比较相同拳宽下的摆幅。</p><button id="save">保存配方</button><button id="open">读取</button><button id="download">导出</button><button id="upload">导入</button><input type="file" id="file" hidden accept=".json,application/json"></div>
+<dialog id="library" style="background:#10232a;color:white;border:1px solid #44716b;border-radius:10px"><div class="row"><b>本机配方</b><button onclick="this.closest('dialog').close()">关闭</button></div><div id="list"></div></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cvs=document.querySelector('canvas');let c=cvs.getContext('2d');
+const base={version:1,type:'crusher',size:3,pos:60,len:32,seed:17};
+let r={...base},locked=false,debug=false,fit=true,auto=false,historyStack=[],before;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sin=Math.sin,cos=Math.cos,pi=Math.PI;
+const width=()=>24*r.size,cost=()=>Math.round(7+5*r.size+r.len/5),speed=()=>120/(1+.13*r.size**2+.006*r.len);
+let t=0,x=0,y=0,vx=0,vy=0,dir=1,energy=100,attack=null,flash=0,hitCount=0,scale=1,drag=null,keys={},until=0;
+function say(s){$('msg').textContent=s;until=t+1.7}
+function sync(){
+ for(const k of ['size','pos','len']){
+  $(k).value=r[k];$(k).previousElementSibling.querySelector('output').textContent=r[k]+({size:' ×',pos:' %',len:' px'})[k]
+ }
+ document.querySelectorAll('[data-s]').forEach(b=>{b.disabled=locked;b.classList.toggle('on',+b.dataset.s===r.size)});
+ $('size').disabled=locked;$('lock').textContent=locked?'已锁拳':'锁拳';
+ for(const [id,v] of Object.entries({lock:locked,debug,fit,swim:auto})){
+  $(id).classList.toggle('on',v);$(id).setAttribute('aria-pressed',v)
+ }
+ $('undo').disabled=!historyStack.length;
+ $('stats').textContent='拳宽 '+Math.round(width())+' px　·　游速 '+Math.round(speed())+' px/s　·　单拳 −'+cost();
+}
+function remember(old){if(JSON.stringify(old)!==JSON.stringify(r)){historyStack.push(old);if(historyStack.length>80)historyStack.shift()}sync()}
+function edit(p){const old=r;r={...r,...p};if(locked)r.size=old.size;remember(old)}
+for(const k of ['size','pos','len']){
+ $(k).oninput=e=>{before??=r;r={...r,[k]:+e.target.value};sync()};
+ $(k).onchange=()=>{if(before)remember(before);before=null}
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>edit({size:+b.dataset.s}));
+$('undo').onclick=()=>{const p=historyStack.pop();if(p){if(p.size!==r.size)locked=false;r=p;sync()}};
+$('lock').onclick=()=>{locked=!locked;sync()};
+$('debug').onclick=()=>{debug=!debug;sync()};
+$('fit').onclick=()=>{fit=!fit;sync()};
+$('swim').onclick=()=>{auto=!auto;sync()};
+$('reset').onclick=()=>edit(base);
+$('roll').onclick=()=>{let seed=(Math.imul(r.seed,1664525)+1013904223)>>>0;edit({seed,pos:seed%101,len:12+(seed>>>12)%41});say('肌腱变体 #'+seed%10000)};
+function restore(p){
+ if(!p||p.version!==1||p.type!=='crusher'||![[p.size,10,50,10],[p.pos,0,100,1],[p.len,12,52,1],[p.seed,0,4294967295,1]].every(([v,a,b,f])=>Number.isFinite(v)&&Number.isInteger(v*f)&&v*f>=a&&v*f<=b))throw Error();
+ locked=false;edit(Object.fromEntries(Object.keys(base).map(k=>[k,p[k]])));home();say('已读取配方')
+}
+const storageKey='wildsplice.creatureLab.m1';
+function saved(){return JSON.parse(localStorage.getItem(storageKey)||'[]')}
+$('save').onclick=()=>{try{localStorage.setItem(storageKey,JSON.stringify([r,...saved()].slice(0,30)));say('已存入本机，保留最近 30 份')}catch{say('本机存储不可用，请导出 JSON')}};
+$('open').onclick=()=>{try{
+ let list=$('list');list.replaceChildren();let items=saved();if(!items.length)list.textContent='暂无配方';
+ items.forEach(p=>{let b=document.createElement('button');b.style='display:block;margin:8px 0;width:100%';b.textContent=p.size+'×　'+p.pos+'%　'+p.len+' px　#'+p.seed%10000;b.onclick=()=>{try{restore(p)}catch{say('配方无效')}$('library').close()};list.append(b)});$('library').showModal()
+}catch{say('无法读取本机配方')}};
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='Crusher-'+r.size+'x-'+r.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>4096)throw Error();restore(JSON.parse(await f.text()))}catch{say('配方格式或版本不兼容，已保留原设置')}e.target.value=''};
+</script>
+<script>
+const ink='#090f1a',gold='#d39a54',bone='#ffe4a7',teal='#267576',mint='#96e5cb';
+function poly(col,...a){c.fillStyle=col;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fill()}
+function line(col,w,...a){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.stroke()}
+function oval(col,X,Y,A,B=A){c.fillStyle=col;c.beginPath();c.ellipse(X,Y,A,B,0,0,pi*2);c.fill()}
+function ring(col,X,Y,A,B=A){c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.ellipse(X,Y,A,B,0,0,pi*2);c.stroke()}
+function box(col,X,Y,W,H){c.fillStyle=col;c.fillRect(Math.round(X),Math.round(Y),W,H)}
+// Cache the tidal cavern and original layered gauntlet at design resolution.
+function cache(w,h,draw){const layer=document.createElement('canvas');layer.width=w;layer.height=h;let old=c; c=layer.getContext('2d');draw();c=old;return layer}
+</script>
+<script>
+let randomSeed=13;
+const rand=()=>((randomSeed=Math.imul(randomSeed,1664525)+1013904223>>>0)/4294967296);
+const bg=cache(384,240,()=>{
+ const g=c.createRadialGradient(180,70,5,180,85,225);g.addColorStop(0,'#21535a');g.addColorStop(.7,'#10313f');g.addColorStop(1,'#04151f');box(g,0,0,384,240);
+ for(let i=0;i<13;i++){let u=rand()*410;poly('#a9ffdf08',u,0,u+rand()*35,0,u-80,178,u-105,178)}
+ for(let i=0;i<7;i++){
+  let u=i*64-6;for(let j=0;j<2;j++){let v=u+j*64,s=j?-1:1;
+  line('#071c29a0',7,v,204,v,60,v+9*s,34,v+32*s,12);
+  line('#51817e44',2,v+4*s,180,v+4*s,58,v+13*s,34,v+32*s,16);
+  box('#102c36',v-7,59,14,5);box('#1b4249',v-7,59,14,1)}
+ }
+ for(let i=0;i<320;i++)box('#90fceb0b',rand()*384,rand()*240,1+~~(rand()*18),1);
+ for(let j=0;j<3;j++)for(let i=0;i<65;i++){
+  let u=i*6,v=196+j*19+rand()*20-40*Math.pow(Math.abs(u-192)/192,5),h=rand()*13;
+  let rock=['#0d3038','#0a222c','#05131f'][j];
+  poly(rock,u-9,245,u-7,v,u+1,v-h,u+12,v+1,u+13,245);
+  line('#2c5757',1,u-7,v,u+1,v-h,u+5,v-h+3);
+  if(rand()<.26){let s=rand()*20;line('#277371',2,u,v,u-3,v-s/2,u,v-s);line('#20534f',2,u-1,v-3,u+4,v-8,u+5,v-12);box('#63c2a3',u,v-s,2,2)}
+ }
+ for(let i=0;i<300;i++){let u=rand()*388;box('#80ffdd24',u,rand()*17,~~(rand()*10+1),1)}
+});
+const particles=Array.from({length:74},()=>[rand()*384,rand()*240,2+rand()*7]);
+function plate(){
+ poly(ink,-15,13,-15,-7,-10,-17,0,-21,11,-17,16,-6,14,14,3,20);
+ poly(gold,-13,12,-13,-7,-9,-16,0,-19,10,-15,14,-6,12,12,3,18);
+ poly('#12333c',-11,10,-11,-8,-7,-15,1,-17,9,-13,12,-5,10,11,3,15);
+ poly(teal,-11,0,-10,-9,-6,-14,1,-17,8,-13,7,-9,-2,-7,-6,6);
+ line(mint,1.5,-10,-6,-7,-13,0,-16,4,-15);
+ poly('#8d583a',-10,7,-3,-5,7,-6,18,3,9,2,11,10,3,16);
+ poly(bone,-10,7,-4,-5,5,-7,15,1,5,-2,8,7,2,13,-6,10);
+ poly('#bb8757',-5,7,-2,0,5,-2,2,1,4,8,-1,11);
+ poly('#fff4ce',-8,6,-3,-4,5,-6,0,-3);
+ poly('#875038',-5,5,3,-1,6,3,5,13,1,21,-2,11);
+ poly(bone,-5,4,1,-1,4,2,4,11,1,19,0,9);
+ poly('#fff7d5',-4,4,0,0,1,8,1,14);
+ box(ink,-3,3,3,3);box(gold,-9,-10,3,3);
+}
+const fist=cache(128,108,()=>{
+ c.translate(64,57);
+ oval(ink,0,0,59,42);oval('#541c35',0,0,56,38);
+ for(let j=0;j<7;j++){line('#a6354b',3,-52,8+j*3,-30,-20+j*6,12,-25+j*5,38,-14+j*6)}
+ for(let i=0;i<3;i++){
+  let a=-55+i*24;
+  poly(ink,a,-8,a+3,-34,a,-53,a+23,-39,a+32,-16,a+27,4);
+  poly(gold,a+2,-8,a+5,-34,a+2,-49,a+22,-37,a+30,-15,a+24,1);
+  poly('#13404c',a+5,-10,a+8,-31,a+6,-44,a+20,-35,a+28,-15,a+24,-2);
+  poly(teal,a+6,-15,a+9,-30,a+8,-40,a+20,-31,a+24,-22);
+  line(mint,2,a+7,-25,a+10,-37,a+17,-32);
+  poly(bone,a+8,-30,a+3,-49,a+16,-38,a+10,-39);
+ }
+ for(let i=0;i<4;i++){
+  c.save();c.translate([33,47,45,29][i],[-26,-6,14,31][i]);c.rotate(-1.5+i*.21);c.scale(1,1.1);plate();c.restore()
+ }
+ c.save();c.translate(-5,13);c.rotate(-1.05);c.scale(1.59,1.58);plate();c.restore();
+ line(gold,3,-56,1,-43,-15,-26,-21,-12,-16,-2,-6);
+ line('#50cfb0',2,-49,0,-40,-10,-27,-15,-18,-13);
+ for(let i=0;i<20;i++)box('#fcde9877',rand()*48-51,rand()*15-30,2,2)
+});
+function fish(){
+ let beat=sin(t*(7+Math.abs(vx)*.05))*3;
+ for(let s of [-1,1]){
+  poly(ink,-8,0,-17,s*3,-26,s*10+beat,-16,s*8+beat,-6,s*2);
+  poly(gold,-8,0,-17,s*3,-24,s*9+beat,-16,s*7+beat,-6,s*2);
+  line(teal,1,-11,0,-16,s*3+beat,-21,s*5+beat);
+  poly('#7c2540',-13,0,-22,s*3+beat,-17,beat*.6);
+  line(bone,1,-8,s*2,-12,s*6,-16,s*6);
+  line(bone,1,-9,0,-17,s*4,-23,s*9+beat);
+ }
+ poly(ink,-14,0,-7,-6,-10,-11,0,-7,8,-6,16,0,4,6,-7,5);
+ poly(gold,-12,0,-5,-5,-8,-9,2,-5,9,-5,15,0,2,4,-8,3);
+ poly('#123a44',-12,0,-5,-4,1,-4,6,1,-3,4);
+ poly(bone,-9,-2,-4,-6,-6,-8,2,-5,8,-5,15,0,5,2,2,-3);
+ for(let i=-6;i<2;i+=3)line('#57ffed',1.5,i,-3,i+1,0,i-1,3);
+ poly(bone,-10,-3,-15,-7,-9,-6,-6,-4);
+ line('#733545',1,6,1,11,0,13,0);
+ oval(ink,7,-1,2);box('#59ffed',7,-2,1,1)
+}
+function tendon(ax,ay,bx,by,bend){
+ for(let i=-2;i<=2;i++){
+  const path=[];
+  for(let j=0;j<=15;j++){let u=j/15,s=sin(pi*u);
+   path.push(ax+(bx-ax)*u+i*(1+u*r.size*1.5)+bend*s,ay+(by-ay)*u+s*(7+i*2+sin(t*4+i)*2))}
+  line(ink,4+r.size*.55,...path);line(i%2?'#822842':'#ac4050',2+r.size*.55,...path);
+  line('#ec836b',.9,...path)
+ }
+}
+</script>
+<script>
+function home(){auto=false;attack=null;x=y=vx=vy=0;dir=1;energy=100;flash=0;hitCount=0;sync()}
+$('home').onclick=home;
+$('turn').onclick=()=>{auto=false;dir*=-1;vx=dir*speed();sync()};
+function punch(){
+ if(attack)return;
+ if(energy<cost()){say('体力不足，稍等恢复');return}
+ energy-=cost();attack={start:t,duration:.43+cost()*.011,landed:false};
+}
+$('hit').onclick=punch;
+onkeydown=e=>{
+ if($('library').open)return;
+ let k=e.key.toLowerCase();keys[k]=true;if(auto&&['a','w','s','d'].includes(k)){auto=false;sync()}
+ if(k==='j'&&!e.repeat)punch()
+};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;
+onblur=()=>{keys={};drag=null};
+function aim(e){let b=cvs.getBoundingClientRect();drag=[(e.clientX-b.left)*384/b.width-192,(e.clientY-b.top)*240/b.height-120]}
+cvs.onpointerdown=e=>{auto=false;sync();cvs.setPointerCapture(e.pointerId);aim(e)};
+cvs.onpointermove=e=>{if(cvs.hasPointerCapture(e.pointerId))aim(e)};
+cvs.onlostpointercapture=()=>drag=null;
+function pose(dt){
+ let dx=(+!!keys.d)-(+!!keys.a),dy=(+!!keys.s)-(+!!keys.w);
+ if(auto){dx=cos(1.6*t);dy=.49*cos(3.2*t)}
+ if(drag){dx=(drag[0]/scale-x)/12;dy=(drag[1]/scale-y)/12}
+ const n=Math.max(1,Math.hypot(dx,dy)),a=1-Math.exp(-dt*15/(r.size*(.65+r.len/80)));
+ vx+=(dx/n*speed()-vx)*a;vy+=(dy/n*speed()-vy)*a;
+ if(Math.abs(vx)>6&&!attack)dir=Math.sign(vx);
+ const boundX=fit?110:Math.min(105,192-65-r.size*6-r.len*.21-9-width()*.54);
+ const boundY=fit?64:Math.min(64,117-r.len*.55-width()*.51-12);
+ x=clamp(x+vx*dt,-boundX,boundX);y=clamp(y+vy*dt,-boundY,boundY);
+ let p=attack?(t-attack.start)/attack.duration:0;
+ if(p>=1){if(!attack.landed)say('挥空 · 靠近琥珀靶再试');attack=null;p=0}
+ if(!attack)energy=Math.min(100,energy+dt*18);
+ const thrust=p<.25?-12*sin(p*2*pi):p<.43?-12+74*(p-.25)/.18:62*(1+cos(pi*(p-.43)/.57))/2;
+ const w=width(),displacement=(r.pos-50)*.14;
+ const fx=-22-r.size*4-5*sin(2*t)-thrust*.11,fy=-r.len*.54-5*r.size+sin(t*3)*3;
+ const ax=fx+displacement,ay=fy+2;
+ const bx=ax+12+r.size*10+thrust+sin(t*2+r.seed%7)*r.len*.21-vx*dir*.18;
+ const by=ay+r.len*.86+7*r.size+sin(t*3.1)*4-vy*.13-thrust*.14;
+ return {fx,fy,ax,ay,bx,by,w,p}
+}
+function render(dt){
+ let {fx,fy,ax,ay,bx,by,w,p}=pose(dt);
+ const reach=Math.max(113,60+6*r.size+.21*r.len+Math.max(0,(r.pos-50)*.14)+w*.54);
+ scale=fit?Math.min(2.15,180/(Math.abs(x)+reach),100/(Math.abs(y)+r.len*.55+w*.51+18)):1;
+ c.imageSmoothingEnabled=false;c.drawImage(bg,0,0);
+ for(let [u,v,s] of particles)box('#aaf5d480',u,(v+240-(s*t)%240)%240,s>7?2:1,1);
+ c.save();c.translate(192,120);c.scale(scale,scale);
+ const tx=94,ty=10,rx=w*.49,ry=w*.37;
+ const hx=x+dir*bx,hy=y+by;
+ if(attack&&!attack.landed&&p>.25&&p<.59&&((hx-tx)/(rx+12))**2+((hy-ty)/(ry+12))**2<=1){
+   attack.landed=true;flash=t+.35;hitCount++;say('命中 × '+hitCount+'　冲击 '+Math.round(w*.9))
+ }
+ c.save();c.translate(tx+(flash>t?(flash-t)*26:0),ty);
+ line('#98734b',1,0,-300,0,0);
+ for(let j=-160;j<-10;j+=7)box('#deae65',-1,j,3,3);
+ for(let i=0;i<8;i++){c.rotate(pi/4);poly(gold,-3,-10,0,-18,3,-10)}
+ oval(ink,0,0,13);ring(gold,0,0,12);ring('#b67142',0,0,9);
+ poly(flash>t?'white':'#ffa34a',0,-8,5,0,0,8,-5,0);oval(bone,0,0,2);
+ if(flash>t)for(let i=0;i<14;i++){c.rotate(.449);line(bone,1,0,15,0,17+(flash-t)*45)}
+ c.restore();
+ c.translate(x,y);c.scale(dir,1);
+ tendon(ax,ay,bx-w*.31,by-w*.14,4+r.seed%14);
+ c.save();c.translate(fx,fy);fish();c.restore();
+ poly(ink,ax-5,ay,ax,ay-3,ax+5,ay,ax+4,ay+5,ax-1,ay+6);
+ poly(gold,ax-4,ay,ax,ay-2,ax+4,ay,ax+3,ay+4,ax,ay+5);
+ poly(teal,ax-3,ay,ax,ay-1,ax+3,ay,ax+2,ay+3,ax,ay+4);
+ c.save();c.translate(bx,by);c.rotate(-.09+sin(t*2)*.06-p*.08);c.drawImage(fist,-w*.5,-w*.445,w,w*.844);c.restore();
+ if(debug){
+  ring('#8effd4',fx,fy,14,6);line(mint,1,fx-7,fy+2,fx+7,fy+2);oval('#fff',ax,ay,2.5);
+  ring('#ff906a',bx,by,rx,ry);line('#ffbb79',1,bx,by,bx+62,by-9);
+  const m=r.size**2;let u=(fx+m*bx)/(1+m),v=(fy+m*by)/(1+m);
+  line('#fff',1,u-5,v,u+5,v);line('#fff',1,u,v-5,u,v+5)
+ }
+ c.restore();box(mint,14,215,24*scale,1);box(mint,14,213,1,5);box(mint,14+24*scale,213,1,5);
+ if(t>until)$('msg').textContent=debug?'白点 挂点　＋ 重心　绿 受击　橙 攻击':'标尺 24 px　·　命中 '+hitCount+' 次';
+ $('fill').style.width=energy+'%';$('energy').textContent=Math.floor(energy)+' / 100';
+}
+let last=0;
+function frame(now){let dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;render(dt);requestAnimationFrame(frame)}
+sync();requestAnimationFrame(frame);
+</script>
+</html>
