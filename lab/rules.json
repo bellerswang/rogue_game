@@ -6,6 +6,14 @@
     {"name":"VEIL NEWT","hp":176,"speed":134,"tell":0.96,"damage":17,"hint":"Follow its shadow or expose it with Pulse","loot":[0,4]},
     {"name":"CHIMERA","hp":290,"speed":155,"tell":0.85,"damage":20,"hint":"Watch for all three attack patterns","loot":[]}
   ],
+  "growth": [
+    [15,23,32,44],
+    [10,16,23,32],
+    [0,14,26,42],
+    [28,42,64,90],
+    [21,35,51,70],
+    [14,28,43,60]
+  ],
   "parts": [
     ["Fangs","Fast bite up close",102,15],
     ["Spines","Pierce armour at range",315,10],

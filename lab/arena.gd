@@ -32,7 +32,8 @@ var clock = 0.0
 var touch = false
 var pad = false
 var grade = ""
-var boosts = [0,0]
+var grown = ""
+var glow = 0.0
 var last_hits = 0
 
 func _ready():
@@ -86,7 +87,7 @@ func _notification(what):
 			lab()
 
 func begin(index):
-	d.boost = [0,0,0]
+	glow = 0.0
 	d.start(index)
 	last_hits = 0
 	options = [0,1,2]
@@ -95,14 +96,24 @@ func begin(index):
 
 func reset_run():
 	d.gear = [0,2,4]
-	d.boost = [0,0,0]
+	d.ranks = [0,0,0]
+	glow = 0.0
 	d.start(0)
 	options = [0,1,2]
 	show_panel("pick")
 
+func finish_fight(skip=false):
+	grade = "LAB" if skip else ("S" if d.hits==last_hits and d.broken else ("A" if d.broken else "B"))
+	d.recovery = {"LAB":35,"S":55,"A":45,"B":35}[grade]
+	show_panel("loot" if d.phase=="won" and d.target!=3 else "result")
+
 func choose(action):
 	if action=="lab":
 		lab()
+	elif action=="kill":
+		if screen=="play" or (screen=="lab" and previous=="play"):
+			d.finish_now()
+			finish_fight(true)
 	elif action=="reset":
 		reset_run()
 	elif action=="boxes":
@@ -117,8 +128,15 @@ func choose(action):
 		show_panel("play")
 	elif action.begins_with("part"):
 		var i = int(action.right(1))
-		d.gear[i] = d.gear[i]^1
-		d.cd[i] = 0
+		d.equip(d.gear[i]^1)
+	elif action.begins_with("grow"):
+		var i = int(action.right(1))
+		if d.ranks[i]>=3:
+			d.gear[i] = i*2
+			d.ranks[i] = 0
+			d.primed = 0
+		else:
+			d.equip(d.gear[i])
 	elif action.begins_with("tune"):
 		var t = TUNING[int(action[4])]
 		var signum = 1 if action.ends_with("+") else -1
@@ -127,8 +145,11 @@ func choose(action):
 		begin(int(action.right(1)))
 	elif action.begins_with("loot"):
 		var id = int(action.right(1))
-		d.gear[id>>1] = id
-		d.boost[id>>1] += boosts[int(id==int(d.prey.loot[1]))]
+		if screen!="loot" or not id in d.offers():
+			return
+		d.equip(id)
+		grown = d.ability(id>>1)[0]+"  Lv.%d"%d.ranks[id>>1]
+		glow = 1.4
 		last_hits = d.hits
 		if options.size()==2:
 			show_panel("next")
@@ -189,14 +210,16 @@ func _input(e):
 			return
 		var k = e.keycode if not pad else {
 			JOY_BUTTON_A:KEY_J,JOY_BUTTON_B:KEY_SPACE,JOY_BUTTON_X:KEY_K,
-			JOY_BUTTON_START:KEY_TAB,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,
+			JOY_BUTTON_Y:KEY_F,JOY_BUTTON_START:KEY_TAB,JOY_BUTTON_DPAD_LEFT:KEY_LEFT,
 			JOY_BUTTON_DPAD_RIGHT:KEY_RIGHT,JOY_BUTTON_DPAD_DOWN:KEY_DOWN,
 			JOY_BUTTON_DPAD_UP:KEY_UP}.get(e.button_index,0)
 		if k==KEY_J:
 			held = e.pressed and screen=="play"
 		if not e.pressed:
 			return
-		if k in [KEY_TAB,KEY_ESCAPE]:
+		if k==KEY_F:
+			choose("kill")
+		elif k in [KEY_TAB,KEY_ESCAPE]:
 			lab()
 		elif screen=="play":
 			if k==KEY_J:
@@ -226,6 +249,7 @@ func _physics_process(dt):
 			pad=true
 	if stick.length()>0.1:
 		move=stick
+	glow = maxf(0,glow-dt)
 	var repeat_count = 2 if rate==2 else 1
 	for i in repeat_count:
 		d.step(dt*(0.5 if rate==0 else 1.0),move,held or contacts.values().has(0) or pending[0],pending[1],pending[2])
@@ -234,10 +258,7 @@ func _physics_process(dt):
 		if d.freeze<=0 and d.dash_left<=0 and d.guard<=0:
 			pending[2]=false
 		if d.phase in ["won","dead"]:
-			grade = "S" if d.hits==last_hits and d.broken else ("A" if d.broken else "B")
-			boosts = [10,10]
-			boosts[randi_range(0,1)] = {"S":30,"A":22,"B":15}[grade]
-			show_panel("loot" if d.phase=="won" and d.target!=3 else "result")
+			finish_fight()
 			break
 func label(x,y,msg,size=20,col=WHITE):
 	var font = ThemeDB.fallback_font
@@ -278,7 +299,7 @@ func _draw():
 func hunt_menu():
 	label(576,61,"W I L D S P L I C E    /    0 4     +     COMBAT LAB",18,MINT)
 	label(576,125,"CHOOSE YOUR PREY" if screen=="pick" else "NEXT HUNT",42)
-	label(576,162,"Hunt all three. Absorb their traits. Face the Chimera.",21,DIM)
+	label(576,162,"Hunt all three. Grow one trait per victory." if screen=="pick" else grown+" equipped   /   Choose the next prey",21,MINT)
 	for i in options.size():
 		var n = options[i]
 		var x = 576+(i-(options.size()-1)*0.5)*344
@@ -293,27 +314,42 @@ func hunt_menu():
 	label(576,614,"Tap a card to hunt" if touch else ("D-pad   Select      A   Confirm      Start   Lab" if pad else "WASD   Move      Hold J   Attack      Space   Defend      K   Tail      Tab   Lab"),18,DIM)
 
 func reward():
-	label(576,79,"ABSORBED    /    "+d.prey.name+"    /    "+grade,20,GOLD)
-	label(576,142,"SPLICE A TRAIT",40)
-	label(576,185,"+35 HP   •   Choose one body part for the next fight",20,MINT)
-	for i in 2:
-		var id = int(d.prey.loot[i])
-		var x = 372+408*i
-		var preview = d.gear.duplicate()
-		preview[id>>1]=id
-		button(Rect2(x-189,220,378,288),"loot"+str(id))
-		creature(Vector2(x,306),0,6,clock,preview)
-		label(x,393,d.rules.parts[id][0]+"   +%d%% haste"%boosts[i],23)
-		label(x,434,d.rules.parts[id][1],19,DIM)
-		label(x,478,["ATTACK","DEFENCE","TAIL"][id>>1]+"   /   "+("KEEP" if d.gear[id>>1]==id else "Replace "+d.ability(id>>1)[0]),18,MINT)
-	label(576,571,"Next    /    "+("Choose prey" if options.size()==2 else d.rules.prey[options[0] if options.size() else 3].name),20)
+	var ids = d.offers()
+	creature(Vector2(139,85),0,5,clock,d.gear,false,d.ranks)
+	label(139,155,"NOW",16,DIM)
+	label(576,57,"GROW ONE TRAIT",35)
+	label(576,98,"%s    /    %s    /    +%d HP"%[d.prey.name,grade,mini(120-d.hp,d.recovery)],19,GOLD)
+	label(576,140,"One trait per slot. Replacing it removes its levels.",19,DIM)
+	for i in ids.size():
+		var id = ids[i]
+		var slot = id>>1
+		var x = 576+(i-(ids.size()-1)*0.5)*356
+		var state = d.preview(id)
+		var rank = state[1][slot]
+		var old = d.ranks[slot]
+		var swap = d.gear[slot]!=id
+		var name_before = d.ability(slot)[0]
+		var action = "GROW" if old==0 else ("REPLACE" if swap else "UPGRADE")
+		var accent = RED if swap and old>0 else MINT
+		button(Rect2(x-165,178,330,387),"loot"+str(id),"",accent)
+		label(x,213,["HEAD","BACK","TAIL"][slot]+"    /    "+action,17,accent)
+		creature(Vector2(x,306),0,6,clock,state[0],false,state[1])
+		label(x,397,d.rules.parts[id][0]+"   Lv.%d"%rank,26)
+		var value = str(d.power(id,rank))
+		if not swap:
+			value = "%d > "%d.power(id,old)+value
+		label(x,437,["Bite ","Shot ","Dash bonus +","Counter ","Blast ","Pull "][id]+value+" damage",19,GOLD)
+		label(x,477,["Bite exposed prey to heal 4","Hit flying or armoured prey","Dash, then hit within 2s","Block instead of dodging","Reveal hidden prey","Drag prey into bite range"][id],18)
+		var cost = "Lose "+name_before+"  Lv.%d"%old if swap and old>0 else ("Replaces "+name_before if swap else "Keeps your other traits")
+		label(x,532,cost,17,RED if swap else DIM)
+	label(576,612,"Next    /    "+("Choose prey" if options.size()==2 else d.rules.prey[options[0] if options.size() else 3].name),19)
 
 func readout():
 	return "%.1f s      /      %d damage      /      %d hits taken"%[d.elapsed,d.dealt,d.hits]
 
 func result():
 	label(576,95,"HUNT COMPLETE" if d.phase=="won" else "HUNT ENDED",43,MINT if d.phase=="won" else RED)
-	creature(Vector2(576,249),0,13,clock,d.gear)
+	creature(Vector2(576,249),0,13,clock,d.gear,false,d.ranks)
 	label(576,398,"%s    +    %s    +    %s"%[d.ability(0)[0],d.ability(1)[0],d.ability(2)[0]],25,GOLD)
 	label(576,457,readout(),21)
 	button(Rect2(333,510,230,64),"reset","NEW HUNT")
@@ -325,9 +361,11 @@ func settings():
 	button(Rect2(85,15,215,55),"reset","NEW HUNT")
 	for i in 3:
 		var x = 243+333*i
-		button(Rect2(x-155,91,310,93),"part"+str(i))
-		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0]+" +%d%%"%d.boost[i],19,GOLD)
-		label(x,163,d.ability(i)[1],17)
+		button(Rect2(x-155,91,239,93),"part"+str(i))
+		button(Rect2(x+87,91,68,93),"grow"+str(i),"+" if d.ranks[i]<3 else "Base")
+		x -= 35
+		label(x,128,["HEAD","BACK","TAIL"][i]+"   /   "+d.ability(i)[0]+"  %d/3"%d.ranks[i],17,GOLD)
+		label(x,163,d.ability(i)[1],15)
 	for i in 5:
 		var t = TUNING[i]
 		var y = 207+i*59
@@ -342,8 +380,10 @@ func settings():
 	label(842,396,"JUMP TO ENCOUNTER",17,GOLD)
 	for i in 4:
 		button(Rect2(627+(i%2)*229,411+floori(i/2.0)*58,207,49),"fight"+str(i),d.rules.prey[i].name)
-	label(576,565,readout(),22)
-	label(576,612,"Tap a part to swap it. Timing changes are saved on this device.",18,DIM)
+	if previous=="play":
+		button(Rect2(85,533,319,68),"kill","INSTANT KILL    /    F",RED)
+	label(737,563,readout(),19)
+	label(737,597,"Tap a slot to replace it. Use + to grow it.",18,DIM)
 
 func battle():
 	var h = d.hero
@@ -362,7 +402,13 @@ func battle():
 		draw_circle(f,25,RED,false,2)
 	if d.guard>0 or d.safe>0:
 		draw_circle(h,49,GOLD if d.guard>0 else MINT,false,4)
-	creature(h,0,4,clock,d.gear)
+	if glow>0:
+		draw_circle(h,53+20*(1.4-glow),Color(MINT,glow/1.4),false,3)
+		label(clampf(h.x,120,1030),h.y+69,grown,19,MINT)
+	if d.primed>0:
+		draw_circle(h,50,Color("9ceaff"),false,3)
+		label(h.x,h.y-48,"DIVE",16,MINT)
+	creature(h,0,4,clock,d.gear,false,d.ranks)
 	if d.concealed():
 		draw_circle(f,22,Color("04182290"))
 		for i in [-1,1]:
@@ -401,6 +447,8 @@ func battle():
 		draw_circle(p,radius,c if d.cd[i]<=0 else DIM,false,4)
 		var key = ["A","B","X"][i] if pad else ["J","SPACE","K"][i]
 		label(p.x,p.y-5,d.ability(i)[0],20,c)
+		for j in d.ranks[i]:
+			draw_rect(Rect2(p.x-5+(j-(d.ranks[i]-1)*0.5)*14,p.y-31,10,5),c)
 		label(p.x,p.y+21,("%.1f"%d.cd[i]) if d.cd[i]>0 else (["HOLD","TAP","TAP"][i] if touch else key),16)
 	draw_rect(Rect2(222,504,470,90),INK)
 	label(457,539,d.prey.hint,19,GOLD)

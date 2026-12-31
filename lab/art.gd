@@ -6,7 +6,7 @@ const FORMS = [
 	["a              a","ba            ab","aba  a    a  aba","abba ab  ba abba","abbbaaabbaabb bba","abbcbbbbbbbbcbba","abcbbdbbbbdbbcba","abbaaabbbbaaabba","aba  abddba  aba","aa    abba    aa","a     a  a     a"],
 	["         aaaa   ","    a   abccba  ","   aba abba aba ","   acbabbba aa  "," aaacbbbbba     ","abbbccbcbba aa  ","aabbbbbbbbaaba  ","  abbbbbbbbaa   "," aabaaaaaaba    ","abbbdbbbbd bba  ","abbbbbbbbbbbba  "," aaaaaaaaaaaa   "]]
 const HUES = [Color("57e5bb"),Color("ff9562"),Color("b49aff"),Color("e7d25d")]
-func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false):
+func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false,ranks=[0,0,0]):
 	var hue = HUES[id] if not boss else Color("ff547d")
 	var palette = {"a":Color("09101c"),"b":hue,"c":hue.darkened(0.37),"d":Color("fffbdc"),"0":Color("182338")}
 	var bob = round(sin(t*5)*0.5)*z
@@ -15,22 +15,35 @@ func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false):
 	draw_rect(Rect2(-5,7,10,1),Color("07141b77"))
 	draw_set_transform(p.round()+Vector2(0,bob),0,Vector2(z,z))
 	if id==0:
-		var tail = Color("ffcb75")
-		for i in 6:
-			draw_rect(Rect2(-7-i,3-round(i*0.65),2,2),tail)
-		if gear[2]==5:
-			draw_rect(Rect2(-13,-4,1,5),tail)
-			draw_rect(Rect2(-12,-4,2,1),tail)
-		else:
-			draw_rect(Rect2(-14,-3,4,4),tail)
-			draw_rect(Rect2(-13,-2,2,2),Color.WHITE)
+		var back = ranks[1]
 		for side in [-1,1]:
-			if gear[1]==2:
-				for i in 4:
-					draw_rect(Rect2(side*(6+i*2)-1,-2-i+round(sin(t*8)),2,6-i),Color("a2deff"))
-			else:
-				draw_rect(Rect2(6*side-2,-3,4,8),Color("5291b1"))
-				draw_rect(Rect2(7*side-1,-3,2,5),Color("b1e5ef"))
+			if gear[1]==2 and back>0:
+				# One wing on each shoulder, then a single larger pair.
+				if back==1 and side<0:
+					continue
+				for i in range(2+back):
+					var x = side*(6+i*2)-1
+					var y = -4-i*2+round(sin(t*8))
+					draw_rect(Rect2(x,y,2,8-i),Color("4486c9"))
+					draw_rect(Rect2(x,y,2,6-i),Color("a2deff"))
+					draw_rect(Rect2(x,y,2,2),Color("fff1a4") if back==3 else Color.WHITE)
+			elif gear[1]==3:
+				draw_rect(Rect2((6+back)*side-3,-4,6,10),Color("455176"))
+				draw_rect(Rect2((6+back)*side-2,-4,4,8),Color("ff9056"))
+				for spike in back:
+					draw_rect(Rect2(side*(9+back)-1,-4+spike*3,2,2),Color("fff1a4"))
+		var tail = Color("ffcb75")
+		var level = ranks[2]
+		var tip = -9-level*2
+		draw_rect(Rect2(tip,5,-tip-4,2),tail)
+		if gear[2]==5:
+			draw_rect(Rect2(tip-1,1-level,2,6+level),tail)
+			draw_rect(Rect2(tip-1,1-level,3+level,2),Color("fff2bc"))
+			draw_rect(Rect2(tip+level,2-level,2,2),tail)
+		elif level>0:
+			draw_rect(Rect2(tip-level,4-level,2+level*2,2+level*2),Color("e87b42"))
+			draw_rect(Rect2(tip-1,3,4,4),tail)
+			draw_rect(Rect2(tip,4,2,2),Color.WHITE)
 	var rows = FORMS[id]
 	for y in rows.size():
 		for x in rows[y].length():
@@ -40,10 +53,16 @@ func creature(p:Vector2,id:int,z:float,t:float,gear:Array=[],boss=false):
 	if id==0:
 		for s in [-1,1]:
 			if gear[0]==0:
-				draw_rect(Rect2(2*s-1,0,1,2),Color.WHITE)
+				if ranks[0]>0:
+					draw_rect(Rect2(3*s-1,0,2,2+ranks[0]),Color.WHITE)
+					draw_rect(Rect2(3*s-1,1+ranks[0],2,1),Color("ff7a77"))
+					if ranks[0]>1:
+						draw_rect(Rect2(5*s-1,-1,2,ranks[0]),Color("ffb38b"))
 			else:
-				draw_rect(Rect2(3*s-1,-9,2,4),Color("ffcf72"))
-				draw_rect(Rect2(2*s-1,-10,2,2),Color("fff5c4"))
+				for j in ranks[0]:
+					var x = (2+j*2)*s-1
+					draw_rect(Rect2(x,-11+j,2,6),Color("ff8c71"))
+					draw_rect(Rect2(x,-12+j,2,2),Color("fff5c4"))
 	if boss:
 		for i in 3:
 			draw_rect(Rect2(-5+i*4,-11,2,4),Color("ffe099"))

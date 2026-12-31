@@ -55,6 +55,24 @@ func run():
 	scene.choose("part1")
 	check(scene.d.gear[1]==3,"swap defence")
 	scene.reset_run()
+	scene.choose("fight1")
+	scene.lab()
+	scene.choose("kill")
+	check(scene.screen=="loot" and scene.grade=="LAB","lab instant kill")
+	scene.choose("loot2")
+	scene.choose("next0")
+	scene.choose("kill")
+	check(scene.d.offers().has(2),"grow previous wings")
+	scene.choose("loot2")
+	check(scene.d.ranks==[0,2,0],"paired wings")
+	scene.choose("kill")
+	scene.choose("loot2")
+	check(scene.d.target==3 and scene.d.ranks[1]==3,"max wings")
+	scene.choose("kill")
+	check(scene.screen=="result","skip boss")
+	scene.d.equip(3)
+	check(scene.d.ranks[1]==1 and scene.d.gear[1]==3,"shell replaces wings")
+	scene.reset_run()
 	scene.choose("fight0")
 	for n in 3:
 		check(scene.d.target==n,"route order")
@@ -69,6 +87,9 @@ func run():
 	check(scene.d.target==3,"boss unlocked")
 	scene.reset_run()
 	for panel in ["pick","play","lab","loot","result"]:
+		if panel=="loot":
+			scene.d.equip(2)
+			scene.options=[2]
 		scene.show_panel(panel)
 		if panel=="play":
 			scene.d.origin=scene.d.foe

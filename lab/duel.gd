@@ -4,7 +4,9 @@ const FIELD = Rect2(66,126,1020,291)
 const CONTACT = 45.0
 const WIDTH = [54.0,41.0,72.0]
 var rules = JSON.parse_string(FileAccess.get_file_as_string("res://rules.json"))
-var boost = [0,0,0]
+var ranks = [0,0,0]
+var primed = 0.0
+var recovery = 35
 var gear = [0,2,4]
 var target = 0
 var prey
@@ -52,7 +54,8 @@ func start(index:int, fresh=true):
 		hits = 0
 		dealt = 0
 	else:
-		hp = mini(120,hp+35)
+		hp = mini(120,hp+recovery)
+	primed = 0
 	life = int(prey.hp)
 	rounds = 0
 	stagger = 0
@@ -74,7 +77,46 @@ func bound(p:Vector2) -> Vector2:
 	return p.clamp(FIELD.position,FIELD.end)
 
 func ability(i:int):
-	return rules.parts[gear[i]]
+	var spec = rules.parts[gear[i]].duplicate()
+	if ranks[i]==0 and gear[i]%2==0:
+		spec[0] = ["Bite","Roll","Spark"][i]
+	return spec
+
+func offers():
+	var ids = []
+	for raw in prey.loot:
+		var id = int(raw)
+		if gear[id>>1]!=id or ranks[id>>1]<3:
+			ids.append(id)
+	for i in 3:
+		if ranks[i]>0 and ranks[i]<3 and not gear[i] in ids:
+			ids.append(gear[i])
+			break
+	return ids
+
+func preview(id:int):
+	var slot = id>>1
+	var parts = gear.duplicate()
+	var levels = ranks.duplicate()
+	levels[slot] = mini(3,levels[slot]+1) if parts[slot]==id else 1
+	parts[slot] = id
+	return [parts,levels]
+
+func equip(id:int):
+	var state = preview(id)
+	gear = state[0]
+	ranks = state[1]
+	cd[id>>1] = 0
+	primed = 0
+
+func power(id:int,level:int):
+	return int(rules.growth[id][level])
+
+func finish_now():
+	if phase not in ["won","dead"]:
+		life = 0
+		freeze = 0
+		change("won",0)
 
 func fx(where:Vector2,msg:String,color:String,style="",dest=Vector2.ZERO):
 	effects.append([where,msg,Color(color),0.48,style,dest])
@@ -111,14 +153,24 @@ func attack():
 	var frontal = kind == 0 and phase != "open" and facing.dot(foe.direction_to(hero)) > 0.3
 	if frontal and not ranged:
 		fx(foe,"SHELL","ffc069")
-		damage(4,4)
+		damage(4+3*ranks[0],4+3*ranks[0])
 	else:
-		damage(int(spec[3]) + (5 if phase=="open" else 0),17 if phase=="open" else 8)
+		var bonus = 0
+		if primed>0:
+			bonus = power(2,ranks[1])
+			primed = 0
+			fx(hero,"DIVE +%d"%bonus,"9ceaff")
+		if phase=="open" and ranks[0]>0 and not ranged:
+			hp = mini(120,hp+4)
+			fx(hero,"+4 HP","67ffc5")
+		damage(power(gear[0],ranks[0])+bonus+(5 if phase=="open" else 0),17 if phase=="open" else 8)
 
 func defend(move:Vector2):
 	cd[1] = ability(1)[2]
 	if gear[1] == 2:
 		dash_left = rules.dash
+		if ranks[1]>0:
+			primed = 2.0
 		dash_dir = move.normalized() if move.length()>0.1 else foe.direction_to(hero)
 		safe = rules.immune
 	else:
@@ -135,7 +187,7 @@ func special():
 	cd[2] = ability(2)[2]
 	if hook:
 		foe = bound(hero+hero.direction_to(foe)*66)
-	damage(int(ability(2)[3]),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78)
+	damage(power(gear[2],ranks[2]),32 if (hook and flying()) or (not hook and concealed()) else 21,0.78+0.22*ranks[2])
 
 func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 	for e in effects:
@@ -150,8 +202,9 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 			defend(move)
 		return
 	elapsed += dt
+	primed = maxf(0,primed-dt)
 	for i in 3:
-		cd[i] = maxf(0,cd[i]-dt*(1+boost[i]/100.0))
+		cd[i] = maxf(0,cd[i]-dt)
 	timer -= dt
 	safe = maxf(0,safe-dt)
 	guard = maxf(0,guard-dt)
@@ -192,7 +245,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 				if guard>0:
 					guard = 0
 					fx(hero,"PARRY","89ffca")
-					damage(int(ability(1)[3]),45,1.42)
+					damage(power(3,ranks[1]),45,1.42)
 					return
 				if not immortal:
 					hp = maxi(0,hp-int(prey.damage))
