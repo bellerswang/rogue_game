@@ -388,6 +388,7 @@ func _physics_process(dt):
 	queue_redraw()
 
 func _draw():
+	art_time=clock
 	silhouette=d.frame
 	swamp_art=d.stage%2==0
 	if screen=="map":
@@ -437,36 +438,8 @@ func title_for(s):
 		return "ASCEND"
 	return SITE[s.code-3]
 
-func terrain():
-	var swamp=d.stage%2==0
-	draw_rect(Rect2(-500,-500,2200,1800),Color("0b1222" if swamp else "071e23"))
-	var land=Color("293253" if swamp else "174440")
-	var bush=Color("765896" if swamp else "29715a")
-	var leaf=Color("cd9adc" if swamp else "6bb278")
-	var river=Color("17203e" if swamp else "123647")
-	for i in 36:
-		for j in 13:
-			var x=i*32
-			var y=82+j*32
-			var v=posmod(i*151+j*173+i*j*17+field_seed,101)
-			var stream=absf(i-17-3*sin(j*0.57+field_seed%8))<1.45
-			var c=river if stream else land
-			draw_rect(Rect2(x,y,32,32),c.lightened(v*0.00049))
-			if stream:
-				draw_rect(Rect2(x+6,y+v%23,14,2),Color("437281"))
-			elif v<23:
-				draw_rect(Rect2(x+7,y+12,5,5),bush)
-				draw_rect(Rect2(x+15,y+7,4,9),bush)
-			if not stream and (j==0 or j==12 or v>89):
-				draw_rect(Rect2(x+2,y+16,30,13),Color("102534"))
-				draw_rect(Rect2(x+5,y+6,24,16),bush)
-				draw_rect(Rect2(x+10,y,15,12),bush)
-				draw_rect(Rect2(x+11,y,9,4),leaf)
-				if swamp:
-					draw_rect(Rect2(x+20,y+5,5,5),GOLD)
-
 func draw_map():
-	terrain()
+	habitat(Rect2(0,86,1152,407))
 	for i in sites.size():
 		var s=sites[i]
 		var p=s.p
@@ -488,19 +461,13 @@ func draw_map():
 		if s.code<3:
 			creature(p,s.code+1,3,clock+i)
 			if s.elite:
-				label(p.x,p.y+44,"NEST" if s.nest else "ELITE",14,col)
+				draw_rect(Rect2(p.x-27,p.y+28,54,18),INK)
+				label(p.x,p.y+43,"NEST" if s.nest else "ELITE",14,col)
 		else:
-			if s.code in [8,9]:
-				draw_arc(p+Vector2(0,9),19,PI,TAU,12,col,5)
-				for offset in [-19,19]:
-					draw_rect(Rect2(p+Vector2(offset-3,8),Vector2(6,12)),col)
-				draw_circle(p+Vector2(0,5),6+2*sin(clock*3),col)
-			else:
-				draw_set_transform(p,PI/4)
-				draw_rect(Rect2(-12,-12,24,24),col)
-				draw_rect(Rect2(-6,-6,12,12),PANEL)
-				draw_set_transform(Vector2.ZERO,0)
-			label(p.x,p.y+42,title_for(s),15,col)
+			relic(p,s.code-2,66 if s.code==9 else 55)
+			var width=13+title_for(s).length()*9
+			draw_rect(Rect2(p.x-width/2.0,p.y+24,width,20),Color("07161de8"))
+			label(p.x,p.y+40,title_for(s),15,col)
 	draw_circle(pos,29+sin(clock*4)*3,MINT,false,2)
 	creature(pos,0,3,clock,d.gear,false,d.ranks)
 	draw_rect(Rect2(0,0,1152,87),INK)
@@ -562,6 +529,7 @@ func draw_choice():
 		label(576,356,"Find the gene pool. Destroy both nests." if d.stage%2==0 else "Find the gene pool. Hunt stronger elites.",22)
 		button(Rect2(424,455,304,73),"return","EXPLORE")
 	elif screen=="secret":
+		relic(Vector2(576,80),6,125)
 		label(576,175,"THE SKY ABOVE",41,GOLD)
 		label(576,248,"Your wings caught a hidden updraft.",24)
 		label(576,306,"Defeat the Sky Warden for +1 capacity and +2 essence.",21,MINT)
@@ -579,6 +547,7 @@ func draw_choice():
 		button(Rect2(455,493,242,63),"return","LEAVE")
 	elif screen=="event":
 		var code=sites[active].code
+		relic(Vector2(576,78),code-2,104)
 		label(576,171,title_for(sites[active]).to_upper(),40,MINT)
 		label(576,252,{3:"Recover up to 60 HP",4:"Ancient DNA   +15 EVO",5:"Gain 1 essence for stronger attacks",6:"Reveal every location",7:"Pay 24 HP for 2 essence",10:"Dormant DNA   +1 essence"}[code],24)
 		if code!=7 or d.hp>24:

@@ -140,7 +140,7 @@ func run():
 	check(not scene.d.fits(2) and scene.d.fits(3),"capacity")
 	scene.reset_run()
 	scene.previous="play"
-	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result"]:
+	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result","marsh","queen"]:
 		if panel=="loot":
 			scene.d.equip(2)
 			scene.d.start(0)
@@ -149,7 +149,11 @@ func run():
 			scene.d.frame=1
 		if panel=="gene":
 			scene.selected_gene=1
-		scene.show_panel(panel)
+		if panel=="marsh":
+			scene.seen=range(scene.sites.size())
+		if panel=="queen":
+			scene.duel(3,0)
+		scene.show_panel({"marsh":"map","queen":"play"}.get(panel,panel))
 		if panel=="play":
 			scene.d.origin=scene.d.foe
 			scene.d.end=scene.d.hero
