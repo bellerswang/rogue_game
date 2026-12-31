@@ -45,24 +45,24 @@ select{font-size:16px}section{position:static}article{margin-bottom:16px}}
 @media(max-width:700px) and (min-height:720px){section{position:sticky;top:0}nav{padding:5px 8px}footer{padding:5px}#tank canvas{max-width:calc(68vh - 120px)}}
 </style>
 <main>
-<header><b>◈ WILDSPLICE</b><small>CREATURE LAB　/　02</small></header>
+<header><b>◈ WILDSPLICE</b><small>CREATURE LAB　/　03</small></header>
 <article>
 <section>
 <nav><div><small id="tag"></small><h1 id="name">骨鳍鱼</h1></div><div><button id="fit">自动取景</button> <button id="debug">结构</button></div></nav>
-<div id="tank"><canvas width="384" height="240" aria-label="生物试验池，拖动游泳"></canvas><span id="msg" role="status"></span></div>
-<footer><button id="pin">固定 A</button><button id="turn">转身</button><button id="home">归位</button><button id="swim">巡游</button><button id="hit">出拳　J</button></footer>
+<div id="tank"><canvas width="384" height="240" aria-label="生物试验池，拖动移动"></canvas><span id="msg" role="status"></span></div>
+<footer><button id="pin">固定 A</button><button id="turn">转身</button><button id="home">归位</button><button id="swim">运动</button><button id="hit">出拳　J</button></footer>
 </section>
 <aside>
 <div class="row"><b>组合编辑</b><button id="native">原生配方</button></div>
 <div class="parts"><label>物种<select id="body"></select></label><label>主器官<select id="weapon"></select></label><label>背部<select id="back"></select></label><label>尾部<select id="tail"></select></label><label>头部<select id="head"></select></label></div>
-<p>换物种保留现有部件。原生配方恢复该种搭配，保留滑杆。</p><hr>
+<label style="justify-content:start;gap:6px"><input type="checkbox" id="keep" onchange="sync()">换物种时保留部件</label><p id="tip"></p><hr>
 <div class="row"><b>器官调校</b><button id="undo">↶ 撤回</button></div><hr>
 <label for="size">主器官倍率 <output></output></label>
 <input id="size" type="range" min="1" max="5" step=".1">
 <div class="row"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="5">5×</button><button id="lock">锁拳</button></div><hr>
-<label for="pos">腹部挂点 <output></output></label><input id="pos" type="range" min="0" max="100">
-<label for="len">肌腱长度 <output></output></label><input id="len" type="range" min="12" max="52">
-<div class="row"><button id="roll">⤨ 重抽肌腱</button><button id="reset">复原</button></div>
+<label for="pos">生长位置 <output></output></label><input id="pos" type="range" min="0" max="100">
+<label for="len">骨节长度 <output></output></label><input id="len" type="range" min="12" max="52">
+<div class="row"><button id="roll">⤨ 变异骨节</button><button id="reset">复原</button></div>
 <hr><div class="row" id="meter"><span>体力</span><span id="energy"></span></div><div id="bar"><div id="fill"></div></div>
 <p id="stats"></p>
 </aside>
@@ -71,7 +71,7 @@ select{font-size:16px}section{position:static}article{margin-bottom:16px}}
 <div class="row"><b>同步攻击</b><button id="swap">交换 A / B</button><button id="unpin">清除 A</button></div>
 <div class="row"><div><p id="Atitle"></p><canvas id="A" width="208" height="144"></canvas><p id="Ainfo"></p></div><div><p id="Btitle"></p><canvas id="B" width="208" height="144"></canvas><p id="Binfo"></p></div></div></div>
 <div class="row"><b>单项对照　/　点选应用</b><select id="mode" aria-label="对照部位"><option value="body">所有物种</option><option value="weapon">所有主器官</option><option value="back">所有背部</option><option value="tail">所有尾部</option><option value="head">所有头部</option></select></div>
-<div id="grid"></div><div class="files"><p>拖动水域或 WASD 游动，靠近琥珀靶攻击。<br>锁定主器官后，仍可更换其他部件。冲击为试验值。</p><button id="save">保存配方</button><button id="open">读取</button><button id="download">导出</button><button id="upload">导入</button><input type="file" id="file" hidden accept=".json,application/json"></div>
+<div id="grid"></div><div class="files"><p>拖动场景或按 WASD 移动，陆地左右走，靠近琥珀靶攻击。<br>锁定主器官后，仍可更换其他部件。冲击为试验值。</p><button id="save">保存配方</button><button id="open">读取</button><button id="download">导出</button><button id="upload">导入</button><input type="file" id="file" hidden accept=".json,application/json"></div>
 <dialog id="library" style="background:#10232a;color:white;border:1px solid #44716b;border-radius:10px"><div class="row"><b>本机配方</b><button onclick="this.closest('dialog').close()">关闭</button></div><div id="list"></div></dialog>
 </main>
 <script>
@@ -83,7 +83,13 @@ const bodies=[
  ['深灯水母',81,32,.85,6,[2,3,3,1]],
  ['铁脊蜈蚣',97,15,1.32,4,[1,1,2,2]],
  ['空环虫',106,24,.94,10,[4,2,3,1]],
- ['裂翼鳐',151,14,.83,3,[3,0,1,2]]
+ ['浮空鳐',151,14,.83,3,[3,0,1,2]],
+ ['血翼龙',142,16,1.06,3,[1,0,2,2]],
+ ['重爪兽',107,17,1.34,3,[0,1,0,2]],
+ ['裂隙蛛',102,22,1.1,3,[5,3,0,1]],
+ ['弹骨蛙',110,20,1.2,3,[4,1,0,0]],
+ ['棘腹蛇',112,16,1.08,3,[1,1,2,1]],
+ ['根冠花',0,35,1.46,3,[2,3,3,1]]
 ];
 // name, impact coefficient, reach multiplier, energy multiplier, height ratio, action
 const organs=[
@@ -96,7 +102,7 @@ const backs=[['无背饰',1,0,0,0],['棘甲',.78,.23,0,2],['帆翼',1.22,0,-3,1]
 const tails=[['无尾饰',1,0,0,0],['双尾鳍',1.23,0,0,2],['钩刺尾',.94,.15,0,1],['须束',.96,0,4,-2]];
 const heads=[['无冠',1,0,0,0],['诱光须',1,0,3,-1],['骨角',.97,.12,0,1]];
 const slots={body:bodies,weapon:organs,back:backs,tail:tails,head:heads};
-const base={version:2,type:'wildsplice',size:3,pos:60,len:32,seed:17,body:0,weapon:0,back:0,tail:0,head:0};
+const base={version:3,type:'wildsplice',size:2,pos:50,len:24,seed:17,body:5,weapon:1,back:0,tail:2,head:2};
 function profile(q){
  const b=bodies[q.body],o=organs[q.weapon],mods=[backs[q.back],tails[q.tail],heads[q.head]];
  const sum=i=>mods.reduce((n,m)=>n+m[i],0);
@@ -106,16 +112,20 @@ function profile(q){
 }
 function metrics(q){
  const v=profile(q);
- return '游速 '+v.speed+' px/s　冲击 '+v.power+'　伸距 '+v.reach+' px　耗力 '+v.cost+'　恢复 '+v.regen+'/s'
+ return '移速 '+v.speed+' px/s　冲击 '+v.power+'　伸距 '+v.reach+' px　耗力 '+v.cost+'　恢复 '+v.regen+'/s'
 }
 function loadout(id){const [weapon,back,tail,head]=bodies[id][5];return {body:id,weapon,back,tail,head}}
 function title(q){return bodies[q.body][0]+' · '+organs[q.weapon][0]}
 let pinned=null;
+function choose(key,i){
+ if(key==='body') {edit($('keep').checked?{body:i}:loadout(i));home();auto=true;sync()}
+ else edit({[key]:i})
+}
 function installMenus(){
  for(const [key,parts] of Object.entries(slots)){
   const select=$(key);
   parts.forEach(([name],i)=>select.add(new Option(name,i)));
-  select.onchange=()=>edit({[key]:Number(select.value)})
+  select.onchange=()=>choose(key,Number(select.value))
  }
  $('native').onclick=()=>edit(loadout(r.body));
  $('pin').onclick=()=>{pinned={...r};sync();say('已固定 A，向下查看同步对照')};
@@ -125,14 +135,15 @@ function installMenus(){
 }
 function syncMenus(){
  for(const key of Object.keys(slots))$(key).value=r[key];
- $('weapon').disabled=locked;
+ $('turn').disabled=r.body===10; $('weapon').disabled=locked;
+ $('tip').textContent=gaits[r.body]+' · '+['肩肘带动重拳','上颚与头骨相连','巨眼嵌在头部','额骨延伸成矛','颈部撑开环口','前肢屈伸合爪'][r.weapon]+(r.body===10?'。根系固定，攻击时伸展。':'。默认切换原生搭配。');
  $('name').textContent=bodies[r.body][0];$('hit').textContent=organs[r.weapon][5]+'　J';
- $('tag').textContent='0'+(r.body+1)+'  /  '+organs[r.weapon][0];
+ $('tag').textContent=gaits[r.body]+'  /  '+organs[r.weapon][0];
  $('comparison').hidden=!pinned;
  $('pin').textContent=pinned?'更新 A':'固定 A';
  $('native').textContent=locked?'原生副件':'原生配方';
  const key=$('mode').value||'body';
- const candidates=slots[key].map((part,i)=>({...r,[key]:i}));
+ const candidates=slots[key].map((part,i)=>({...r,...(key==='body'&&!$('keep').checked?{...loadout(i),...(locked?{weapon:r.weapon}:{})}:{[key]:i})}));
  const grid=$('grid');grid.replaceChildren();
  candidates.forEach((q,i)=>{
   const b=document.createElement('button');b.disabled=key==='weapon'&&locked;
@@ -140,8 +151,8 @@ function syncMenus(){
   const cv=document.createElement('canvas');cv.width=208;cv.height=144;
   preview(cv,q);const v=profile(q);
   b.append(cv,slots[key][i][0]);
-  let desc=document.createElement('p');desc.textContent='游速 '+v.speed+' · 冲击 '+v.power+'\n耗力 '+v.cost+' · 恢复 '+v.regen;
-  b.append(desc);b.onclick=()=>{edit({[key]:i});$('tank').scrollIntoView({block:'nearest'})};grid.append(b)
+  let desc=document.createElement('p');desc.textContent='移速 '+v.speed+' · 冲击 '+v.power+'\n耗力 '+v.cost+' · 恢复 '+v.regen;
+  b.append(desc);b.onclick=()=>{choose(key,i);$('tank').scrollIntoView({block:'nearest'})};grid.append(b)
  });
  if(pinned){
   for(const [id,q] of [['A',pinned],['B',r]]){
@@ -183,20 +194,21 @@ $('debug').onclick=()=>{debug=!debug;sync()};
 $('fit').onclick=()=>{fit=!fit;sync()};
 $('swim').onclick=()=>{auto=!auto;sync()};
 $('reset').onclick=()=>edit(base);
-$('roll').onclick=()=>{let seed=(Math.imul(r.seed,1664525)+1013904223)>>>0;edit({seed,pos:seed%101,len:12+(seed>>>12)%41});say('肌腱变体 #'+seed%10000)};
+$('roll').onclick=()=>{let seed=(Math.imul(r.seed,1664525)+1013904223)>>>0;edit({seed,pos:seed%101,len:12+(seed>>>12)%41});say('骨节变体 #'+seed%10000)};
 function restore(p){
- if(p?.version===1&&p.type==='crusher')p={...base,size:p.size,pos:p.pos,len:p.len,seed:p.seed};
- if(!p||p.version!==2||p.type!=='wildsplice'||Object.keys(slots).some(k=>!Number.isInteger(p[k])||!slots[k][p[k]])||![[p.size,10,50,10],[p.pos,0,100,1],[p.len,12,52,1],[p.seed,0,4294967295,1]].every(([v,a,b,f])=>Number.isFinite(v)&&Number.isInteger(v*f)&&v*f>=a&&v*f<=b))throw Error();
+ if(p?.version===1&&p.type==='crusher')p={...base,body:0,weapon:0,tail:0,head:0,size:p.size,pos:p.pos,len:p.len,seed:p.seed};
+ if(p?.version===2&&p.type==='wildsplice'&&p.body<5)p={...p,version:3};
+ if(!p||p.version!==3||p.type!=='wildsplice'||Object.keys(slots).some(k=>!Number.isInteger(p[k])||!slots[k][p[k]])||![[p.size,10,50,10],[p.pos,0,100,1],[p.len,12,52,1],[p.seed,0,4294967295,1]].every(([v,a,b,f])=>Number.isFinite(v)&&Number.isInteger(v*f)&&v*f>=a&&v*f<=b))throw Error();
  locked=false;edit(Object.fromEntries(Object.keys(base).map(k=>[k,p[k]])));home();say('已读取配方')
 }
-const storageKey='wildsplice.creatureLab.m2';
+const storageKey='wildsplice.creatureLab.m3';
 function saved(){return JSON.parse(localStorage.getItem(storageKey)||'[]')}
 $('save').onclick=()=>{try{localStorage.setItem(storageKey,JSON.stringify([r,...saved()].slice(0,30)));say('已存入本机，保留最近 30 份')}catch{say('本机存储不可用，请导出 JSON')}};
 $('open').onclick=()=>{try{
  let list=$('list');list.replaceChildren();let items=saved();if(!items.length)list.textContent='暂无配方';
  items.forEach(p=>{let b=document.createElement('button');b.style='display:block;margin:8px 0;width:100%';b.textContent=title(p)+'　'+p.size+'×　'+p.pos+'%　'+p.len+' px　#'+p.seed%10000;b.onclick=()=>{try{restore(p)}catch{say('配方无效')}$('library').close()};list.append(b)});$('library').showModal()
 }catch{say('无法读取本机配方')}};
-$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='Wildsplice-M2-'+r.body+'-'+r.weapon+'-'+r.size+'x-'+r.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='Wildsplice-M3-'+r.body+'-'+r.weapon+'-'+r.size+'x-'+r.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('upload').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>4096)throw Error();restore(JSON.parse(await f.text()))}catch{say('配方格式或版本不兼容，已保留原设置')}e.target.value=''};
 </script>
@@ -269,56 +281,6 @@ const fist=cache(128,108,()=>{
  line('#50cfb0',2,-49,0,-40,-10,-27,-15,-18,-13);
  for(let i=0;i<20;i++)box('#fcde9877',rand()*48-51,rand()*15-30,2,2)
 });
-function bodyArt(){
- const wave=sin(t*4);
- c.save();c.scale(1.48,1.48);
- if(r.tail===1)for(const s of [-1,1]){
-  poly(gold,-9,0,-21,s*4,-34,s*14+wave*3,-26,s*2,-32,s*1);
-  poly(teal,-11,0,-22,s*4,-31,s*11+wave*3,-24,s*1)
- }
- if(r.tail===2){
-  for(let j=0;j<7;j++){let u=-11-j*3,v=-j*j*.5+wave;oval(gold,u,v,4);oval(teal,u,v,3)}
-  poly(bone,-32,-17,-29,-26,-18,-27,-24,-23,-25,-18)
- }
- if(r.tail===3)for(let j=-2;j<=2;j++)line(j%2?mint:'#c66476',1.5,-7,0,-21,j*2+wave*2,-28,j*4,-35,j*4+sin(j+t*6)*5);
- if(r.body===0)fish();
- if(r.body===1){
-  for(let i=-3;i<=3;i++)line(i%2?'#dd809a':mint,1.4,i*4,0,i*4+wave*3,10,i*5+sin(t*4+i)*4,18,i*6,24+wave*3);
-  oval('#3b1b42',0,0,18,7);oval('#ca6280',0,-4,17,10+wave);oval('#712851',0,-3,15,9+wave);
-  for(let j=-2;j<=2;j++){line(bone,1,0,-13,j*5,-9,j*8,0);oval('#6affdc',j*6,1,1.8)}
- }
- if(r.body===2){
-  for(let i=7;i>=0;i--){
-   let a=10-i*5,b=sin(i*.8+t*4)*3;
-   for(let s of [-1,1])line(gold,1.6,a,b,a-4,s*9+b,a-2+3*sin(t*7+i),s*13+b);
-   oval(ink,a,b,6,8);oval(gold,a,b,5,7);oval(teal,a+1,b,4,6);line(mint,1,a-1,b-4,a+1,b-1)
-  }
-  for(let s of [-1,1])poly(bone,12,0,15,s*9,22,s*6,16,s*5)
- }
- if(r.body===3){
-  for(let i=0;i<16;i++){
-   let a=i*pi/8+t*.5;c.save();c.rotate(a);
-   poly(gold,10,-3,15,-4,21,0,13,3,8,1);oval(teal,13,0,3);poly(bone,11,-2,6,0,10,1);c.restore()
-  }
- }
- if(r.body===4){
-  for(let s of [-1,1]){
-   let u=s*(23+wave*4);
-   poly(gold,16,0,-16,u,-11,s*6,-23,0);
-   poly('#22697a',13,0,-14,u*.87,-9,s*6,-20,0);
-   for(let i=1;i<4;i++)line(mint,.8,10-i*5,0,-12,u*i/4)
-  }
-  poly(bone,18,0,0,-5,-14,0,0,5)
- }
- if(r.body!==0){oval(ink,11,0,4);oval('#58ffe3',12,0,2);box('#fff',12,-1,1,1)}
- let h=[-5,-12,-5,-12,-4][r.body];
- if(r.back===1)for(let i=-2;i<=1;i++)poly(bone,i*5,h+2,i*5-5,h-11+Math.abs(i)*2,i*5+5,h+2);
- if(r.back===2){poly(gold,-8,h+3,-19,h-21,-4,h-14,7,h+3);poly('#a9435b',-7,h,-16,h-18,-4,h-12,4,h);line(bone,1,1,h,-9,h-14)}
- if(r.back===3)for(let i=-1;i<=1;i++){oval('#9d415b',i*7,h-4,6,7);oval('#ff9d4e',i*7,h-5,3+wave*.6);oval(bone,i*7-1,h-6,1)}
- if(r.head===1){line(gold,1.4,10,0,15,-14,23,-12,24,-7);oval('#4fffd9',24,-7,3+wave);oval('white',24,-7,1)}
- if(r.head===2)poly(bone,8,-2,27,-10,16,-2,11,0);
- c.restore()
-}
 function organArt(w,p){
  if(!r.weapon){c.drawImage(fist,-w*.5,-w*.445,w,w*.844);return}
  c.save();c.scale(w/100,w/100);
@@ -343,7 +305,7 @@ function organArt(w,p){
  if(r.weapon===1||r.weapon===5){
   oval('#702941',-33,0,17,24);
   for(let s of [-1,1]){
-   c.save();c.scale(1,s);c.rotate(open);
+   c.save();c.scale(1,s);c.rotate(terrain(r.body)===1&&s===-1?open*.22:open);
    poly(ink,-48,1,-34,-32,2,-38,39,-24,50,-2,18,-10,-26,-7);
    poly(gold,-45,0,-32,-31,2,-36,38,-22,48,-4,14,-13,-28,-9);
    poly(teal,-41,-5,-30,-28,2,-33,27,-23,8,-17,-23,-13);
@@ -357,37 +319,9 @@ function organArt(w,p){
  c.restore()
 }
 
-function fish(){
- let beat=sin(t*(7+Math.abs(vx)*.05))*3;
- for(let s of [-1,1]){
-  poly(ink,-8,0,-17,s*3,-26,s*10+beat,-16,s*8+beat,-6,s*2);
-  poly(gold,-8,0,-17,s*3,-24,s*9+beat,-16,s*7+beat,-6,s*2);
-  line(teal,1,-11,0,-16,s*3+beat,-21,s*5+beat);
-  poly('#7c2540',-13,0,-22,s*3+beat,-17,beat*.6);
-  line(bone,1,-8,s*2,-12,s*6,-16,s*6);
-  line(bone,1,-9,0,-17,s*4,-23,s*9+beat);
- }
- poly(ink,-14,0,-7,-6,-10,-11,0,-7,8,-6,16,0,4,6,-7,5);
- poly(gold,-12,0,-5,-5,-8,-9,2,-5,9,-5,15,0,2,4,-8,3);
- poly('#123a44',-12,0,-5,-4,1,-4,6,1,-3,4);
- poly(bone,-9,-2,-4,-6,-6,-8,2,-5,8,-5,15,0,5,2,2,-3);
- for(let i=-6;i<2;i+=3)line('#57ffed',1.5,i,-3,i+1,0,i-1,3);
- poly(bone,-10,-3,-15,-7,-9,-6,-6,-4);
- line('#733545',1,6,1,11,0,13,0);
- oval(ink,7,-1,2);box('#59ffed',7,-2,1,1)
-}
-function tendon(ax,ay,bx,by,bend){
- for(let i=-2;i<=2;i++){
-  const path=[];
-  for(let j=0;j<=15;j++){let u=j/15,s=sin(pi*u);
-   path.push(ax+(bx-ax)*u+i*(1+u*r.size*1.5)+bend*s,ay+(by-ay)*u+s*(7+i*2+sin(t*4+i)*2))}
-  line(ink,4+r.size*.55,...path);line(i%2?'#822842':'#ac4050',2+r.size*.55,...path);
-  line('#ec836b',.9,...path)
- }
-}
 </script>
 <script>
-function home(){auto=false;attack=null;x=y=vx=vy=0;dir=1;energy=100;flash=0;hitCount=0;sync()}
+function home(){stride=0;auto=false;attack=null;x=y=vx=vy=0;dir=1;energy=100;flash=0;hitCount=0;sync()}
 $('home').onclick=home;
 $('turn').onclick=()=>{auto=false;dir*=-1;vx=dir*speed();sync()};
 function punch(){
@@ -411,53 +345,241 @@ function pose(dt){
  let dx=(+!!keys.d)-(+!!keys.a),dy=(+!!keys.s)-(+!!keys.w);
  if(auto){dx=cos(1.6*t);dy=.49*cos(3.2*t)}
  if(drag){dx=(drag[0]/scale-x)/12;dy=(drag[1]/scale-y)/12}
+ const ground=terrain(r.body)===1;
+ if(ground){dy=0;y=vy=0}
+ if(r.body===10){x=vx=0;dir=1}
  const n=Math.max(1,Math.hypot(dx,dy)),a=1-Math.exp(-dt*15/(r.size*(.65+r.len/80)));
  vx+=(dx/n*speed()-vx)*a;vy+=(dy/n*speed()-vy)*a;
  if(Math.abs(vx)>6&&!attack)dir=Math.sign(vx);
  const boundX=fit?110:Math.min(105,192-65-r.size*6-r.len*.21-9-width()*.54);
  const boundY=fit?64:Math.min(64,117-r.len*.55-width()*.51-12);
- x=clamp(x+vx*dt,-boundX,boundX);y=clamp(y+vy*dt,-boundY,boundY);
+ if(r.body===8)stride+=dt*5*(Math.abs(vx)>1||sin(stride)>0?1:0);
+ else stride+=dt*Math.abs(vx)*.14;
+ const push=r.body===8?Math.max(0,sin(stride))*2.4:r.body===1?1+sin(t*4)*.65:1;
+ x=clamp(x+vx*dt*push,-Math.min(76,boundX),Math.min(76,boundX));y=clamp(y+vy*dt,-boundY,boundY);
  let p=attack?(t-attack.start)/attack.duration:0;
  if(p>=1){if(!attack.landed)say('挥空 · 靠近琥珀靶再试');attack=null;p=0}
  if(!attack)energy=Math.min(100,energy+dt*profile(r).regen);
  return shape(p)
 }
-function shape(p){
- const thrust=organs[r.weapon][2]*(p<.25?-12*sin(p*2*pi):p<.43?-12+74*(p-.25)/.18:62*(1+cos(pi*(p-.43)/.57))/2);
- const w=width(),displacement=(r.pos-50)*.14;
- const fx=-22-r.size*4-5*sin(2*t)-thrust*.11,fy=-r.len*.54-5*r.size+sin(t*3)*3;
- const ax=fx+displacement,ay=fy+bodies[r.body][4]*1.45;
- const bx=ax+12+r.size*10+thrust+sin(t*2+r.seed%7)*r.len*.21-vx*dir*.18;
- const by=fy+3+r.len*.86+7*r.size+sin(t*3.1)*4-vy*.13-thrust*.14;
- return {fx,fy,ax,ay,bx,by,w,p}
+const gaits=['摆尾游泳','脉冲浮游','多足爬行','滚动','滑翔','振翅飞行','四足奔跑','八足步行','蓄力跳跃','蛇行','固着伸缩'];
+const terrain=i=>[0,1].includes(i)?0:[4,5].includes(i)?2:1;
+const floorY=58;
+let stride=0;
+const landscapes=[bg,...[1,2].map(k=>cache(384,240,()=>{
+ const grad=c.createLinearGradient(0,0,0,240);
+ [k===1?'#291a32':'#171e40',k===1?'#aa5142':'#615289',k===1?'#442734':'#e79071'].forEach((s,i)=>grad.addColorStop(i/2,s));box(grad,0,0,384,240);
+ oval('#ffce88',282,58,27);oval(k===1?'#7e3c42':'#514776',292,52,25);
+ for(let j=0;j<75;j++)box('#fff2cfa0',rand()*384,rand()*150,1,1);
+ for(let i=0;i<24;i++){let u=rand()*390,v=25+rand()*175;box('#ffcaa32a',u,v,rand()*85,2);box('#f9aea723',u+10,v-2,rand()*50,2)}
+ for(let j=0;j<3;j++)for(let i=0;i<16;i++){
+ let u=i*27-10,v=(k===1?102:192)+j*22-rand()*54;
+ let shade=(k===1?['#672f3a','#422338','#221a2a']:['#825273','#523d61','#2b284d'])[j];
+ poly(shade,u-50,240,u-35,v+54,u,v,u+30,v+63,u+42,240);
+ if(rand()<.39){box(shade,u-6,v-20,13,64);poly(shade,u-10,v-20,u,v-46,u+10,v-20);for(let m=0;m<4;m++)box('#f69d6160',u-2,v-15+7*m,3,4)}
+ }
+ if(k===1)for(let i of [4,376]){line('#171624',14,i,200,i,62,i+(i<10?1:-1)*46,5);box('#2e1a2e',i-13,56,26,6)}
+}))];
+function road(screenY){
+ box('#151522',0,screenY,384,250);
+ for(let i=0;i<384;i+=12){
+  let h=3+Math.round(5*cos(i*1.2));
+  box('#673740',i,screenY,11,9+h);box('#b16b50',i,screenY,11,2);
+  box('#392333',i+3,screenY+8+h,8,6);
+  box('#422938',i-6,screenY+22+h,9,2);
+ }
 }
-function drawCreature({fx,fy,ax,ay,bx,by,w,p}){
- tendon(ax,ay,bx-w*.31,by-w*.14,4+r.seed%14);
- c.save();c.translate(fx,fy);bodyArt();c.restore();
- poly(ink,ax-5,ay,ax,ay-3,ax+5,ay,ax+4,ay+5,ax-1,ay+6);
- poly(gold,ax-4,ay,ax,ay-2,ax+4,ay,ax+3,ay+4,ax,ay+5);
- poly(teal,ax-3,ay,ax,ay-1,ax+3,ay,ax+2,ay+3,ax,ay+4);
- c.save();c.translate(bx,by);c.rotate(-.09+sin(t*2)*.06-p*.08);organArt(w,p);c.restore();
+function gem(a,b,R){
+ oval(ink,a,b,R+1);oval('#286364',a,b,R);oval('#5af9de',a,b,R*.76);
+ oval(ink,a+.5,b,R*.18,R*.67);box('#fff9cd',a-R*.4,b-R*.52,2,1)
+}
+function scute(a,b,A,B,rot=0){
+ c.save();c.translate(a,b);c.rotate(rot);c.scale(A/12,B/10);
+ poly(ink,-15,-3,-7,-10,4,-11,12,-4,12,5,3,11,-7,8,-14,12,-11,2);
+ poly(gold,-13,-3,-6,-9,4,-10,11,-4,11,5,3,9,-7,6,-12,10,-10,1);
+ poly('#123440',-10,-3,-5,-8,4,-8,10,-3,9,4,3,8,-6,4,-10,7,-8,0);
+ poly(teal,-10,-3,-5,-8,3,-8,8,-4,0,-2,-6,2);
+ line(mint,1,-9,-3,-5,-7,1,-7);line('#a97048',1,0,4,4,5,8,2);c.restore()
+}
+function boneLink(x1,y1,x2,y2,w,end=w*.6){
+ const angle=Math.atan2(y2-y1,x2-x1),length=Math.hypot(y2-y1,x2-x1);
+ c.save();c.translate(x1,y1);c.rotate(angle);
+ for(let [col,d] of [[ink,1.5],[gold,.5],['#174751',-1]]){
+ let a=w+d,b=Math.max(.2,end+d);poly(col,-2,-a,length,-b,length+2,b,-2,a)}
+ line(bone,1,0,-w,length,-end);line('#51a696',1,0,-w*.5,length,-end*.55);c.restore()
+}
+function shape(p){
+ const i=r.body,k=r.weapon,w=width(),land=terrain(i)===1;
+ const q=organs[k][2]*(p<.25?-12*sin(p*2*pi):p<.43?-12+74*(p-.25)/.18:62*(1+cos(pi*(p-.43)/.57))/2);
+ const arm=k===0||k===5,a=arm?.28:[0,.79,.92,.89,.83][k];
+ const hop=i===8?Math.pow(Math.max(0,sin(stride)),1.3):0;
+ let fx=-17-w*.19+q*a,fy=land?floorY-[0,0,22,29,0,0,36,31,24,14,48][i]-hop*48:sin(t*(i===1?4:3))*5-1;
+ if(land&&![3,8,10].includes(i))fy+=1.6*sin(stride*2);
+ if(i===5)fy+=sin(7*t)*4;
+ let ax=fx+(arm?7:14)+(r.pos-50)*.15,ay=fy+(arm?4:0)+(r.pos-50)*.14;
+ let bx=ax+w*(arm?.36:k===2?.21:.32)+(arm?10:3)+(r.len-12)*(arm?.6:.2)+q*(1-a);
+ let by=ay+(arm?9+4*sin(3*t):k===2?-4:0)-q*.11+sin(t*2+r.seed%7)*1.3;
+ if(land){
+  by=Math.min(by,floorY-w*(k===1||k===5?.46:organs[k][4]+.04));
+  if(i===10){fx=-14;ax=fx+8+(r.pos-50)*.1;bx=ax+w*.32+30+q+(r.len-24)*.3;fy+=sin(t*2)*3}
+ }
+ return {fx,fy,ax,ay,bx,by,w,p,hop}
+}
+function drawCreature({fx,fy,ax,ay,bx,by,w,p,hop=0}){
+ const i=r.body,k=r.weapon,arm=k===0||k===5,land=terrain(i)===1;
+ const bulk=1+r.size*.11,flap=sin(t*7),phase=stride,shift=sin(3*t);
+ const half=[12,16,11,21,10,12,17,16,15,10,13][i]*bulk;
+ const end=[-31,-12,-56,-20,-25,-28,-33,-26,-22,-67,-14][i];
+ let tx=fx+end,ty=fy+(i===9?floorY-fy-6:0);
+ if(land)oval('#08091392',-12,floorY+2,56-hop*20,4);
+ function wing(side){
+  let f=i===4?.23*sin(3*t):land?-.18+.15*shift:flap;
+  let root=fx-5,top=fy-39+f*16+side*9,tip=fy-41+f*29+side*15;
+  let wrist=fx-27+side*18,edge=fx-78+side*36+f*10;
+  for(let j=0;j<5;j++){
+   let X=edge+j*13,Y=tip+j*(fy+12-tip)/5;
+   poly(side?'#57213b':j%2?'#95304a':'#bd4760',wrist,top,X,Y,X+10,Y+9,X+14,Y+(fy+12-tip)/5,root,fy);
+   line(side?'#956251':gold,1.6,wrist,top,X,Y)
+  }
+  boneLink(root,fy,wrist,top,5,3);boneLink(wrist,top,edge,tip,3,1);
+  poly(bone,wrist-4,top,wrist+7,top-13,wrist+3,top);
+  scute(root,fy,9,7)
+ }
+ function legs(far){
+  let count=i===2?8:i===7?4:2;
+  for(let n=0;n<count;n++){
+   let u=n/(count-1),a=fx+(i===2?-62+u*72:-24+u*36),b=fy+(i===2?3*sin(phase+n*.8):1);
+   let z=phase+(i===2?n*.86:n*pi)+far*pi;
+   let footX=a+cos(z)*(i===2?5:10)+(u-.5)*(i===7?48:13),footY=floorY-Math.max(0,sin(z))*8;
+   let kneeX=a+(u-.5)*(i===7?49:19)+sin(z)*4,kneeY=b+(i===7?-22:i===2?-2:11);
+   if(i===7)footX+=(u-.5)*26;
+   if(i===8){kneeX=a+(n?6:17);kneeY=b+10;footX=a+(n?9:-11)-hop*12;footY=floorY-hop*33}
+   if(far){footX-=6;kneeX-=5;c.globalAlpha=.66}
+   boneLink(a,b,kneeX,kneeY,i===8&&!n?10:i===2?3:5,3);
+   boneLink(kneeX,kneeY,footX,footY,i===2?2:3.7,1);
+   oval(gold,kneeX,kneeY,i===2?1.5:3);poly(bone,footX-1,footY-4,footX+6,footY,footX-2,footY);c.globalAlpha=1
+  }
+ }
+ const walking=[2,6,7,8].includes(i);
+ if(walking)legs(1);
+ if(i===4||i===5)wing(1);
+ if(i===10){
+  for(let j=-3;j<=3;j++)line('#8c414d',5,fx,fy,fx+j*6,floorY-8,fx+j*12,floorY);
+  for(let j=0;j<6;j++)scute(fx+sin(t*2+j*.6)*3,floorY-6-j*8,10-j*.65,6)
+ }
+ if(i===1){
+  for(let j=-4;j<=4;j++){
+   let pts=[];for(let n=0;n<10;n++)pts.push(fx+j*5+sin(t*4+n*.6+j)*n*.9,fy+n*(5+j%3));
+   line(j%2?'#f08d85':mint,1.8,...pts)
+  }
+  oval('#842047',fx-4,fy-6,30+shift*3,22-shift*3);
+  for(let j=-3;j<=3;j++)line(gold,1.5,fx-4,fy-25,fx+j*7,fy-15,fx+j*9,fy+2)
+ }
+ if(i===2||i===9)for(let n=10;n>=1;n--){
+  let X=fx-n*(i===9?8:6.6),Y=i===9?floorY-9+sin(n*.85-phase)*3:fy+3*sin(phase+(8-n)*.8);
+  scute(X,Y,12-n*.4,half-n*.57,.14*cos(n-phase));
+  if(n===10){tx=X;ty=Y}
+ }
+ if(i===3)for(let j=0;j<16;j++){
+  let a=j*pi/8+phase*.27;scute(fx+21*cos(a),fy+21*sin(a),7,8,a+pi/2)
+ }
+ if(i===0||i===5||i===6||r.tail){
+  const count=r.tail===3?5:1;
+  for(let j=0;j<count;j++){
+   let X=tx+9,Y=ty;
+   for(let n=0;n<8;n++){
+    let a=X-5,b=Y+sin(t*4+n*.65+j)*1.8+(j-(count-1)/2)*1.6-(r.tail===2?1+n*.65:0);
+    if(count>1)line(j%2?mint:'#ed8177',2,X,Y,a,b);else boneLink(X,Y,a,b,6-n*.65,5.4-n*.65);
+    X=a;Y=b
+   }
+   if(r.tail===1||(!r.tail&&i===0))for(let s of [-1,1]){poly(gold,X+5,Y,X-15,Y+s*16,X-8,Y);poly(teal,X,Y,X-12,Y+s*12,X-6,Y)}
+   if(r.tail===2)poly(bone,X,Y+5,X-6,Y-10,X+11,Y-16,X,Y-6)
+  }
+ }
+ if(r.back===2&&i!==4&&i!==5)wing(0);
+ if(r.back===2&&(i===4||i===5))poly('#b74658',fx-20,fy,fx-32,fy-39,fx+12,fy);
+ if(i===1){
+  const h=30+shift*4;
+  oval('#57234c',fx-8,fy-4,h,25-shift*4);
+  oval('#c7566e',fx-8,fy-7,h-4,20-shift*4);
+  for(let j=-3;j<=3;j++){
+   const edge=fx-8+j*h*.32;
+   line('#ffb288',2,fx-8,fy-27+shift*4,fx-8+j*8,fy-16,edge,fy+4);
+   oval('#79254d',edge,fy+6,5,6);oval(mint,edge,fy+4,2)
+  }
+ }else if(i===7||i===8){
+  const a=fx-(i===7?29:12);
+  oval(ink,a,fy-5,26,22);oval(gold,a,fy-5,24,20);oval(i===7?'#5d183f':'#275756',a,fy-4,23,19);
+  for(let j=0;j<4;j++){
+   let b=a-15+j*8;
+   line(i===7?'#bb5070':mint,2,b-4,fy-16,b+4,fy-5,b-1,fy+8);
+   oval(bone,b,fy-9,2)
+  }
+  scute(fx,fy,15,12)
+ }else if(i===10){
+  for(let j=0;j<9;j++){c.save();c.translate(fx,fy);c.rotate(j*pi*2/9+.05*shift);
+   poly(gold,2,0,14,-9,35,0,14,9);poly('#a93350',4,0,15,-7,32,0,15,7);line('#f58167',1,11,0,28,0);c.restore()}
+ }else if(i===4){
+  poly(bone,fx+14,fy,fx-58,fy-25,fx-30,fy+2,fx-61,fy+18);
+  poly(teal,fx+12,fy,fx-54,fy-22,fx-26,fy+2,fx-54,fy+15);
+  scute(fx-5,fy,22,8)
+ }else if(i!==3){
+  const L=[31,14,20,0,27,28,34,29,24,18,13][i];
+  oval('#782942',fx-L*.27,fy,L*.78,half);
+  for(let j=4;j>=0;j--)scute(fx-j*L*.21,fy+sin(t*3+j)*.8,L*.29+4,half*(1-j*(i===7?-.03:.11)),.08*j)
+ }
+ if(r.back===1)for(let j=0;j<5;j++){
+  let a=fx-(i===8?22:26)+j*7,b=fy-half*.52;
+  poly(gold,a-3,b,a-8,b-14-j*2,a+6,b-1);poly(bone,a,b-4,a-7,b-12-j*2,a+3,b-3)
+ }
+ if(r.back===3)for(let j=-1;j<=1;j++){
+  let X=fx+j*9-8,Y=fy-half+1-(i===1?6:0);
+  oval('#832538',X,Y,8,10);oval('#ff9151',X,Y-2,4+.5*shift);line(bone,1,X-6,Y+6,X-3,Y-6,X+1,Y-9)
+ }
+ if(i===5)wing(0);
+ if(walking)legs(0);
+ // A neck or articulated shoulder shares a tapered silhouette with the receiving socket.
+ let rootX=bx-w*(k===2?.29:.32),rootY=by;
+ if(arm){
+  boneLink(fx,fy,ax,ay,half*.7,half*.67);
+  const elbowX=(ax+rootX)/2-5,elbowY=Math.min(land?floorY-9:70,(ay+by)/2+12+(r.seed%7)-sin(p*pi)*14);
+  boneLink(ax,ay,elbowX,elbowY,half*.83,7);
+  boneLink(elbowX,elbowY,rootX,rootY,8,w*.21);
+  scute(elbowX,elbowY,10,8);scute(ax,ay,half,half*.88);
+ }else{
+  const n=Math.max(8,w*(k===3?.12:.265));
+  boneLink(fx,fy,rootX,rootY,half*.78,n);
+  for(let j=0;j<3;j++){let u=j/2;scute(fx+(rootX-fx)*u,fy+(rootY-fy)*u,11,half*.78*(1-u)+n*u)}
+ }
+ c.save();c.translate(bx,by);organArt(w,p);c.restore();
+ scute(rootX-1,rootY,w*.105+3,(k===3?.12:.23)*w+1);
+ const ex=arm?fx+13:rootX+1,ey=arm?fy-5:by-w*(k===3?.09:.2);
+ if(arm)scute(fx+10,fy-4,12,9);
+ if(k!==2)gem(ex,ey,3.3);
+ if(r.head===1){line(gold,2,ex,ey,ex-4,ey-15,ex+6,ey-25,ex+19,ey-19);gem(ex+19,ey-19,4+shift)}
+ if(r.head===2){poly(gold,ex-5,ey-3,ex+22,ey-19,ex+9,ey-4);line(bone,2,ex-4,ey-4,ex+21,ey-19)}
 }
 function preview(canvas,q,clock=.42,phase=0){
- const previous={c,r,t,vx,vy,attack};
+ const previous={c,r,t,vx,vy,attack,stride};
  try{
-  c=canvas.getContext('2d');r=q;t=clock;vx=vy=0;attack=null;
+  c=canvas.getContext('2d');r=q;t=clock;stride=clock*6;vx=vy=0;attack=null;
   c.clearRect(0,0,208,144);c.save();c.imageSmoothingEnabled=false;
   if(canvas.id==='A'||canvas.id==='B'){
-    c.translate(73,79);c.scale(.6,.6)
-  }else{c.translate(104,76);c.scale(.69,.69)}
+    c.translate(92,74);c.scale(.56,.56)
+  }else{c.translate(111,76);c.scale(.69,.69)}
   drawCreature(shape(phase));c.restore()
- }finally{({c,r,t,vx,vy,attack}=previous)}
+ }finally{({c,r,t,vx,vy,attack,stride}=previous)}
 }
 function render(dt){
- let {fx,fy,ax,ay,bx,by,w,p}=pose(dt);
- const reach=Math.max(113,60+62*Math.max(0,organs[r.weapon][2]-1)+6*r.size+.21*r.len+Math.max(0,(r.pos-50)*.14)+w*.54);
- scale=fit?Math.min(2.15,180/(Math.abs(x)+reach),100/(Math.abs(y)+r.len*.55+w*.61+23)):1;
- c.imageSmoothingEnabled=false;c.drawImage(bg,0,0);
- for(let [u,v,s] of particles)box('#aaf5d480',u,(v+240-(s*t)%240)%240,s>7?2:1,1);
+ const state=pose(dt);let {fx,fy,ax,ay,bx,by,w,p}=state;
+ const env=terrain(r.body);
+ const reach=Math.max([122,116,149,117,128,135,130,116,116,156,116][r.body],profile(r).reach+25+w*.70);
+ scale=fit?Math.min(1.64,182/(Math.abs(x)+reach),99/(Math.abs(y)+Math.max(env===2?78:68,w*.61))):1;
+ c.imageSmoothingEnabled=false;c.drawImage(landscapes[env],0,0);
+ if(env===1)road(120+floorY*scale);
+ for(let [u,v,s] of particles)box(env===1?'#ffb77580':'#aaf5d480',u,((v+240-(s*t)%240)%240)*(env===1?.75:1),s>7?2:1,1);
  c.save();c.translate(192,120);c.scale(scale,scale);
- const tx=94,ty=10,rx=w*.49,ry=w*organs[r.weapon][4];
+ const tx=r.body===10?74:94,ty=r.body===10?10:env===1?Math.min(29,floorY-w*organs[r.weapon][4]-6):0,rx=w*.49,ry=w*organs[r.weapon][4];
  const hx=x+dir*bx,hy=y+by;
  if(attack&&!attack.landed&&(r.weapon!==4||Math.hypot(hx-tx,hy-ty)+12>w*.16)&&p>.25&&p<.59&&((hx-tx)/(rx+12))**2+((hy-ty)/(ry+12))**2<=1){
    attack.landed=true;flash=t+.35;hitCount++;say('命中 × '+hitCount+'　冲击 '+profile(r).power)
@@ -471,7 +593,7 @@ function render(dt){
  if(flash>t)for(let i=0;i<14;i++){c.rotate(.449);line(bone,1,0,15,0,17+(flash-t)*45)}
  c.restore();
  c.translate(x,y);c.scale(dir,1);
- drawCreature({fx,fy,ax,ay,bx,by,w,p});
+ drawCreature(state);
  if(debug){
   ring('#8effd4',fx,fy,14,6);line(mint,1,fx-7,fy+2,fx+7,fy+2);oval('#fff',ax,ay,2.5);
   ring('#ff906a',bx,by,rx,ry);if(r.weapon===4)ring('#ff906a',bx,by,w*.16);line('#ffbb79',1,bx,by,bx+profile(r).reach,by-9);
@@ -493,6 +615,6 @@ function animatePair(){
  }
 }
 function frame(now){let dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;render(dt);animatePair();requestAnimationFrame(frame)}
-installMenus();sync();requestAnimationFrame(frame);
+auto=true;installMenus();sync();requestAnimationFrame(frame);
 </script>
 </html>
