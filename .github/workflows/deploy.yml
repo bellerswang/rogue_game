@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, v4-combat-lab]
+    branches: [main, v4-combat-lab, iphone-web-playtest]
   workflow_dispatch:
 
 permissions:
