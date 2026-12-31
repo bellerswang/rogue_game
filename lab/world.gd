@@ -4,6 +4,7 @@ const NAMES = ["Starter","Twin skull","Forked tail","Carapace"]
 const FRAME_TEXT = ["","Every third clean hit strikes twice","Tail skills deal 75% more damage","Light load. Keep room for organs"]
 const SITE = ["Spring","Ruins","Cache","Oracle","Blood well","Sky rift","Gate","Gene pool"]
 const EXTENT=Vector2(2440,1310)
+var trail=[]
 var route=[]
 var scent=0.0
 var following=-1
@@ -37,7 +38,7 @@ func checkpoint():
 	var cfg = ConfigFile.new()
 	cfg.set_value("record","stage",best)
 	if screen!="result":
-		for key in ["route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
+		for key in ["trail","route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
 			cfg.set_value("map",key,get(key))
 		for key in ["stage","hp","gear","ranks","frame","extra","gene","mutation","essence","elapsed","hits","dealt"]:
 			cfg.set_value("body",key,d.get(key))
@@ -51,7 +52,7 @@ func restore():
 	if not cfg.has_section("map"):
 		return false
 	for key in cfg.get_section_keys("map"):
-		if key in ["route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
+		if key in ["trail","route","sites","pos","evo","kills","nests","cleared","seen","field_seed","practice"]:
 			set(key,cfg.get_value("map",key))
 	for key in cfg.get_section_keys("body"):
 		if key in ["stage","hp","gear","ranks","frame","extra","gene","mutation","essence","elapsed","hits","dealt"]:
@@ -98,6 +99,7 @@ func generate():
 	destination=Vector2.ZERO
 	following=-1
 	route=[]
+	trail=[]
 	scent=0
 	sites=[]
 	var bag=[0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,7,8,10]
@@ -148,6 +150,34 @@ func roam(dt):
 		s.angle+=dt*s.speed
 		var wander=Vector2(cos(s.angle),sin(s.angle*1.7))*[48,71,55][s.code]
 		s.p=s.p.move_toward(s.home+wander,dt*[32,58,41][s.code])
+
+# A shed scale leaves a winding detour after the first successful hunt.
+func start_trail():
+	var rng=RandomNumberGenerator.new()
+	rng.seed=field_seed+7919
+	var q=pos
+	for j in 3:
+		var goal=EXTENT*0.5-q
+		var turn=goal.angle() if j==0 else (q-pos).angle()
+		var point=q
+		for attempt in 48:
+			var direction=turn+rng.randf_range(-1.36,1.36)
+			var candidate=q+Vector2.RIGHT.rotated(direction)*rng.randf_range(242,388)
+			if not Rect2(96,98,2248,1114).has_point(candidate):
+				turn+=0.3
+				continue
+			var gap=500.0
+			for site in sites:
+				gap=minf(gap,candidate.distance_to(site.p))
+			for prior in trail:
+				gap=minf(gap,candidate.distance_to(prior))
+			if gap>103:
+				point=candidate
+				break
+		if point==q:
+			point=q+q.direction_to(EXTENT*0.5+Vector2(100,100))*210
+		trail.append(point)
+		q=point
 
 func discover():
 	if route.is_empty() or route.back().distance_to(pos)>70:
@@ -260,7 +290,16 @@ func advance(body):
 	show_panel("arrival")
 
 func choose(action):
-	if action=="reset" and screen=="lab":
+	if action in ["marrow","nectar"] and screen=="cache":
+		trail.clear()
+		if action=="marrow":
+			d.extra+=1
+			back("New rib    /    +1 permanent load this run")
+		else:
+			d.hp=120
+			d.essence+=2
+			back("Royal nectar    /    Full HP and +2 essence")
+	elif action=="reset" and screen=="lab":
 		show_panel("confirm")
 	elif action=="cancel":
 		show_panel("lab")
@@ -333,7 +372,11 @@ func choose(action):
 		kills+=1
 		if s.nest:
 			nests+=1
+		if kills==1:
+			start_trail()
 		consume(grown+"    +%d EVO"%points,points)
+		if kills==1:
+			announce(grown+"   /   Violet tracks nearby!")
 	elif action in ["reveal","evo","jump","warp"]:
 		practice=true
 		if action=="reveal":
@@ -373,7 +416,7 @@ func choose(action):
 		super.choose(action)
 
 func lab():
-	if screen in ["result","confirm"]:
+	if screen in ["result","confirm","cache"]:
 		return
 	super.lab()
 
@@ -449,6 +492,15 @@ func _physics_process(dt):
 		else:
 			pos=pos.move_toward(destination,dt*265)
 	pos=pos.clamp(Vector2(48,48),EXTENT-Vector2(48,48))
+	if not trail.is_empty() and pos.distance_to(trail[0])<44:
+		if trail.size()==1:
+			destination=Vector2.ZERO
+			following=-1
+			show_panel("cache")
+			return
+		trail.pop_front()
+		announce("Violet tracks   /   %d of 3"%(3-trail.size()))
+		checkpoint()
 	discover()
 	queue_redraw()
 
@@ -461,6 +513,12 @@ func _draw():
 		draw_map()
 	else:
 		super._draw()
+		if screen=="cache":
+			relic(Vector2(576,114),3,150)
+			label(576,241,"THE HIDDEN MOLT",37,Color("e6adff"))
+			label(576,294,"The old shell holds one last gift.",21)
+			button(Rect2(158,360,394,108),"marrow","Extra rib   /   +1 capacity")
+			button(Rect2(600,360,394,108),"nectar","Full HP   /   +2 essence")
 		if screen=="confirm":
 			label(576,228,"Abandon this expedition?",34)
 			button(Rect2(300,330,254,70),"cancel","KEEP PLAYING")
@@ -573,6 +631,24 @@ func draw_map():
 			var width=13+title_for(s).length()*9
 			draw_rect(Rect2(p.x-width/2.0,p.y+24,width,20),Color("07161de8"))
 			label(p.x,p.y+40,title_for(s),15,col)
+	if not trail.is_empty():
+		var dir=pos.direction_to(trail[0])
+		var dist=pos.distance_to(trail[0])
+		var tint=Color("e9a0ff")
+		if dist<410:
+			var q=trail[0]+off
+			draw_circle(q,23+4*sin(clock*4),Color("bd4dff55"))
+			draw_circle(q,17,tint,false,2)
+			if trail.size()==1:
+				relic(q,3,45)
+			else:
+				draw_set_transform(q,PI/4)
+				draw_rect(Rect2(-6,-6,12,12),tint)
+				draw_set_transform(Vector2.ZERO,0)
+		if scent>2.2 or dist<520:
+			for j in 6:
+				var q=player+dir*(45+j*14)+dir.orthogonal()*(4 if j%2 else -4)
+				draw_circle(q,4+sin(clock*6-j),tint)
 	draw_circle(player,29+sin(clock*4)*3,MINT,false,2)
 	creature(player,0,3,clock,d.gear,false,d.ranks)
 	draw_rect(Rect2(0,0,1152,87),INK)
@@ -603,7 +679,7 @@ func draw_map():
 	else:
 		button(Rect2(867,522,241,86),"scan","TRACK   /   Q" if scent<=0 else "TRACK   %.1f"%scent)
 		label(650,544,"Follow tracks  •  Tap or WASD",19)
-		label(650,584,"Gold: relic    Red: elite    Mint: prey" if ping else "Get close, then press J or A",17,DIM)
+		label(650,584,"Violet trail   /   %d of 3"%(3-trail.size()) if not trail.is_empty() and not ping else ("Gold: relic    Red: elite    Mint: prey" if ping else "Get close, then press J or A"),17,DIM)
 	if notice>0:
 		tile(Rect2(280,95,592,48),INK,MINT)
 		label(576,127,message,19,MINT)

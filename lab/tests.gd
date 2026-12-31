@@ -120,6 +120,15 @@ func run():
 		check(scene.screen=="arrival","ascend")
 		scene.choose("return")
 	scene.reset_run()
+	scene.start_trail()
+	for remaining in [3,2,1]:
+		check(scene.trail.size()==remaining,"rare trail progression")
+		scene.pos=scene.trail[0]
+		scene._physics_process(0.016)
+	check(scene.screen=="cache","hidden reward")
+	scene.choose("marrow")
+	check(scene.d.extra==1 and scene.trail.is_empty(),"single use reward")
+	scene.reset_run()
 	check(scene.near==-1,"clear spawn")
 	var sky=0
 	var pool=0
@@ -156,7 +165,7 @@ func run():
 	check(not scene.d.fits(2) and scene.d.fits(3),"capacity")
 	scene.reset_run()
 	scene.previous="play"
-	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result","marsh","queen","volley"]:
+	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result","marsh","queen","volley","cache"]:
 		if panel=="loot":
 			scene.d.equip(2)
 			scene.d.start(0)

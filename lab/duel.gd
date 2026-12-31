@@ -16,6 +16,8 @@ var marks=[]
 var shake=0.0
 var flash=0.0
 var recoil=Vector2.ZERO
+var bites=0
+var chain_time=0.0
 var strikes = 0
 var marsh = false
 
@@ -101,6 +103,8 @@ func start(index:int, fresh=true):
 	target = index
 	threshold = 100
 	strikes = 0
+	bites=0
+	chain_time=0.0
 	marsh = false
 	prey = rules.prey[index]
 	kind = index % 3
@@ -245,9 +249,16 @@ func resolve_hit(ranged:bool):
 		damage(4+3*ranks[0],4+3*ranks[0])
 	else:
 		var bonus = 0
+		if not ranged:
+			bites=(bites+1) if chain_time>0 else 1
+			chain_time=maxf(1.0,rules.interval*2)
+			if bites==3:
+				bites=0
+				bonus=roundi(power(gear[0],ranks[0])*0.65)
+				fx(foe,"CRUSH","ffd579","slam")
 		strikes += 1
 		if frame==1 and strikes%3==0:
-			bonus = power(gear[0],ranks[0])
+			bonus += power(gear[0],ranks[0])
 			fx(hero,"TWIN","ffd179")
 		if primed>0:
 			bonus += power(2,ranks[1])
@@ -344,6 +355,7 @@ func step(dt:float,move:Vector2,fire:bool,dodge:bool,skill:bool):
 			defend(move)
 		return
 	elapsed += dt
+	chain_time=maxf(0.0,chain_time-dt)
 	primed = maxf(0,primed-dt)
 	for i in 3:
 		cd[i] = maxf(0,cd[i]-dt*((0.8 if mutation==0 else 1.65) if gear[i]==gene else 1.0))

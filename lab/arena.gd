@@ -349,7 +349,7 @@ func settings():
 	label(857,569,readout(),17)
 	label(737,619,"Tap a slot to swap. Use + to grow. Kill with F / Y.",18,DIM)
 
-func trail(points,col,weight):
+func draw_tracer(points,col,weight):
 	for j in range(1,points.size()):
 		var k=float(j)/points.size()
 		draw_line(points[j-1],points[j],Color(col,0.55*k),weight*k+2)
@@ -365,6 +365,9 @@ func warning_ring(p,r,ratio):
 
 func battle():
 	var h = d.hero
+	for e in d.effects:
+		if e[4]=="bite" and e[3]>0.32:
+			h+=e[0].direction_to(e[5])*sin((0.48-e[3])*PI/0.16)*12
 	var f = d.foe+d.recoil
 	var r = Duel.WIDTH[d.kind]
 	if d.phase in ["tell","strike"]:
@@ -398,7 +401,7 @@ func battle():
 						for j in 9:
 							var progress=maxf(0,(age-0.012*(8-j))/land)
 							pts.append(f.lerp(dest,progress)-Vector2(0,78*sin(progress*PI)))
-						trail(pts,Color("e2a0ff"),12)
+						draw_tracer(pts,Color("e2a0ff"),12)
 	if boxes:
 		draw_circle(h,d.ability(0)[2],Color("55ffbb77"),false,2)
 		draw_circle(h,20,MINT,false,2)
@@ -421,7 +424,7 @@ func battle():
 	if d.flash>0:
 		draw_circle(f,34,Color(1,0.85,0.58,d.flash*2.8))
 	for shot in d.shots:
-		trail(shot.trail,GOLD if shot.hook else MINT,11)
+		draw_tracer(shot.trail,GOLD if shot.hook else MINT,11)
 		if shot.hook:
 			draw_arc(shot.p,12,0,PI*1.6,12,GOLD,4)
 	var cue = {"tell":["CHARGE","DIVE","VOLLEY"][d.kind],"open":"EXPOSED","down":"ABSORB","strike":"!"}.get(d.phase,"")
@@ -445,7 +448,7 @@ func battle():
 				"bite":
 					var a = e[0].angle_to_point(e[5])
 					for j in 5:
-						var cut=a-1.18+k*14
+						var cut=a+(1.18-k*14 if d.strikes%2==0 else -1.18+k*14)
 						draw_arc(e[0],45+255*k+j*3,cut-1.1+j*0.1,cut+0.3,16,Color(MINT,0.35+j*0.14),4)
 		if e[1]!="":
 			label(e[0].x,e[0].y-36-87*k,e[1],22,e[2])
