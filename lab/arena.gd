@@ -16,9 +16,8 @@ const TUNING = [
 	["immune","Invincible",0.02,0.10,0.60],
 	["windup","Enemy tell",0.1,0.5,2.0]]
 var d = Duel.new()
-var screen = "pick"
-var previous = "pick"
-var options = [0,1,2]
+var screen = "map"
+var previous = "map"
 var selection = 0
 var buttons = []
 var contacts = {}
@@ -86,26 +85,8 @@ func _notification(what):
 		if screen=="play":
 			lab()
 
-func begin(index):
-	glow = 0.0
-	d.start(index)
-	last_hits = 0
-	options = [0,1,2]
-	options.erase(index)
-	show_panel("play")
-
-func reset_run():
-	d.gear = [0,2,4]
-	d.ranks = [0,0,0]
-	glow = 0.0
-	d.start(0)
-	options = [0,1,2]
-	show_panel("pick")
-
-func finish_fight(skip=false):
-	grade = "LAB" if skip else ("S" if d.hits==last_hits and d.broken else ("A" if d.broken else "B"))
-	d.recovery = {"LAB":35,"S":55,"A":45,"B":35}[grade]
-	show_panel("loot" if d.phase=="won" and d.target!=3 else "result")
+func finish_fight(_skip=false):
+	pass
 
 func choose(action):
 	if action=="lab":
@@ -114,8 +95,7 @@ func choose(action):
 		if screen=="play" or (screen=="lab" and previous=="play"):
 			d.finish_now()
 			finish_fight(true)
-	elif action=="reset":
-		reset_run()
+
 	elif action=="boxes":
 		boxes = not boxes
 	elif action=="god":
@@ -141,27 +121,6 @@ func choose(action):
 		var t = TUNING[int(action[4])]
 		var signum = 1 if action.ends_with("+") else -1
 		d.rules[t[0]] = clampf(d.rules[t[0]]+signum*t[2],t[3],t[4])
-	elif action.begins_with("fight"):
-		begin(int(action.right(1)))
-	elif action.begins_with("loot"):
-		var id = int(action.right(1))
-		if screen!="loot" or not id in d.offers():
-			return
-		d.equip(id)
-		grown = d.ability(id>>1)[0]+"  Lv.%d"%d.ranks[id>>1]
-		glow = 1.4
-		last_hits = d.hits
-		if options.size()==2:
-			show_panel("next")
-		else:
-			var next = 3 if options.is_empty() else options.pop_front()
-			d.start(next,false)
-			show_panel("play")
-	elif action.begins_with("next"):
-		var n = int(action.right(1))
-		options.erase(n)
-		d.start(n,false)
-		show_panel("play")
 
 func pointer(id,point,pressed):
 	if not pressed:
@@ -296,26 +255,8 @@ func _draw():
 		draw_rect(Rect2(-600,-500,2400,1700),Color("041019ce"))
 		match screen:
 			"lab": settings()
-			"pick","next": hunt_menu()
 			"loot": reward()
 			"result": result()
-
-func hunt_menu():
-	label(576,61,"W I L D S P L I C E    /    0 4     +     COMBAT LAB",18,MINT)
-	label(576,125,"CHOOSE YOUR PREY" if screen=="pick" else "NEXT HUNT",42)
-	label(576,162,"Hunt all three. Grow one trait per victory." if screen=="pick" else grown+" equipped   /   Choose the next prey",21,MINT)
-	for i in options.size():
-		var n = options[i]
-		var x = 576+(i-(options.size()-1)*0.5)*344
-		var data = d.rules.prey[n]
-		button(Rect2(x-159,196,318,302),("fight" if screen=="pick" else "next")+str(n))
-		label(x,230,["01   /   ARMOURED","02   /   AIRBORNE","03   /   STEALTH"][n],16,HUES[n+1])
-		creature(Vector2(x,308),n+1,7,clock+i)
-		label(x,403,data.name,25)
-		label(x,439,["Break the shell","Catch the dive","Track the shadow"][n],19,DIM)
-		label(x,476,"+  "+d.rules.parts[int(data.loot[0])][0]+"   /   "+d.rules.parts[int(data.loot[1])][0],19,MINT)
-	button(Rect2(477,525,198,48),"lab","COMBAT LAB")
-	label(576,614,"Tap a card to hunt" if touch else ("D-pad   Select      A   Confirm      Start   Lab" if pad else "WASD   Move      Hold J   Attack      Space   Defend      K   Tail      Tab   Lab"),18,DIM)
 
 func link_text(parts,levels):
 	return ["","Hook auto-bites","Dash auto-shoots","Parry triggers Pulse"][d.combo(parts,levels)]
@@ -364,12 +305,7 @@ func readout():
 	return "%.1f s      /      %d damage      /      %d hits taken"%[d.elapsed,d.dealt,d.hits]
 
 func result():
-	label(576,95,"HUNT COMPLETE" if d.phase=="won" else "HUNT ENDED",43,MINT if d.phase=="won" else RED)
-	creature(Vector2(576,249),0,13,clock,d.gear,false,d.ranks)
-	label(576,398,"%s    +    %s    +    %s"%[d.ability(0)[0],d.ability(1)[0],d.ability(2)[0]],25,GOLD)
-	label(576,457,readout(),21)
-	button(Rect2(333,510,230,64),"reset","NEW HUNT")
-	button(Rect2(589,510,230,64),"retry","RETRY DUEL")
+	pass
 
 func settings():
 	label(576,52,"COMBAT LAB     /     PAUSED",26,MINT)

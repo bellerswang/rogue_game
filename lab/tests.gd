@@ -104,11 +104,51 @@ func run():
 		check(scene.screen=="arrival","ascend")
 		scene.choose("return")
 	scene.reset_run()
+	check(scene.near==-1,"clear spawn")
+	var sky=0
+	var pool=0
+	for i in scene.sites.size():
+		if scene.sites[i].code==8:
+			sky=i
+		if scene.sites[i].code==10:
+			pool=i
+	scene.enter_site(sky)
+	check(scene.screen=="map","secret sealed")
+	scene.d.equip(2)
+	scene.d.equip(2)
+	scene.enter_site(sky)
+	check(scene.screen=="secret","secret flight")
+	scene.choose("sky")
+	scene.choose("kill")
+	check(scene.d.extra==1 and scene.sites[sky].done,"sky reward")
+	scene.d.stage=2
+	scene.d.equip(0)
+	scene.enter_site(pool)
+	scene.choose("mut0")
+	check(scene.d.gene==0 and scene.sites[pool].done,"mutation")
+	scene.save_file="user://ci-v5.cfg"
+	scene.save_enabled=true
+	scene.checkpoint()
+	scene.d.extra=0
+	scene.sites=[]
+	check(scene.restore() and scene.sites.size()==23 and scene.d.extra==1 and scene.d.gene==0,"checkpoint")
+	scene.save_enabled=false
+	scene.d.equip(1)
+	check(scene.d.gene==-1,"mutation released")
+	scene.reset_run()
+	scene.d.ranks=[4,4,1]
+	check(not scene.d.fits(2) and scene.d.fits(3),"capacity")
+	scene.reset_run()
 	scene.previous="play"
-	for panel in ["map","play","lab","loot","breakthrough","arrival","body","result"]:
+	for panel in ["map","play","lab","loot","breakthrough","arrival","body","gene","secret","result"]:
 		if panel=="loot":
 			scene.d.equip(2)
-			scene.options=[2]
+			scene.d.start(0)
+		if panel=="arrival":
+			scene.d.stage=2
+			scene.d.frame=1
+		if panel=="gene":
+			scene.selected_gene=1
 		scene.show_panel(panel)
 		if panel=="play":
 			scene.d.origin=scene.d.foe

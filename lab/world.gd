@@ -1,5 +1,5 @@
 extends "res://arena.gd"
-const FILE = "user://wild-v5.cfg"
+var save_file = "user://wild-v5.cfg"
 const NAMES = ["Starter","Twin skull","Forked tail","Carapace"]
 const FRAME_TEXT = ["","Every third clean hit strikes twice","Tail skills deal 75% more damage","Light load. Keep room for organs"]
 const SITE = ["Spring","Ruins","Cache","Oracle","Blood well","Sky rift","Gate","Gene pool"]
@@ -20,7 +20,7 @@ var practice = false
 var field_seed = 0
 var selected_gene = 0
 var save_enabled = true
-var zoom_mode = false
+
 
 func _ready():
 	super._ready()
@@ -37,11 +37,11 @@ func checkpoint():
 			cfg.set_value("map",key,get(key))
 		for key in ["stage","hp","gear","ranks","frame","extra","gene","mutation","essence","elapsed","hits","dealt"]:
 			cfg.set_value("body",key,d.get(key))
-	cfg.save(FILE)
+	cfg.save(save_file)
 
 func restore():
 	var cfg = ConfigFile.new()
-	if cfg.load(FILE)!=OK:
+	if cfg.load(save_file)!=OK:
 		return false
 	best = cfg.get_value("record","stage",1)
 	if not cfg.has_section("map"):
@@ -69,6 +69,9 @@ func reset_run():
 	generate()
 
 func generate():
+	notice=0
+	message=""
+	glow=0
 	evo=0
 	kills=0
 	nests=0
@@ -77,7 +80,7 @@ func generate():
 	near=-1
 	seen=[]
 	field_seed=randi()%100000
-	pos=Vector2(126,302)
+	pos=Vector2(118,339)
 	destination=Vector2.ZERO
 	sites=[]
 	var bag=[0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,3,4,5,6,7,8,10]
@@ -113,7 +116,7 @@ func discover():
 	for i in sites.size():
 		var s=sites[i]
 		var delta=pos.distance_to(s.p)
-		if delta<266 or s.code==9 or (s.nest and evo>=100):
+		if delta<(88 if s.code==8 else 266) or s.code==9 or (s.nest and evo>=100):
 			if not seen.has(i):
 				seen.append(i)
 		if not s.done and delta<dist:
@@ -203,7 +206,7 @@ func consume(msg,points):
 	back(msg)
 
 func advance(body):
-	if d.load_of(d.ranks,body)>mini(18,9+4*d.stage)+d.extra:
+	if d.load_of(d.ranks,body)>mini(15,9+4*d.stage)+d.extra:
 		return
 	d.frame=body
 	d.stage+=1
@@ -213,7 +216,11 @@ func advance(body):
 	show_panel("arrival")
 
 func choose(action):
-	if action=="reset":
+	if action=="reset" and screen=="lab":
+		show_panel("confirm")
+	elif action=="cancel":
+		show_panel("lab")
+	elif action=="reset":
 		reset_run()
 	elif action=="return":
 		show_panel("map")
@@ -306,6 +313,10 @@ func choose(action):
 	else:
 		if action in ["kill","god","time"] or action.begins_with("part") or action.begins_with("grow") or action.begins_with("tune"):
 			practice=true
+		if action.begins_with("grow") or action.begins_with("part"):
+			var index=int(action.right(1))
+			if d.ranks[index]<5 and not d.fits(d.gear[index]^(1 if action.begins_with("part") else 0)):
+				return
 		if action.begins_with("grow"):
 			var slot=int(action.right(1))
 			if d.ranks[slot]>=5 and d.gene==d.gear[slot]:
@@ -314,8 +325,15 @@ func choose(action):
 			checkpoint()
 		super.choose(action)
 
+func lab():
+	if screen in ["result","confirm"]:
+		return
+	super.lab()
+
 func _input(e):
 	if screen!="map":
+		if screen=="result" and e is InputEventKey and e.keycode in [KEY_ESCAPE,KEY_TAB]:
+			return
 		super._input(e)
 		return
 	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT):
@@ -377,6 +395,10 @@ func _draw():
 		draw_map()
 	else:
 		super._draw()
+		if screen=="confirm":
+			label(576,228,"Abandon this expedition?",34)
+			button(Rect2(300,330,254,70),"cancel","KEEP PLAYING")
+			button(Rect2(598,330,254,70),"reset","NEW HUNT",RED)
 		if screen=="body":
 			label(576,80,"STAGE %d    /    %s"%( [d.stage,NAMES[d.frame]] ),30,MINT)
 			creature(Vector2(576,220),0,9,clock,d.gear,false,d.ranks)
@@ -393,7 +415,7 @@ func _draw():
 func settings():
 	super.settings()
 	if previous=="map":
-		button(Rect2(85,533,319,68),"return","RETURN TO MAP")
+		label(245,567,"LOAD  %d / %d"%[d.load_of(d.ranks,d.frame),d.capacity()],18,MINT)
 
 func result():
 	label(576,95,"END OF THE HUNT",39,RED)
@@ -409,6 +431,8 @@ func title_for(s):
 	if s.code<3:
 		var prefix="NEST  " if s.nest else ("ELITE  " if s.elite else "")
 		return prefix+(d.rules.prey[s.code].name if d.stage%2 else d.rules.marsh[s.code][0])
+	if s.code==8 and (d.gear[1]!=2 or d.ranks[1]<2):
+		return "Updraft"
 	if s.code==9 and cleared:
 		return "ASCEND"
 	return SITE[s.code-3]
@@ -447,7 +471,8 @@ func draw_map():
 		var s=sites[i]
 		var p=s.p
 		if not seen.has(i):
-			draw_rect(Rect2(p-Vector2(85,43),Vector2(170,86)),Color("071921be"))
+			draw_circle(p,31,Color("071921ce"))
+			draw_circle(p,33,Color("284a59"),false,2)
 			label(p.x,p.y+6,"?",21,DIM)
 			continue
 		if s.done:
@@ -493,11 +518,15 @@ func draw_map():
 		var s=sites[near]
 		label(523,542,title_for(s),24,GOLD)
 		var hint="Inspect this location"
-		if s.code<3:
+		if s.code==9:
+			hint=objective()
+		elif s.code==8:
+			hint="Cross with Wings Lv.2"
+		elif s.code<3:
 			var drop=d.rules.prey[s.code].loot if d.stage%2 else d.rules.marsh[s.code][2]
 			hint="%s   /   %s    +%d EVO"%[d.rules.parts[int(drop[0])][0],d.rules.parts[int(drop[1])][0],18 if s.elite else 10]
 		label(523,582,hint,19,DIM)
-		button(Rect2(867,522,241,86),"use","HUNT   /   A" if s.code<3 else "ENTER   /   A")
+		button(Rect2(867,522,241,86),"use","HUNT   /   J" if s.code<3 else "ENTER   /   J")
 	else:
 		label(565,544,"Tap to move   /   WASD or left stick",22)
 		label(565,584,"Approach a creature, then press J or A",18,DIM)
@@ -514,7 +543,7 @@ func draw_choice():
 		for i in range(1,4):
 			var x=576+(i-2)*356
 			var used=d.load_of(d.ranks,i)
-			var cap=mini(18,9+4*d.stage)+d.extra
+			var cap=mini(15,9+4*d.stage)+d.extra
 			if used<=cap:
 				button(Rect2(x-168,176,336,333),"body"+str(i))
 			else:

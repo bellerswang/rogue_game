@@ -15,7 +15,7 @@ var strikes = 0
 var marsh = false
 
 func capacity():
-	return mini(18,9+4*(stage-1))+extra
+	return mini(15,9+4*(stage-1))+extra
 
 func load_of(levels,body):
 	return levels[0]+levels[1]+levels[2]+[0,3,2,1][body]
