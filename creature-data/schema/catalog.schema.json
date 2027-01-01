@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bellerswang.github.io/rogue_game/creature-data/schema/catalog.schema.json",
+  "title": "Wildsplice creature catalog",
+  "type": "object",
+  "required": ["schema_version", "bodies", "organs", "materials", "slots"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "bodies": { "type": "object", "minProperties": 1 },
+    "organs": { "type": "object", "minProperties": 1 },
+    "materials": { "type": "object", "minProperties": 1 },
+    "slots": { "type": "object" }
+  },
+  "additionalProperties": true
+}

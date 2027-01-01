@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "sample_full_level3",
+  "name": "三级全装",
+  "body": "body_pikaia",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_dunkleosteus_jaw", "level": 3 },
+    "back": { "id": "back_orthoceras_shell", "level": 2 },
+    "tail": { "id": "tail_ankylosaurus_club", "level": 3 }
+  }
+}

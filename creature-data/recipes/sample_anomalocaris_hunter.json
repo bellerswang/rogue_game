@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "sample_anomalocaris_hunter",
+  "name": "奇虾猎手",
+  "body": "body_pikaia",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_anomalocaris_claw", "level": 2 },
+    "back": { "id": "back_orthoceras_shell", "level": 2 },
+    "tail": { "id": "tail_stegosaurus_spikes", "level": 2 }
+  }
+}

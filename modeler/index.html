@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Wildsplice · 像素生物建模器</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="kicker">WILDSPLICE MODELER</p>
+      <h1>三槽像素生物</h1>
+    </div>
+    <p id="status" role="status">加载配方中…</p>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="preview-wrap">
+        <canvas id="hero" width="512" height="384" aria-label="生物特写"></canvas>
+      </div>
+      <div class="phone-wrap">
+        <p>手机实尺 · iPhone 横屏</p>
+        <div class="phone">
+          <canvas id="phone" width="844" height="390" aria-label="手机尺寸预览"></canvas>
+        </div>
+      </div>
+      <div class="row">
+        <button id="idle" class="on">待机</button>
+        <button id="attack">出击</button>
+        <button id="flip">转身</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <label>材质
+        <div class="chips" id="materials"></div>
+      </label>
+      <label>头部 · 向前
+        <select id="head"></select>
+        <div class="chips" id="head-level"></div>
+      </label>
+      <label>背部 · 向上
+        <select id="back"></select>
+        <div class="chips" id="back-level"></div>
+      </label>
+      <label>尾部 · 向后
+        <select id="tail"></select>
+        <div class="chips" id="tail-level"></div>
+      </label>
+      <div class="row">
+        <button id="export-json">导出配方</button>
+        <button id="export-png">导出 PNG</button>
+        <button id="export-frames">导出帧</button>
+      </div>
+      <p class="hint">身体保持暗色，器官按功能上色。每个器官单独描边。等级只变大，不加细节。</p>
+    </section>
+  </main>
+
+  <section class="sheet">
+    <div class="row">
+      <h2>剪影表 · 手机尺寸</h2>
+      <button id="refresh-sheet">刷新对照</button>
+    </div>
+    <canvas id="sheet" width="844" height="220" aria-label="剪影对照表"></canvas>
+    <ul id="warnings"></ul>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -29,10 +29,20 @@ jobs:
         run: npm ci
       - name: Test
         run: npm test
+      - name: Test modeler
+        run: |
+          node creature-data/validate.mjs
+          node creature-data/load.mjs
+          node modeler/test.mjs
       - name: Build
         run: npm run build
       - name: Build Combat Lab
         run: bash lab/build.sh
+      - name: Publish modeler
+        run: |
+          mkdir -p dist/modeler dist/creature-data
+          cp -R modeler/. dist/modeler/
+          cp -R creature-data/. dist/creature-data/
       - uses: actions/upload-artifact@v4
         with:
           name: Combat-Lab-Windows

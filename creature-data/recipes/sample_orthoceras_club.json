@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "sample_orthoceras_club",
+  "name": "直角石锤尾",
+  "body": "body_pikaia",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_dunkleosteus_jaw", "level": 1 },
+    "back": { "id": "back_orthoceras_shell", "level": 3 },
+    "tail": { "id": "tail_ankylosaurus_club", "level": 2 }
+  }
+}

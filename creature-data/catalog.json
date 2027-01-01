@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "contract": "wildsplice-creature",
+  "pixel": {
+    "indices": {
+      "transparent": 0,
+      "outline": 1,
+      "shadow": 2,
+      "mid": 3,
+      "highlight": 4,
+      "accent": 5
+    },
+    "outline_px": 1,
+    "min_feature_px": 2
+  },
+  "display": {
+    "game_viewport": [1152, 648],
+    "phone_landscape_css": [844, 390],
+    "creature_screen_height_ratio": 0.18,
+    "native_canvas": [128, 96],
+    "game_integer_scale": 3
+  },
+  "slots": {
+    "head": { "grow": "forward", "axis_deg": 0, "z": 3 },
+    "back": { "grow": "up", "axis_deg": -90, "z": 2 },
+    "tail": { "grow": "backward", "axis_deg": 180, "z": 1 }
+  },
+  "bodies": {
+    "body_pikaia": {
+      "name": "皮卡虫",
+      "name_en": "Pikaia core",
+      "shape": "pikaia",
+      "anchor": [52, 54],
+      "slots": {
+        "head": { "anchor": [10, 0] },
+        "back": { "anchor": [0, -6] },
+        "tail": { "anchor": [-10, 1] }
+      }
+    }
+  },
+  "organs": {
+    "head_anomalocaris_claw": {
+      "name": "奇虾抓钳",
+      "name_en": "Anomalocaris claw",
+      "slot": "head",
+      "role": "attack",
+      "shape": "anomalocaris_claw",
+      "levels": {
+        "1": { "length": 12, "bulk": 3 },
+        "2": { "length": 18, "bulk": 4 },
+        "3": { "length": 26, "bulk": 6 }
+      }
+    },
+    "head_dunkleosteus_jaw": {
+      "name": "邓氏鱼骨颌",
+      "name_en": "Dunkleosteus jaw",
+      "slot": "head",
+      "role": "attack",
+      "shape": "dunkleosteus_jaw",
+      "levels": {
+        "1": { "length": 12, "bulk": 6 },
+        "2": { "length": 18, "bulk": 8 },
+        "3": { "length": 24, "bulk": 11 }
+      }
+    },
+    "head_sabre_tooth": {
+      "name": "剑齿",
+      "name_en": "Sabre tooth",
+      "slot": "head",
+      "role": "attack",
+      "shape": "sabre_tooth",
+      "levels": {
+        "1": { "length": 10, "bulk": 3 },
+        "2": { "length": 16, "bulk": 4 },
+        "3": { "length": 22, "bulk": 5 }
+      }
+    },
+    "back_orthoceras_shell": {
+      "name": "直角石壳",
+      "name_en": "Orthoceras shell",
+      "slot": "back",
+      "role": "defence",
+      "shape": "orthoceras_shell",
+      "levels": {
+        "1": { "length": 14, "bulk": 5 },
+        "2": { "length": 20, "bulk": 7 },
+        "3": { "length": 28, "bulk": 9 }
+      }
+    },
+    "back_dimetrodon_sail": {
+      "name": "异齿龙帆",
+      "name_en": "Dimetrodon sail",
+      "slot": "back",
+      "role": "mobility",
+      "shape": "dimetrodon_sail",
+      "levels": {
+        "1": { "length": 12, "bulk": 10 },
+        "2": { "length": 18, "bulk": 14 },
+        "3": { "length": 26, "bulk": 20 }
+      }
+    },
+    "back_meganeura_wings": {
+      "name": "巨脉蜻蜓翼",
+      "name_en": "Meganeura wings",
+      "slot": "back",
+      "role": "mobility",
+      "shape": "meganeura_wings",
+      "levels": {
+        "1": { "length": 12, "bulk": 8 },
+        "2": { "length": 18, "bulk": 12 },
+        "3": { "length": 26, "bulk": 16 }
+      }
+    },
+    "tail_stegosaurus_spikes": {
+      "name": "剑龙尾刺",
+      "name_en": "Stegosaurus thagomizer",
+      "slot": "tail",
+      "role": "attack",
+      "shape": "stegosaurus_spikes",
+      "levels": {
+        "1": { "length": 10, "bulk": 6 },
+        "2": { "length": 16, "bulk": 8 },
+        "3": { "length": 22, "bulk": 11 }
+      }
+    },
+    "tail_ankylosaurus_club": {
+      "name": "甲龙尾锤",
+      "name_en": "Ankylosaurus club",
+      "slot": "tail",
+      "role": "attack",
+      "shape": "ankylosaurus_club",
+      "levels": {
+        "1": { "length": 12, "bulk": 5 },
+        "2": { "length": 18, "bulk": 7 },
+        "3": { "length": 24, "bulk": 10 }
+      }
+    }
+  },
+  "materials": {
+    "bone": {
+      "name": "白骨化石",
+      "act": 1,
+      "texture": "cracks",
+      "body": { "1": "#1a1410", "2": "#3a3228", "3": "#5a4e40", "4": "#7a6a56", "5": "#6a5a48" },
+      "roles": {
+        "attack": { "1": "#2a2218", "2": "#c8b898", "3": "#efe4cc", "4": "#fff8ea", "5": "#e07040" },
+        "defence": { "1": "#1c2228", "2": "#b0b8c0", "3": "#e4e8ec", "4": "#f7f9fb", "5": "#6a90b0" },
+        "mobility": { "1": "#242418", "2": "#c8c090", "3": "#efe8c4", "4": "#fffbe8", "5": "#c8b040" }
+      }
+    },
+    "flesh": {
+      "name": "血肉",
+      "act": 2,
+      "texture": "bands",
+      "body": { "1": "#1a0c0c", "2": "#3a1c1c", "3": "#5a2c28", "4": "#7a4038", "5": "#4a2420" },
+      "roles": {
+        "attack": { "1": "#2a0808", "2": "#a02818", "3": "#e04828", "4": "#ff8a48", "5": "#ffd0a0" },
+        "defence": { "1": "#101820", "2": "#2a4a68", "3": "#4a78a0", "4": "#8ab0d0", "5": "#d0e4f0" },
+        "mobility": { "1": "#142010", "2": "#3a7828", "3": "#78b838", "4": "#c8e060", "5": "#f0f0a0" }
+      }
+    },
+    "biomech": {
+      "name": "生物机械",
+      "act": 3,
+      "texture": "seams",
+      "body": { "1": "#080a0c", "2": "#1a2228", "3": "#2a343c", "4": "#4a5860", "5": "#1c2428" },
+      "roles": {
+        "attack": { "1": "#140c0c", "2": "#6a4038", "3": "#a86850", "4": "#d8a888", "5": "#70f0ff" },
+        "defence": { "1": "#0c1014", "2": "#3a4c58", "3": "#6a8494", "4": "#b0d0dc", "5": "#e8ffff" },
+        "mobility": { "1": "#10140c", "2": "#4a5840", "3": "#7a8c68", "4": "#c0d0a0", "5": "#f0ffd0" }
+      }
+    },
+    "cosmic": {
+      "name": "异星血肉",
+      "act": 4,
+      "texture": "blotches",
+      "body": { "1": "#100818", "2": "#241430", "3": "#3a2048", "4": "#583068", "5": "#2a1838" },
+      "roles": {
+        "attack": { "1": "#200818", "2": "#a02858", "3": "#e04070", "4": "#ff80a8", "5": "#80ffe0" },
+        "defence": { "1": "#081018", "2": "#285878", "3": "#40a0b0", "4": "#80e0e8", "5": "#d0ffff" },
+        "mobility": { "1": "#101808", "2": "#508028", "3": "#88c040", "4": "#d0f070", "5": "#f0ffa0" }
+      }
+    }
+  },
+  "checks": {
+    "silhouette_iou_warn": 0.82,
+    "organ_overlap_warn": 0.18
+  }
+}
