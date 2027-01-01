@@ -34,6 +34,10 @@ assert(!JSON.stringify(catalog).includes('#'), 'skeleton catalog has no colour l
 assert(Object.keys(catalog.skeletons).length >= 4, 'at least 4 skeletons')
 assert(validateStyle(styles.debug).ok, 'debug style validates')
 assert(validateStyle(styles.debug_alt).ok, 'alt style validates')
+assert(validateStyle(styles.lithic).ok, 'lithic style validates')
+assert(styles.lithic.pipeline === 'indexed16', 'lithic uses indexed palette pipeline')
+assert(styles.lithic.materials.flesh.palette['8'] === '#FF7848', 'lithic flesh attack mid matches the bible')
+assert(styles.lithic.materials.biomech.palette['3'] === '#6C8497', 'lithic biomech body is cool silver-blue')
 assert(!('hitbox' in styles.debug) && !styles.debug.locomotion, 'style pack has no gameplay fields')
 
 for (const id of ['sample_swimmer_loaded', 'sample_crawler_loaded', 'sample_flyer_loaded', 'sample_myriapod_loaded', 'sample_swimmer_empty']) {
@@ -108,6 +112,21 @@ assert(silhouetteIoU(a, b) < 0.95, 'different skeletons are not identical silhou
 const frames = animationFrames(catalog, recipe, styles.debug)
 assert(frames.length >= 10, 'idle, attack and hit frames are generated')
 assert(frames.every((frame) => frame.sockets.root), 'every animation frame exports sockets')
+
+const lithic = renderCreature(catalog, recipes.sample_lithic_01, styles.lithic)
+assert(lithic.parts.body && lithic.parts.head && lithic.parts.back && lithic.parts.tail, 'lithic sample renders all parts')
+let eye = 0
+for (const v of lithic.parts.body.indices) if (v === 5) eye++
+assert(eye >= 4, 'lithic body has an eye')
+const flesh = renderCreature(catalog, { ...recipes.sample_lithic_01, material: 'flesh' }, styles.lithic)
+const biomech = renderCreature(catalog, { ...recipes.sample_lithic_01, material: 'biomech' }, styles.lithic)
+let fleshSum = 0
+let biomechSum = 0
+for (let i = 0; i < flesh.rgba.length; i += 4) {
+  if (flesh.rgba[i + 3]) fleshSum += flesh.rgba[i] + flesh.rgba[i + 1] + flesh.rgba[i + 2]
+  if (biomech.rgba[i + 3]) biomechSum += biomech.rgba[i] + biomech.rgba[i + 1] + biomech.rgba[i + 2]
+}
+assert(fleshSum !== biomechSum, 'biomech palette differs from flesh')
 
 const atlas = exportAtlas(catalog, recipe, styles.debug)
 assert(atlas.json.frames.length === frames.length, 'atlas json lists every frame')

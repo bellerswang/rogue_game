@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_06",
+  "name": "飞行抓钳",
+  "skeleton": "skel_flyer",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_anomalocaris_claw", "level": 2 },
+    "back": { "id": "back_meganeura_wings", "level": 2 },
+    "tail": { "id": "tail_ankylosaurus_club", "level": 2 }
+  }
+}

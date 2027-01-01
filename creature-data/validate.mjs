@@ -69,7 +69,9 @@ export function validateStyle(style) {
   const leaked = hasForbiddenKey(style, FORBIDDEN_STYLE_KEYS)
   if (leaked) errors.push(`style pack must not contain ${leaked}`)
   for (const [id, material] of Object.entries(style.materials ?? {})) {
-    if (!material.body || !material.roles) errors.push(`material ${id} missing body/roles`)
+    const legacy = material.body && material.roles
+    const indexed = material.palette && material.palette['1'] && material.palette['8']
+    if (!legacy && !indexed) errors.push(`material ${id} missing body/roles or indexed palette`)
   }
   return { ok: errors.length === 0, errors }
 }

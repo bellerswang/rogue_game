@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_02",
+  "name": "游鱼骨颌",
+  "skeleton": "skel_swimmer",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_dunkleosteus_jaw", "level": 2 },
+    "back": { "id": "back_dimetrodon_sail", "level": 2 },
+    "tail": { "id": "tail_ankylosaurus_club", "level": 2 }
+  }
+}

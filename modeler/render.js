@@ -1,3 +1,5 @@
+import { renderLithic } from './lithic.js'
+
 const INDEX = { transparent: 0, outline: 1, shadow: 2, mid: 3, highlight: 4 }
 
 function hexToRgb(hex) {
@@ -5,7 +7,7 @@ function hexToRgb(hex) {
   return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)]
 }
 
-function makeGrid(w, h) {
+export function makeGrid(w, h) {
   return { w, h, data: new Uint8Array(w * h) }
 }
 
@@ -182,7 +184,7 @@ const DRAW = {
   },
 }
 
-function poseOffset(skeleton, pose, t, attackSlot, organ) {
+export function poseOffset(skeleton, pose, t, attackSlot, organ) {
   const idleAmp = organ?.anim?.idle?.amp ?? 1
   if (pose === 'idle') {
     const bob = Math.round(Math.sin(t * 4) * idleAmp)
@@ -239,7 +241,7 @@ function paintGrid(rgba, grid, ramp, texture) {
   }
 }
 
-function worldSocket(skeleton, slot, poseInfo, slotId) {
+export function worldSocket(skeleton, slot, poseInfo, slotId) {
   const ext = slotExtend(slot, poseInfo, slotId)
   return [
     skeleton.anchor[0] + slot.socket[0] + poseInfo.x + ext.x,
@@ -248,6 +250,11 @@ function worldSocket(skeleton, slot, poseInfo, slotId) {
 }
 
 export function renderCreature(catalog, recipe, style, options = {}) {
+  if (style?.pipeline === 'indexed16') {
+    const frame = renderLithic(catalog, recipe, style, options, { makeGrid, poseOffset, worldSocket })
+    if (options.overlay) drawOverlay(frame.rgba, frame.width, frame.height, catalog.skeletons[recipe.skeleton], frame.sockets)
+    return frame
+  }
   const pose = options.pose ?? 'idle'
   const t = options.t ?? 0
   const attackSlot = options.attackSlot ?? Object.keys(catalog.skeletons[recipe.skeleton].slots)[0]

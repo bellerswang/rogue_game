@@ -17,7 +17,7 @@ const state = {
     id: 'draft',
     name: '草稿',
     skeleton: 'skel_swimmer',
-    style: 'debug',
+    style: 'lithic',
     material: 'flesh',
     organs: {
       head: { id: 'head_anomalocaris_claw', level: 2 },
@@ -270,7 +270,10 @@ async function boot() {
     state.catalog = await loadJson('catalog.json')
     const index = await loadJson('styles/index.json')
     for (const id of index.styles) state.styles[id] = await loadJson(`styles/${id}/style.json`)
-    const ids = ['sample_swimmer_loaded', 'sample_crawler_loaded', 'sample_flyer_loaded', 'sample_myriapod_loaded']
+    const ids = [
+      'sample_lithic_01', 'sample_lithic_02', 'sample_lithic_03', 'sample_lithic_04',
+      'sample_lithic_05', 'sample_lithic_06', 'sample_lithic_07', 'sample_lithic_08',
+    ]
     state.recipes = await Promise.all(ids.map((id) => loadJson(`recipes/${id}.json`)))
     bind()
     sync()

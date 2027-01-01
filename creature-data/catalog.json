@@ -2,9 +2,18 @@
   "schema_version": 2,
   "contract": "wildsplice-creature",
   "display": {
-    "game_viewport": [1152, 648],
-    "phone_landscape_css": [844, 390],
-    "native_canvas": [160, 112],
+    "game_viewport": [
+      1152,
+      648
+    ],
+    "phone_landscape_css": [
+      844,
+      390
+    ],
+    "native_canvas": [
+      192,
+      144
+    ],
     "game_integer_scale": 3
   },
   "checks": {
@@ -13,242 +22,1192 @@
     "envelope_overflow_warn": 0
   },
   "slot_types": {
-    "head": { "grow": "forward", "axis_deg": 0 },
-    "back": { "grow": "up", "axis_deg": -90 },
-    "tail": { "grow": "backward", "axis_deg": 180 }
+    "head": {
+      "grow": "forward",
+      "axis_deg": 0
+    },
+    "back": {
+      "grow": "up",
+      "axis_deg": -90
+    },
+    "tail": {
+      "grow": "backward",
+      "axis_deg": 180
+    }
   },
   "skeletons": {
     "skel_swimmer": {
-      "name": "游鱼骨架",
+      "name": "\u6e38\u9c7c\u9aa8\u67b6",
       "locomotion": "swim",
       "max_organs": 3,
-      "anchor": [68, 60],
-      "core": { "rx": 10, "ry": 5 },
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 24,
+        "ry": 10
+      },
       "level_size": {
-        "1": { "length": 0.75, "bulk": 0.75 },
-        "2": { "length": 1, "bulk": 1 },
-        "3": { "length": 1.3, "bulk": 1.25 }
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
       },
       "slots": {
-        "head": { "type": "head", "socket": [11, 0], "grow": "forward", "axis_deg": 0, "max_length": 36, "envelope": [-6, -16, 54, 34] },
-        "back": { "type": "back", "socket": [0, -6], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-26, -52, 52, 58] },
-        "tail": { "type": "tail", "socket": [-11, 1], "grow": "backward", "axis_deg": 180, "max_length": 36, "envelope": [-50, -18, 56, 36] }
+        "head": {
+          "type": "head",
+          "socket": [
+            24,
+            0
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -18,
+            52,
+            40
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            0,
+            -10
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -36,
+            -56,
+            72,
+            64
+          ]
+        },
+        "tail": {
+          "type": "tail",
+          "socket": [
+            -24,
+            0
+          ],
+          "grow": "backward",
+          "axis_deg": 180,
+          "max_length": 40,
+          "envelope": [
+            -52,
+            -24,
+            60,
+            44
+          ]
+        }
       },
       "joints": [
-        { "id": "root", "parent": null, "offset": [0, 0] },
-        { "id": "head", "parent": "root", "offset": [11, 0] },
-        { "id": "back", "parent": "root", "offset": [0, -6] },
-        { "id": "tail", "parent": "root", "offset": [-11, 1] },
-        { "id": "tail_tip", "parent": "tail", "offset": [-8, 0] }
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            24,
+            0
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            0,
+            -10
+          ]
+        },
+        {
+          "id": "tail",
+          "parent": "root",
+          "offset": [
+            -24,
+            0
+          ]
+        },
+        {
+          "id": "tail_tip",
+          "parent": "tail",
+          "offset": [
+            -8,
+            0
+          ]
+        }
       ]
     },
     "skel_crawler": {
-      "name": "爬行骨架",
+      "name": "\u722c\u884c\u9aa8\u67b6",
       "locomotion": "walk",
       "max_organs": 3,
-      "anchor": [68, 58],
-      "core": { "rx": 12, "ry": 4 },
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 24,
+        "ry": 11
+      },
       "level_size": {
-        "1": { "length": 0.75, "bulk": 0.75 },
-        "2": { "length": 1, "bulk": 1 },
-        "3": { "length": 1.3, "bulk": 1.25 }
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
       },
       "slots": {
-        "head": { "type": "head", "socket": [13, -1], "grow": "forward", "axis_deg": 0, "max_length": 36, "envelope": [-6, -16, 54, 38] },
-        "back": { "type": "back", "socket": [0, -5], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-28, -52, 56, 58] },
-        "tail": { "type": "tail", "socket": [-13, 0], "grow": "backward", "axis_deg": 180, "max_length": 36, "envelope": [-50, -18, 56, 36] }
+        "head": {
+          "type": "head",
+          "socket": [
+            24,
+            -1
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -18,
+            52,
+            40
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            0,
+            -9
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -36,
+            -56,
+            72,
+            64
+          ]
+        },
+        "tail": {
+          "type": "tail",
+          "socket": [
+            -24,
+            0
+          ],
+          "grow": "backward",
+          "axis_deg": 180,
+          "max_length": 40,
+          "envelope": [
+            -52,
+            -24,
+            60,
+            44
+          ]
+        }
       },
       "joints": [
-        { "id": "root", "parent": null, "offset": [0, 0] },
-        { "id": "head", "parent": "root", "offset": [13, -1] },
-        { "id": "back", "parent": "root", "offset": [0, -5] },
-        { "id": "tail", "parent": "root", "offset": [-13, 0] },
-        { "id": "leg_fl", "parent": "root", "offset": [6, 4] },
-        { "id": "leg_fr", "parent": "root", "offset": [2, 4] },
-        { "id": "leg_bl", "parent": "root", "offset": [-4, 4] },
-        { "id": "leg_br", "parent": "root", "offset": [-8, 4] }
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            24,
+            -1
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            0,
+            -9
+          ]
+        },
+        {
+          "id": "tail",
+          "parent": "root",
+          "offset": [
+            -24,
+            0
+          ]
+        },
+        {
+          "id": "leg_fl",
+          "parent": "root",
+          "offset": [
+            6,
+            4
+          ]
+        },
+        {
+          "id": "leg_fr",
+          "parent": "root",
+          "offset": [
+            2,
+            4
+          ]
+        },
+        {
+          "id": "leg_bl",
+          "parent": "root",
+          "offset": [
+            -4,
+            4
+          ]
+        },
+        {
+          "id": "leg_br",
+          "parent": "root",
+          "offset": [
+            -8,
+            4
+          ]
+        }
       ]
     },
     "skel_flyer": {
-      "name": "飞行骨架",
+      "name": "\u98de\u884c\u9aa8\u67b6",
       "locomotion": "flap",
       "max_organs": 3,
-      "anchor": [68, 62],
-      "core": { "rx": 8, "ry": 4 },
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 22,
+        "ry": 10
+      },
       "level_size": {
-        "1": { "length": 0.75, "bulk": 0.75 },
-        "2": { "length": 1, "bulk": 1 },
-        "3": { "length": 1.3, "bulk": 1.25 }
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
       },
       "slots": {
-        "head": { "type": "head", "socket": [9, 0], "grow": "forward", "axis_deg": 0, "max_length": 34, "envelope": [-6, -16, 52, 36] },
-        "back": { "type": "back", "socket": [0, -5], "grow": "up", "axis_deg": -90, "max_length": 42, "envelope": [-36, -54, 72, 60] },
-        "tail": { "type": "tail", "socket": [-9, 1], "grow": "backward", "axis_deg": 180, "max_length": 34, "envelope": [-48, -18, 54, 36] }
+        "head": {
+          "type": "head",
+          "socket": [
+            22,
+            0
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -18,
+            52,
+            40
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            0,
+            -10
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -36,
+            -56,
+            72,
+            64
+          ]
+        },
+        "tail": {
+          "type": "tail",
+          "socket": [
+            -22,
+            0
+          ],
+          "grow": "backward",
+          "axis_deg": 180,
+          "max_length": 40,
+          "envelope": [
+            -52,
+            -24,
+            60,
+            44
+          ]
+        }
       },
       "joints": [
-        { "id": "root", "parent": null, "offset": [0, 0] },
-        { "id": "head", "parent": "root", "offset": [9, 0] },
-        { "id": "back", "parent": "root", "offset": [0, -5] },
-        { "id": "wing_l", "parent": "back", "offset": [-6, -2] },
-        { "id": "wing_r", "parent": "back", "offset": [6, -2] },
-        { "id": "tail", "parent": "root", "offset": [-9, 1] }
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            22,
+            0
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            0,
+            -10
+          ]
+        },
+        {
+          "id": "wing_l",
+          "parent": "back",
+          "offset": [
+            -6,
+            -2
+          ]
+        },
+        {
+          "id": "wing_r",
+          "parent": "back",
+          "offset": [
+            6,
+            -2
+          ]
+        },
+        {
+          "id": "tail",
+          "parent": "root",
+          "offset": [
+            -22,
+            0
+          ]
+        }
       ]
     },
     "skel_myriapod": {
-      "name": "多足骨架",
+      "name": "\u591a\u8db3\u9aa8\u67b6",
       "locomotion": "walk",
       "max_organs": 2,
-      "anchor": [70, 58],
-      "core": { "rx": 16, "ry": 3 },
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 26,
+        "ry": 11
+      },
       "level_size": {
-        "1": { "length": 0.75, "bulk": 0.75 },
-        "2": { "length": 1, "bulk": 1 },
-        "3": { "length": 1.3, "bulk": 1.25 }
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
       },
       "slots": {
-        "head": { "type": "head", "socket": [17, 0], "grow": "forward", "axis_deg": 0, "max_length": 34, "envelope": [-6, -16, 52, 34] },
-        "back": { "type": "back", "socket": [0, -4], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-26, -52, 52, 58] }
+        "head": {
+          "type": "head",
+          "socket": [
+            26,
+            0
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -18,
+            52,
+            40
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            0,
+            -9
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -36,
+            -56,
+            72,
+            64
+          ]
+        }
       },
       "joints": [
-        { "id": "root", "parent": null, "offset": [0, 0] },
-        { "id": "head", "parent": "root", "offset": [17, 0] },
-        { "id": "back", "parent": "root", "offset": [0, -4] },
-        { "id": "leg_1", "parent": "root", "offset": [10, 3] },
-        { "id": "leg_2", "parent": "root", "offset": [5, 3] },
-        { "id": "leg_3", "parent": "root", "offset": [0, 3] },
-        { "id": "leg_4", "parent": "root", "offset": [-5, 3] },
-        { "id": "leg_5", "parent": "root", "offset": [-10, 3] },
-        { "id": "leg_6", "parent": "root", "offset": [-14, 3] }
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            26,
+            0
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            0,
+            -9
+          ]
+        },
+        {
+          "id": "leg_1",
+          "parent": "root",
+          "offset": [
+            10,
+            3
+          ]
+        },
+        {
+          "id": "leg_2",
+          "parent": "root",
+          "offset": [
+            5,
+            3
+          ]
+        },
+        {
+          "id": "leg_3",
+          "parent": "root",
+          "offset": [
+            0,
+            3
+          ]
+        },
+        {
+          "id": "leg_4",
+          "parent": "root",
+          "offset": [
+            -5,
+            3
+          ]
+        },
+        {
+          "id": "leg_5",
+          "parent": "root",
+          "offset": [
+            -10,
+            3
+          ]
+        },
+        {
+          "id": "leg_6",
+          "parent": "root",
+          "offset": [
+            -14,
+            3
+          ]
+        }
       ]
     }
   },
   "organs": {
     "head_anomalocaris_claw": {
-      "name": "奇虾抓钳",
-      "slot_types": ["head"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer", "skel_myriapod"],
+      "name": "\u5947\u867e\u6293\u94b3",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod"
+      ],
       "role": "attack",
       "levels": {
-        "1": { "length": 12, "bulk": 3, "reach": 16, "hitbox": [2, -5, 14, 10], "hurtbox": [0, -4, 12, 8] },
-        "2": { "length": 18, "bulk": 4, "reach": 22, "hitbox": [2, -6, 20, 12], "hurtbox": [0, -5, 16, 10] },
-        "3": { "length": 26, "bulk": 6, "reach": 30, "hitbox": [2, -8, 28, 16], "hurtbox": [0, -6, 22, 12] }
+        "1": {
+          "length": 16,
+          "bulk": 12,
+          "reach": 18,
+          "hitbox": [
+            2,
+            -6,
+            16,
+            12
+          ],
+          "hurtbox": [
+            0,
+            -6,
+            14,
+            12
+          ]
+        },
+        "2": {
+          "length": 21,
+          "bulk": 16,
+          "reach": 23,
+          "hitbox": [
+            2,
+            -8,
+            21,
+            16
+          ],
+          "hurtbox": [
+            0,
+            -8,
+            19,
+            16
+          ]
+        },
+        "3": {
+          "length": 26,
+          "bulk": 20,
+          "reach": 28,
+          "hitbox": [
+            2,
+            -10,
+            26,
+            20
+          ],
+          "hurtbox": [
+            0,
+            -10,
+            24,
+            20
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 6 },
-        "hit": { "frames": 2, "knock": 2 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 6
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
       }
     },
     "head_dunkleosteus_jaw": {
-      "name": "邓氏鱼骨颌",
-      "slot_types": ["head"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
+      "name": "\u9093\u6c0f\u9c7c\u9aa8\u988c",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer"
+      ],
       "role": "attack",
       "levels": {
-        "1": { "length": 12, "bulk": 6, "reach": 14, "hitbox": [1, -6, 13, 12], "hurtbox": [0, -5, 12, 10] },
-        "2": { "length": 18, "bulk": 8, "reach": 20, "hitbox": [1, -8, 19, 16], "hurtbox": [0, -7, 16, 14] },
-        "3": { "length": 24, "bulk": 11, "reach": 28, "hitbox": [1, -11, 26, 22], "hurtbox": [0, -9, 22, 18] }
+        "1": {
+          "length": 14,
+          "bulk": 12,
+          "reach": 16,
+          "hitbox": [
+            2,
+            -6,
+            14,
+            12
+          ],
+          "hurtbox": [
+            0,
+            -6,
+            12,
+            12
+          ]
+        },
+        "2": {
+          "length": 19,
+          "bulk": 16,
+          "reach": 21,
+          "hitbox": [
+            2,
+            -8,
+            19,
+            16
+          ],
+          "hurtbox": [
+            0,
+            -8,
+            17,
+            16
+          ]
+        },
+        "3": {
+          "length": 24,
+          "bulk": 20,
+          "reach": 26,
+          "hitbox": [
+            2,
+            -10,
+            24,
+            20
+          ],
+          "hurtbox": [
+            0,
+            -10,
+            22,
+            20
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 5 },
-        "hit": { "frames": 2, "knock": 2 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
       }
     },
     "head_sabre_tooth": {
-      "name": "剑齿",
-      "slot_types": ["head"],
-      "skeletons": ["skel_crawler", "skel_flyer", "skel_myriapod"],
+      "name": "\u5251\u9f7f",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod"
+      ],
       "role": "attack",
       "levels": {
-        "1": { "length": 10, "bulk": 3, "reach": 14, "hitbox": [2, 0, 10, 12], "hurtbox": [0, -3, 10, 12] },
-        "2": { "length": 16, "bulk": 4, "reach": 20, "hitbox": [2, 0, 12, 18], "hurtbox": [0, -3, 12, 16] },
-        "3": { "length": 22, "bulk": 5, "reach": 26, "hitbox": [2, 0, 14, 24], "hurtbox": [0, -4, 14, 22] }
+        "1": {
+          "length": 16,
+          "bulk": 6,
+          "reach": 18,
+          "hitbox": [
+            2,
+            -3,
+            16,
+            6
+          ],
+          "hurtbox": [
+            0,
+            -3,
+            14,
+            6
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 8,
+          "reach": 24,
+          "hitbox": [
+            2,
+            -4,
+            22,
+            8
+          ],
+          "hurtbox": [
+            0,
+            -4,
+            20,
+            8
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 10,
+          "reach": 30,
+          "hitbox": [
+            2,
+            -5,
+            28,
+            10
+          ],
+          "hurtbox": [
+            0,
+            -5,
+            26,
+            10
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 4 },
-        "hit": { "frames": 2, "knock": 2 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 4
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
       }
     },
     "back_orthoceras_shell": {
-      "name": "直角石壳",
-      "slot_types": ["back"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_myriapod"],
+      "name": "\u76f4\u89d2\u77f3\u58f3",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_myriapod"
+      ],
       "role": "defence",
       "levels": {
-        "1": { "length": 14, "bulk": 5, "reach": 8, "hitbox": [-4, -14, 8, 14], "hurtbox": [-5, -15, 10, 16] },
-        "2": { "length": 20, "bulk": 7, "reach": 10, "hitbox": [-5, -20, 10, 20], "hurtbox": [-6, -21, 12, 22] },
-        "3": { "length": 28, "bulk": 9, "reach": 12, "hitbox": [-6, -28, 12, 28], "hurtbox": [-8, -29, 16, 30] }
+        "1": {
+          "length": 24,
+          "bulk": 8,
+          "reach": 26,
+          "hitbox": [
+            -4,
+            -24,
+            8,
+            24
+          ],
+          "hurtbox": [
+            -5,
+            -25,
+            10,
+            26
+          ]
+        },
+        "2": {
+          "length": 30,
+          "bulk": 10,
+          "reach": 32,
+          "hitbox": [
+            -5,
+            -30,
+            10,
+            30
+          ],
+          "hurtbox": [
+            -6,
+            -31,
+            12,
+            32
+          ]
+        },
+        "3": {
+          "length": 33,
+          "bulk": 12,
+          "reach": 35,
+          "hitbox": [
+            -6,
+            -33,
+            12,
+            33
+          ],
+          "hurtbox": [
+            -7,
+            -34,
+            14,
+            35
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 3 },
-        "hit": { "frames": 2, "knock": 1 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 3
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 1
+        }
       }
     },
     "back_dimetrodon_sail": {
-      "name": "异齿龙帆",
-      "slot_types": ["back"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_myriapod"],
-      "role": "mobility",
+      "name": "\u5f02\u9f7f\u9f99\u5e06",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_myriapod"
+      ],
+      "role": "defence",
       "levels": {
-        "1": { "length": 12, "bulk": 10, "reach": 8, "hitbox": [-8, -12, 16, 12], "hurtbox": [-9, -13, 18, 14] },
-        "2": { "length": 18, "bulk": 14, "reach": 10, "hitbox": [-10, -18, 20, 18], "hurtbox": [-12, -19, 24, 20] },
-        "3": { "length": 26, "bulk": 20, "reach": 12, "hitbox": [-14, -26, 28, 26], "hurtbox": [-16, -27, 32, 28] }
+        "1": {
+          "length": 22,
+          "bulk": 22,
+          "reach": 24,
+          "hitbox": [
+            -11,
+            -22,
+            22,
+            22
+          ],
+          "hurtbox": [
+            -12,
+            -23,
+            24,
+            24
+          ]
+        },
+        "2": {
+          "length": 25,
+          "bulk": 26,
+          "reach": 27,
+          "hitbox": [
+            -13,
+            -25,
+            26,
+            25
+          ],
+          "hurtbox": [
+            -14,
+            -26,
+            28,
+            27
+          ]
+        },
+        "3": {
+          "length": 30,
+          "bulk": 30,
+          "reach": 32,
+          "hitbox": [
+            -15,
+            -30,
+            30,
+            30
+          ],
+          "hurtbox": [
+            -16,
+            -31,
+            32,
+            32
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 4 },
-        "hit": { "frames": 2, "knock": 1 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 4
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 1
+        }
       }
     },
     "back_meganeura_wings": {
-      "name": "巨脉蜻蜓翼",
-      "slot_types": ["back"],
-      "skeletons": ["skel_flyer", "skel_crawler"],
+      "name": "\u5de8\u8109\u873b\u8713\u7ffc",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_flyer",
+        "skel_crawler"
+      ],
       "role": "mobility",
       "levels": {
-        "1": { "length": 12, "bulk": 8, "reach": 10, "hitbox": [-12, -12, 24, 12], "hurtbox": [-13, -13, 26, 14] },
-        "2": { "length": 18, "bulk": 12, "reach": 12, "hitbox": [-18, -18, 36, 18], "hurtbox": [-19, -19, 38, 20] },
-        "3": { "length": 26, "bulk": 16, "reach": 14, "hitbox": [-26, -26, 52, 26], "hurtbox": [-27, -27, 54, 28] }
+        "1": {
+          "length": 22,
+          "bulk": 6,
+          "reach": 24,
+          "hitbox": [
+            -3,
+            -22,
+            6,
+            22
+          ],
+          "hurtbox": [
+            -4,
+            -23,
+            8,
+            24
+          ]
+        },
+        "2": {
+          "length": 28,
+          "bulk": 8,
+          "reach": 30,
+          "hitbox": [
+            -4,
+            -28,
+            8,
+            28
+          ],
+          "hurtbox": [
+            -5,
+            -29,
+            10,
+            30
+          ]
+        },
+        "3": {
+          "length": 31,
+          "bulk": 10,
+          "reach": 33,
+          "hitbox": [
+            -5,
+            -31,
+            10,
+            31
+          ],
+          "hurtbox": [
+            -6,
+            -32,
+            12,
+            33
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 2 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 5 },
-        "hit": { "frames": 2, "knock": 1 }
+        "idle": {
+          "cycle": 4,
+          "amp": 2
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 1
+        }
       }
     },
     "tail_stegosaurus_spikes": {
-      "name": "剑龙尾刺",
-      "slot_types": ["tail"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
+      "name": "\u5251\u9f99\u5c3e\u523a",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer"
+      ],
       "role": "attack",
       "levels": {
-        "1": { "length": 10, "bulk": 6, "reach": 14, "hitbox": [-12, -6, 12, 12], "hurtbox": [-11, -5, 12, 10] },
-        "2": { "length": 16, "bulk": 8, "reach": 20, "hitbox": [-18, -8, 18, 16], "hurtbox": [-16, -7, 16, 14] },
-        "3": { "length": 22, "bulk": 11, "reach": 26, "hitbox": [-24, -11, 24, 22], "hurtbox": [-22, -9, 22, 18] }
+        "1": {
+          "length": 20,
+          "bulk": 14,
+          "reach": 22,
+          "hitbox": [
+            -20,
+            -7,
+            20,
+            14
+          ],
+          "hurtbox": [
+            -19,
+            -7,
+            20,
+            14
+          ]
+        },
+        "2": {
+          "length": 26,
+          "bulk": 18,
+          "reach": 28,
+          "hitbox": [
+            -26,
+            -9,
+            26,
+            18
+          ],
+          "hurtbox": [
+            -25,
+            -9,
+            26,
+            18
+          ]
+        },
+        "3": {
+          "length": 32,
+          "bulk": 22,
+          "reach": 34,
+          "hitbox": [
+            -32,
+            -11,
+            32,
+            22
+          ],
+          "hurtbox": [
+            -31,
+            -11,
+            32,
+            22
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 6 },
-        "hit": { "frames": 2, "knock": 2 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 6
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
       }
     },
     "tail_ankylosaurus_club": {
-      "name": "甲龙尾锤",
-      "slot_types": ["tail"],
-      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
+      "name": "\u7532\u9f99\u5c3e\u9524",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer"
+      ],
       "role": "attack",
       "levels": {
-        "1": { "length": 12, "bulk": 5, "reach": 16, "hitbox": [-16, -5, 16, 10], "hurtbox": [-14, -4, 14, 8] },
-        "2": { "length": 18, "bulk": 7, "reach": 22, "hitbox": [-22, -7, 22, 14], "hurtbox": [-20, -6, 20, 12] },
-        "3": { "length": 24, "bulk": 10, "reach": 28, "hitbox": [-28, -10, 28, 20], "hurtbox": [-26, -8, 26, 16] }
+        "1": {
+          "length": 18,
+          "bulk": 8,
+          "reach": 20,
+          "hitbox": [
+            -18,
+            -4,
+            18,
+            8
+          ],
+          "hurtbox": [
+            -17,
+            -4,
+            18,
+            8
+          ]
+        },
+        "2": {
+          "length": 24,
+          "bulk": 11,
+          "reach": 26,
+          "hitbox": [
+            -24,
+            -6,
+            24,
+            11
+          ],
+          "hurtbox": [
+            -23,
+            -6,
+            24,
+            11
+          ]
+        },
+        "3": {
+          "length": 30,
+          "bulk": 14,
+          "reach": 32,
+          "hitbox": [
+            -30,
+            -7,
+            30,
+            14
+          ],
+          "hurtbox": [
+            -29,
+            -7,
+            30,
+            14
+          ]
+        }
       },
       "anim": {
-        "idle": { "cycle": 4, "amp": 1 },
-        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 7 },
-        "hit": { "frames": 2, "knock": 2 }
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 7
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
       }
     }
   }

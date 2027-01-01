@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_08",
+  "name": "多足剑齿",
+  "skeleton": "skel_myriapod",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_sabre_tooth", "level": 2 },
+    "back": { "id": "back_dimetrodon_sail", "level": 2 }
+  }
+}

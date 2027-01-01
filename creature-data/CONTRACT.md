@@ -82,7 +82,17 @@ modeler/
 5. `shapes.cores`、`shapes.organs`、`shapes.limbs`：绘制种类，或以后改成 sprite 源
 6. 如使用 sprite，把 PNG 放在同一风格目录，并在 shape 里写相对路径
 
-当前仓库只带两套占位风格：`debug` 和 `debug_alt`。它们明确不是最终美术。正式风格圣经到来后，新增 `styles/<style_id>/` 即可，不必改骨架数据。
+当前占位风格是 `debug` 和 `debug_alt`。正式风格包是 `lithic`（石印纪）。
+
+`schema_version` 仍为 2。lithic 只增加可选字段，旧风格包继续可读：
+
+- `pipeline: "indexed16"`
+- 材质使用 16 色 `palette`，不再要求 `body` / `roles`
+- `shapes.cores` 可写头、躯干、尾根、眼睛、嘴线和肢体尺寸
+- `shapes.organs` 可写形状种类和每级参数
+- 可选 `sprites`，`draw: "sprite"` 时按索引行贴图
+
+骨架 catalog 仍然不含颜色和外形。
 
 建模器可以用任意骨架搭配任意已登记风格包。
 

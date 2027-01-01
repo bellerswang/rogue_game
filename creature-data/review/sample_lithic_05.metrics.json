@@ -1,0 +1,30 @@
+{
+  "id": "sample_lithic_05",
+  "bbox": {
+    "minX": 47,
+    "minY": 44,
+    "maxX": 135,
+    "maxY": 94
+  },
+  "silhouette_area": 1473,
+  "body_area": 576,
+  "organs": {
+    "head": {
+      "area": 183,
+      "overlap_with_body_pct": 1.64
+    },
+    "back": {
+      "area": 233,
+      "overlap_with_body_pct": 6.44
+    },
+    "tail": {
+      "area": 193,
+      "overlap_with_body_pct": 9.84
+    }
+  },
+  "body_organ_contrast": {
+    "body_mid_luminance": 0.0654,
+    "organ_mid_luminance_min": 0.3516,
+    "delta": 0.2862
+  }
+}

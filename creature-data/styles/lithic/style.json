@@ -1,0 +1,795 @@
+{
+  "schema_version": 2,
+  "id": "lithic",
+  "name": "石印纪 · Lithic Chronicle",
+  "pipeline": "indexed16",
+  "outline_px": 1,
+  "shading": "hard3",
+  "dithering": "none",
+  "outline": {
+    "color_index": 1,
+    "color": "#14151A",
+    "body_width_px": 1,
+    "organ_width_px": 1,
+    "placement": "outside",
+    "connectivity": 4,
+    "separate_per_part": true,
+    "include_attachment_boundary": true,
+    "rule": "每个部件独立生成一圈 1 px 外描边；器官与身体的连接处也保留描边。描边是唯一允许的 1 px 连续线，内部细节一律至少 2 px。"
+  },
+  "shading_rules": {
+    "light_direction": "upper_left_when_facing_right",
+    "mirror_with_sprite": true,
+    "levels": 3,
+    "body_indices": {
+      "dark": 2,
+      "mid": 3,
+      "light": 4
+    },
+    "organ_indices": {
+      "attack": {
+        "dark": 7,
+        "mid": 8,
+        "light": 9
+      },
+      "defense": {
+        "dark": 10,
+        "mid": 11,
+        "light": 12
+      },
+      "mobility": {
+        "dark": 13,
+        "mid": 14,
+        "light": 15
+      }
+    },
+    "area_ratio": {
+      "light": 0.25,
+      "mid": 0.5,
+      "dark": 0.25
+    },
+    "material_highlight_index": 6,
+    "gradient": false
+  },
+  "texture_compositing": {
+    "order": [
+      "base_shading",
+      "structural_markings",
+      "material_texture",
+      "eyes_and_mouth",
+      "outline"
+    ],
+    "preserve_indices": [
+      0,
+      1,
+      5
+    ],
+    "cleanup": "纹理裁切后，只保留属于至少一个同色 2×2 实心方块的纹理像素；其余恢复底色。"
+  },
+  "palette_roles": {
+    "0": "transparent",
+    "1": "outline",
+    "2": "body_dark",
+    "3": "body_mid",
+    "4": "body_light",
+    "5": "eye",
+    "6": "material_light",
+    "7": "attack_dark",
+    "8": "attack_mid",
+    "9": "attack_light",
+    "10": "defense_dark",
+    "11": "defense_mid",
+    "12": "defense_light",
+    "13": "mobility_dark",
+    "14": "mobility_mid",
+    "15": "mobility_light",
+    "16": "material_dark"
+  },
+  "materials": {
+    "bone": {
+      "name": "白骨化石",
+      "palette": {
+        "0": null,
+        "1": "#14151A",
+        "2": "#454640",
+        "3": "#625F54",
+        "4": "#827B6B",
+        "5": "#F6EDD5",
+        "6": "#D9CDB0",
+        "7": "#B94F2B",
+        "8": "#F68242",
+        "9": "#FFB071",
+        "10": "#477F9E",
+        "11": "#79B5D0",
+        "12": "#B5DFE9",
+        "13": "#86A83B",
+        "14": "#BED650",
+        "15": "#E3F08A",
+        "16": "#302F2C"
+      },
+      "texture": {
+        "tile_size": [
+          16,
+          16
+        ],
+        "anchor": "part_root",
+        "symbols": {
+          ".": null,
+          "A": 6,
+          "D": 16
+        },
+        "description": "横向错开的宽象牙色骨板，每块骨板右侧接 2 px 暗色裂隙。身体上形成清楚的化石骨节。",
+        "body": {
+          "pattern": [
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "AAAAAADD........",
+            "......DD........",
+            "......DD........",
+            "........AAAAAADD",
+            "........AAAAAADD",
+            "........AAAAAADD",
+            "........AAAAAADD",
+            "..............DD",
+            "..............DD"
+          ],
+          "light_density": 0.2812,
+          "dark_density": 0.125,
+          "density": 0.4062
+        },
+        "organ": {
+          "pattern": [
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "................",
+            "................",
+            "........AAAA....",
+            "........AAAA....",
+            "........AAAA....",
+            "........AAAA....",
+            "........DD......",
+            "........DD......",
+            "................",
+            "................"
+          ],
+          "light_density": 0.1562,
+          "dark_density": 0.0156,
+          "density": 0.1719
+        }
+      }
+    },
+    "flesh": {
+      "name": "血肉",
+      "palette": {
+        "0": null,
+        "1": "#14151A",
+        "2": "#4B2C32",
+        "3": "#693B43",
+        "4": "#854F55",
+        "5": "#F5DEB8",
+        "6": "#B87578",
+        "7": "#C7472F",
+        "8": "#FF7848",
+        "9": "#FFB17A",
+        "10": "#467C9D",
+        "11": "#75B2D2",
+        "12": "#B2DDED",
+        "13": "#83AA3C",
+        "14": "#BED650",
+        "15": "#E2EF88",
+        "16": "#382128"
+      },
+      "texture": {
+        "tile_size": [
+          16,
+          16
+        ],
+        "anchor": "part_root",
+        "symbols": {
+          ".": null,
+          "A": 6,
+          "D": 16
+        },
+        "description": "斜向、逐级错位的粗肌束暗沟，旁边配 2×2 或 4×2 的湿润高光。只用曲线感的阶梯块，不用直线网格。",
+        "body": {
+          "pattern": [
+            "DDDD............",
+            "DDDD............",
+            "..DDAAAA........",
+            "..DDAAAA........",
+            "....DDDD........",
+            "....DDDD........",
+            "......DDDD......",
+            "......DDDD......",
+            "........DDAAAA..",
+            "........DDAAAA..",
+            "..........DDDD..",
+            "..........DDDD..",
+            "............DD..",
+            "............DD..",
+            "................",
+            "................"
+          ],
+          "light_density": 0.0625,
+          "dark_density": 0.1719,
+          "density": 0.2344
+        },
+        "organ": {
+          "pattern": [
+            "................",
+            "................",
+            "..DDDD..........",
+            "..DDDD..........",
+            "....DDDD........",
+            "....DDDD........",
+            "......AA........",
+            "......AA........",
+            "................",
+            "................",
+            "................",
+            "................",
+            "............DD..",
+            "............DD..",
+            "............DD..",
+            "............DD.."
+          ],
+          "light_density": 0.0156,
+          "dark_density": 0.0938,
+          "density": 0.1094
+        }
+      }
+    },
+    "biomech": {
+      "name": "生物机械",
+      "palette": {
+        "0": null,
+        "1": "#14151A",
+        "2": "#4A6276",
+        "3": "#6C8497",
+        "4": "#8DA1B1",
+        "5": "#EAFBFF",
+        "6": "#D5E8F2",
+        "7": "#CC5B32",
+        "8": "#FF964F",
+        "9": "#FFC58F",
+        "10": "#579FC2",
+        "11": "#9ADAF3",
+        "12": "#CCF3FC",
+        "13": "#98BD48",
+        "14": "#D3E96A",
+        "15": "#EFF8A6",
+        "16": "#26384B"
+      },
+      "texture": {
+        "tile_size": [
+          16,
+          16
+        ],
+        "anchor": "part_root",
+        "symbols": {
+          ".": null,
+          "A": 6,
+          "D": 16
+        },
+        "description": "水平与垂直的直线板缝，板缝旁放 4×4 px 的银白晶体高光，身体和器官使用同样大小的高光。没有弧形肌束。",
+        "body": {
+          "pattern": [
+            "DDDDDDDDDDDDDDDD",
+            "DDDDDDDDDDDDDDDD",
+            "......DD........",
+            "......DD........",
+            "AAAA..DD........",
+            "AAAA..DD........",
+            "AAAA..DD........",
+            "AAAA..DD........",
+            "................",
+            "................",
+            "..........AAAA..",
+            "..........AAAA..",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          "light_density": 0.0938,
+          "dark_density": 0.1719,
+          "density": 0.2656
+        },
+        "organ": {
+          "pattern": [
+            "DDDDDDDD........",
+            "DDDDDDDD........",
+            "......DD........",
+            "......DD........",
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "AAAA............",
+            "................",
+            "................",
+            "................",
+            "................",
+            "..........DDDD..",
+            "..........DDDD..",
+            "................",
+            "................"
+          ],
+          "light_density": 0.0625,
+          "dark_density": 0.1094,
+          "density": 0.1719
+        }
+      }
+    },
+    "cosmic": {
+      "name": "异星宇宙血肉",
+      "palette": {
+        "0": null,
+        "1": "#14151A",
+        "2": "#352951",
+        "3": "#4B3A68",
+        "4": "#624F83",
+        "5": "#F4E6FF",
+        "6": "#A77BC0",
+        "7": "#C94C38",
+        "8": "#FF7D52",
+        "9": "#FFB88C",
+        "10": "#4986B0",
+        "11": "#80BFDF",
+        "12": "#BCE5F2",
+        "13": "#83AE43",
+        "14": "#C1DA55",
+        "15": "#E5F194",
+        "16": "#251C38"
+      },
+      "texture": {
+        "tile_size": [
+          16,
+          16
+        ],
+        "anchor": "part_root",
+        "symbols": {
+          ".": null,
+          "A": 6,
+          "D": 16
+        },
+        "description": "不规则的闭合椭圆星斑，外圈为紫粉色，内部和旁边有深紫色块。没有规整直线。",
+        "body": {
+          "pattern": [
+            "....AAAA........",
+            "....AAAA........",
+            "..AAAAAAAA......",
+            "..AAAAAAAA......",
+            "..AADDDDAA......",
+            "..AADDDDAA......",
+            "....DDDD........",
+            "....DDDD........",
+            "..........DD....",
+            "..........DD....",
+            "........DDAADD..",
+            "........DDAADD..",
+            "..........DD....",
+            "..........DD....",
+            "................",
+            "................"
+          ],
+          "light_density": 0.1406,
+          "dark_density": 0.125,
+          "density": 0.2656
+        },
+        "organ": {
+          "pattern": [
+            "..AAAA..........",
+            "..AAAA..........",
+            "..AAAA..........",
+            "..AAAA..........",
+            "....DD..........",
+            "....DD..........",
+            "................",
+            "................",
+            "..........DDDD..",
+            "..........DDDD..",
+            "..........DDAA..",
+            "..........DDAA..",
+            "................",
+            "................",
+            "................",
+            "................"
+          ],
+          "light_density": 0.0781,
+          "dark_density": 0.0625,
+          "density": 0.1406
+        }
+      }
+    }
+  },
+  "shapes": {
+    "cores": {
+      "skel_swimmer": {
+        "draw": "lithic_body",
+        "length_px": 48,
+        "head_px": 12,
+        "torso_px": 24,
+        "tail_px": 12,
+        "torso_height_px": 20,
+        "body_height_px": 20,
+        "legs": 0,
+        "leg_thickness_px": 0,
+        "leg_exposed_height_px": 0,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 5,
+          "center_below_head_top_px": 5
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
+      },
+      "skel_crawler": {
+        "draw": "lithic_body",
+        "length_px": 48,
+        "head_px": 14,
+        "torso_px": 22,
+        "tail_px": 12,
+        "torso_height_px": 18,
+        "body_height_px": 22,
+        "legs": 4,
+        "leg_thickness_px": 6,
+        "leg_exposed_height_px": 4,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 6,
+          "center_below_head_top_px": 3
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
+      },
+      "skel_flyer": {
+        "draw": "lithic_body",
+        "length_px": 44,
+        "head_px": 12,
+        "torso_px": 20,
+        "tail_px": 12,
+        "torso_height_px": 20,
+        "body_height_px": 20,
+        "legs": 0,
+        "leg_thickness_px": 0,
+        "leg_exposed_height_px": 0,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 5,
+          "center_below_head_top_px": 5
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": {
+          "width_px": 8,
+          "height_px": 4
+        }
+      },
+      "skel_myriapod": {
+        "draw": "lithic_body",
+        "length_px": 52,
+        "head_px": 12,
+        "torso_px": 28,
+        "tail_px": 12,
+        "torso_height_px": 18,
+        "body_height_px": 22,
+        "legs": 6,
+        "leg_thickness_px": 4,
+        "leg_exposed_height_px": 4,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 5,
+          "center_below_head_top_px": 5
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
+      }
+    },
+    "organs": {
+      "head_anomalocaris_claw": {
+        "draw": "open_segmented_sickle",
+        "parameters": {
+          "segments": 3,
+          "inner_teeth": 2,
+          "closed": false,
+          "segment_length_ratio": [
+            0.4,
+            0.35,
+            0.25
+          ]
+        },
+        "levels": {
+          "1": {
+            "length_px": 16,
+            "width_px": 12,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 4,
+            "curve_deg": 90,
+            "tip_root_gap_px": 6,
+            "tooth_length_px": 2
+          },
+          "2": {
+            "length_px": 21,
+            "width_px": 16,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 6,
+            "curve_deg": 110,
+            "tip_root_gap_px": 8,
+            "tooth_length_px": 3
+          },
+          "3": {
+            "length_px": 26,
+            "width_px": 20,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 8,
+            "curve_deg": 130,
+            "tip_root_gap_px": 10,
+            "tooth_length_px": 4
+          }
+        }
+      },
+      "head_dunkleosteus_jaw": {
+        "draw": "open_wedge_jaw",
+        "parameters": {
+          "plates": 2,
+          "upper_hooks": 1,
+          "lower_blades": 1
+        },
+        "levels": {
+          "1": {
+            "length_px": 14,
+            "width_px": 12,
+            "axis_angle_deg": 0,
+            "plate_thickness_px": 4,
+            "opening_deg": 30
+          },
+          "2": {
+            "length_px": 19,
+            "width_px": 16,
+            "axis_angle_deg": 0,
+            "plate_thickness_px": 5,
+            "opening_deg": 40
+          },
+          "3": {
+            "length_px": 24,
+            "width_px": 20,
+            "axis_angle_deg": 0,
+            "plate_thickness_px": 6,
+            "opening_deg": 50
+          }
+        }
+      },
+      "head_sabre_tooth": {
+        "draw": "forward_curved_sabre",
+        "parameters": {
+          "fangs": 1
+        },
+        "levels": {
+          "1": {
+            "length_px": 16,
+            "width_px": 6,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 6,
+            "curve_deg": 30
+          },
+          "2": {
+            "length_px": 22,
+            "width_px": 8,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 8,
+            "curve_deg": 40
+          },
+          "3": {
+            "length_px": 28,
+            "width_px": 10,
+            "axis_angle_deg": 0,
+            "root_thickness_px": 10,
+            "curve_deg": 50
+          }
+        }
+      },
+      "back_orthoceras_shell": {
+        "draw": "straight_cone",
+        "parameters": {
+          "transverse_bands": 2,
+          "band_width_px": 2
+        },
+        "levels": {
+          "1": {
+            "length_px": 24,
+            "width_px": 8,
+            "axis_angle_deg": 120
+          },
+          "2": {
+            "length_px": 30,
+            "width_px": 10,
+            "axis_angle_deg": 115
+          },
+          "3": {
+            "length_px": 33,
+            "width_px": 12,
+            "axis_angle_deg": 110
+          }
+        }
+      },
+      "back_dimetrodon_sail": {
+        "draw": "asymmetric_sail",
+        "parameters": {
+          "spines": 3,
+          "spine_width_px": 2,
+          "peak_position_from_front": 0.4
+        },
+        "levels": {
+          "1": {
+            "length_px": 22,
+            "width_px": 22,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "length_px": 25,
+            "width_px": 26,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "length_px": 30,
+            "width_px": 30,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "back_meganeura_wings": {
+        "draw": "separate_willow_wings",
+        "parameters": {
+          "wings": 2,
+          "minimum_gap_px": 4,
+          "widest_point_ratio": 0.6,
+          "internal_veins": 0
+        },
+        "levels": {
+          "1": {
+            "length_px": 22,
+            "width_px": 6,
+            "axis_angle_deg": 100,
+            "rear_length_px": 18,
+            "rear_width_px": 6,
+            "rear_angle_deg": 140
+          },
+          "2": {
+            "length_px": 28,
+            "width_px": 8,
+            "axis_angle_deg": 100,
+            "rear_length_px": 23,
+            "rear_width_px": 8,
+            "rear_angle_deg": 140
+          },
+          "3": {
+            "length_px": 31,
+            "width_px": 10,
+            "axis_angle_deg": 100,
+            "rear_length_px": 26,
+            "rear_width_px": 10,
+            "rear_angle_deg": 140
+          }
+        }
+      },
+      "tail_stegosaurus_spikes": {
+        "draw": "raised_radiating_spikes",
+        "parameters": {
+          "spikes": 4,
+          "minimum_spike_angle_deg": 110,
+          "maximum_spike_angle_deg": 180
+        },
+        "levels": {
+          "1": {
+            "length_px": 20,
+            "width_px": 14,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 4,
+            "spike_length_px": 8,
+            "spike_base_px": 4,
+            "spike_angles_deg": [
+              120,
+              140,
+              160,
+              180
+            ]
+          },
+          "2": {
+            "length_px": 26,
+            "width_px": 18,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 5,
+            "spike_length_px": 11,
+            "spike_base_px": 5,
+            "spike_angles_deg": [
+              115,
+              137,
+              158,
+              180
+            ]
+          },
+          "3": {
+            "length_px": 32,
+            "width_px": 22,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 6,
+            "spike_length_px": 14,
+            "spike_base_px": 6,
+            "spike_angles_deg": [
+              110,
+              133,
+              157,
+              180
+            ]
+          }
+        }
+      },
+      "tail_ankylosaurus_club": {
+        "draw": "shaft_and_oval_club",
+        "parameters": {
+          "club_count": 1,
+          "side_spikes": 0
+        },
+        "levels": {
+          "1": {
+            "length_px": 18,
+            "width_px": 8,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 4,
+            "club_length_px": 10
+          },
+          "2": {
+            "length_px": 24,
+            "width_px": 11,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 5,
+            "club_length_px": 13
+          },
+          "3": {
+            "length_px": 30,
+            "width_px": 14,
+            "axis_angle_deg": 170,
+            "shaft_thickness_px": 6,
+            "club_length_px": 17
+          }
+        }
+      }
+    },
+    "limbs": {
+      "draw": "lithic_limb"
+    }
+  },
+  "sprites": {}
+}
