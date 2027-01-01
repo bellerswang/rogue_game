@@ -1,13 +1,12 @@
 {
   "schema_version": 2,
   "id": "sample_lithic_05",
-  "name": "飞行骨颌",
-  "skeleton": "skel_flyer",
+  "name": "房角石头盾",
+  "skeleton": "skel_cephalopod",
   "style": "lithic",
   "material": "flesh",
   "organs": {
-    "head": { "id": "head_dunkleosteus_jaw", "level": 2 },
-    "back": { "id": "back_meganeura_wings", "level": 2 },
-    "tail": { "id": "tail_stegosaurus_spikes", "level": 2 }
+    "head": { "id": "head_trilobite_shield", "level": 2 },
+    "back": { "id": "back_ray_dorsal_fin", "level": 2 }
   }
 }

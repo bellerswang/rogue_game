@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_12",
+  "name": "水母漂浮",
+  "skeleton": "skel_drifter",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "top": { "id": "top_jelly_crown", "level": 2 },
+    "bottom": { "id": "bottom_jelly_tentacles", "level": 2 }
+  }
+}

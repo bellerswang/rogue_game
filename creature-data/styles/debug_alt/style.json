@@ -7,59 +7,222 @@
   "shading": "flat",
   "materials": {
     "bone": {
-      "body": { "outline": "#102028", "fill": "#3a6870", "shade": "#2a4c54", "highlight": "#5a8890" },
+      "body": {
+        "outline": "#102028",
+        "fill": "#3a6870",
+        "shade": "#2a4c54",
+        "highlight": "#5a8890"
+      },
       "roles": {
-        "attack": { "outline": "#102028", "fill": "#70c0c8", "shade": "#509098", "highlight": "#a0e0e4" },
-        "defence": { "outline": "#102028", "fill": "#68b0b8", "shade": "#488890", "highlight": "#98d0d4" },
-        "mobility": { "outline": "#102028", "fill": "#78c8c0", "shade": "#589890", "highlight": "#a8e0d8" }
+        "attack": {
+          "outline": "#102028",
+          "fill": "#70c0c8",
+          "shade": "#509098",
+          "highlight": "#a0e0e4"
+        },
+        "defence": {
+          "outline": "#102028",
+          "fill": "#68b0b8",
+          "shade": "#488890",
+          "highlight": "#98d0d4"
+        },
+        "mobility": {
+          "outline": "#102028",
+          "fill": "#78c8c0",
+          "shade": "#589890",
+          "highlight": "#a8e0d8"
+        }
       },
       "texture": "none"
     },
     "flesh": {
-      "body": { "outline": "#201028", "fill": "#684878", "shade": "#4c3458", "highlight": "#886898" },
+      "body": {
+        "outline": "#201028",
+        "fill": "#684878",
+        "shade": "#4c3458",
+        "highlight": "#886898"
+      },
       "roles": {
-        "attack": { "outline": "#201028", "fill": "#c070b0", "shade": "#905080", "highlight": "#e0a0d0" },
-        "defence": { "outline": "#201028", "fill": "#8870c0", "shade": "#685098", "highlight": "#b0a0e0" },
-        "mobility": { "outline": "#201028", "fill": "#a070c8", "shade": "#785098", "highlight": "#c8a0e0" }
+        "attack": {
+          "outline": "#201028",
+          "fill": "#c070b0",
+          "shade": "#905080",
+          "highlight": "#e0a0d0"
+        },
+        "defence": {
+          "outline": "#201028",
+          "fill": "#8870c0",
+          "shade": "#685098",
+          "highlight": "#b0a0e0"
+        },
+        "mobility": {
+          "outline": "#201028",
+          "fill": "#a070c8",
+          "shade": "#785098",
+          "highlight": "#c8a0e0"
+        }
       },
       "texture": "none"
     },
     "biomech": {
-      "body": { "outline": "#201028", "fill": "#584868", "shade": "#403450", "highlight": "#786888" },
+      "body": {
+        "outline": "#201028",
+        "fill": "#584868",
+        "shade": "#403450",
+        "highlight": "#786888"
+      },
       "roles": {
-        "attack": { "outline": "#201028", "fill": "#9078a0", "shade": "#705878", "highlight": "#b8a0c0" },
-        "defence": { "outline": "#201028", "fill": "#7888b0", "shade": "#586888", "highlight": "#a0b0d0" },
-        "mobility": { "outline": "#201028", "fill": "#889878", "shade": "#687858", "highlight": "#b0c0a0" }
+        "attack": {
+          "outline": "#201028",
+          "fill": "#9078a0",
+          "shade": "#705878",
+          "highlight": "#b8a0c0"
+        },
+        "defence": {
+          "outline": "#201028",
+          "fill": "#7888b0",
+          "shade": "#586888",
+          "highlight": "#a0b0d0"
+        },
+        "mobility": {
+          "outline": "#201028",
+          "fill": "#889878",
+          "shade": "#687858",
+          "highlight": "#b0c0a0"
+        }
       },
       "texture": "none"
     },
     "cosmic": {
-      "body": { "outline": "#201028", "fill": "#705080", "shade": "#543c60", "highlight": "#9070a0" },
+      "body": {
+        "outline": "#201028",
+        "fill": "#705080",
+        "shade": "#543c60",
+        "highlight": "#9070a0"
+      },
       "roles": {
-        "attack": { "outline": "#201028", "fill": "#d080b0", "shade": "#a06088", "highlight": "#f0b0d0" },
-        "defence": { "outline": "#201028", "fill": "#70b0c8", "shade": "#508898", "highlight": "#a0d8e4" },
-        "mobility": { "outline": "#201028", "fill": "#b0c070", "shade": "#889850", "highlight": "#d8e0a0" }
+        "attack": {
+          "outline": "#201028",
+          "fill": "#d080b0",
+          "shade": "#a06088",
+          "highlight": "#f0b0d0"
+        },
+        "defence": {
+          "outline": "#201028",
+          "fill": "#70b0c8",
+          "shade": "#508898",
+          "highlight": "#a0d8e4"
+        },
+        "mobility": {
+          "outline": "#201028",
+          "fill": "#b0c070",
+          "shade": "#889850",
+          "highlight": "#d8e0a0"
+        }
       },
       "texture": "none"
     }
   },
   "shapes": {
     "cores": {
-      "skel_swimmer": { "draw": "ellipse" },
-      "skel_crawler": { "draw": "capsule" },
-      "skel_flyer": { "draw": "ellipse" },
-      "skel_myriapod": { "draw": "capsule" }
+      "skel_swimmer": {
+        "draw": "ellipse"
+      },
+      "skel_crawler": {
+        "draw": "capsule"
+      },
+      "skel_flyer": {
+        "draw": "ellipse"
+      },
+      "skel_myriapod": {
+        "draw": "capsule"
+      },
+      "skel_arthropod": {
+        "draw": "capsule"
+      },
+      "skel_cephalopod": {
+        "draw": "capsule"
+      },
+      "skel_drifter": {
+        "draw": "ellipse"
+      }
     },
     "organs": {
-      "head_anomalocaris_claw": { "draw": "claw" },
-      "head_dunkleosteus_jaw": { "draw": "jaw" },
-      "head_sabre_tooth": { "draw": "sabre" },
-      "back_orthoceras_shell": { "draw": "cone" },
-      "back_dimetrodon_sail": { "draw": "sail" },
-      "back_meganeura_wings": { "draw": "wings" },
-      "tail_stegosaurus_spikes": { "draw": "spikes" },
-      "tail_ankylosaurus_club": { "draw": "club" }
+      "head_anomalocaris_claw": {
+        "draw": "claw"
+      },
+      "head_dunkleosteus_jaw": {
+        "draw": "jaw"
+      },
+      "head_sabre_tooth": {
+        "draw": "sabre"
+      },
+      "back_orthoceras_shell": {
+        "draw": "cone"
+      },
+      "back_dimetrodon_sail": {
+        "draw": "sail"
+      },
+      "back_meganeura_wings": {
+        "draw": "wings"
+      },
+      "tail_stegosaurus_spikes": {
+        "draw": "spikes"
+      },
+      "tail_ankylosaurus_club": {
+        "draw": "club"
+      },
+      "head_opabinia_proboscis": {
+        "draw": "sabre"
+      },
+      "head_eurypterid_pincer": {
+        "draw": "claw"
+      },
+      "head_trilobite_shield": {
+        "draw": "jaw"
+      },
+      "head_tiktaalik_snout": {
+        "draw": "jaw"
+      },
+      "back_trilobite_carapace": {
+        "draw": "sail"
+      },
+      "back_ray_dorsal_fin": {
+        "draw": "sail"
+      },
+      "back_crinoid_crown": {
+        "draw": "wings"
+      },
+      "back_arthropleura_plates": {
+        "draw": "box"
+      },
+      "tail_eurypterid_telson": {
+        "draw": "sabre"
+      },
+      "tail_scorpion_sting": {
+        "draw": "spikes"
+      },
+      "tail_forked_caudal": {
+        "draw": "wings"
+      },
+      "tail_hallucigenia_spines": {
+        "draw": "spikes"
+      },
+      "top_jelly_crown": {
+        "draw": "cone"
+      },
+      "top_jelly_keel": {
+        "draw": "sail"
+      },
+      "bottom_jelly_tentacles": {
+        "draw": "spikes"
+      },
+      "bottom_jelly_oral_arms": {
+        "draw": "wings"
+      }
     },
-    "limbs": { "draw": "stub" }
+    "limbs": {
+      "draw": "stub"
+    }
   }
 }

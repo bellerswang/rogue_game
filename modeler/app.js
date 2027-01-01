@@ -140,7 +140,7 @@ function currentFrame() {
   return renderCreature(state.catalog, state.recipe, currentStyle(), {
     pose: state.pose,
     t: state.t,
-    attackSlot: 'head',
+    attackSlot: Object.keys(skeleton().slots)[0],
     overlay: state.overlay,
   })
 }
@@ -180,7 +180,7 @@ function drawSheet() {
   const cell = Math.floor(canvas.width / recipes.length)
   recipes.forEach((recipe, i) => {
     const sil = silhouetteFrame(renderCreature(state.catalog, { ...recipe, style: state.recipe.style, material: state.recipe.material }, currentStyle()))
-    const scale = 2
+    const scale = Math.max(1, Math.floor((cell - 4) / sil.width))
     blitNearest(ctx, sil, i * cell + Math.round((cell - sil.width * scale) / 2), 28, scale, 1)
   })
   const list = $('warnings')
@@ -273,6 +273,7 @@ async function boot() {
     const ids = [
       'sample_lithic_01', 'sample_lithic_02', 'sample_lithic_03', 'sample_lithic_04',
       'sample_lithic_05', 'sample_lithic_06', 'sample_lithic_07', 'sample_lithic_08',
+      'sample_lithic_09', 'sample_lithic_10', 'sample_lithic_11', 'sample_lithic_12',
     ]
     state.recipes = await Promise.all(ids.map((id) => loadJson(`recipes/${id}.json`)))
     bind()

@@ -1,3 +1,5 @@
+import { drawLithicOrgan, stampRoot } from './lithic-organs.js'
+
 const OUTLINE = 1
 const EYE = 5
 const MAT_LIGHT = 6
@@ -16,8 +18,8 @@ function getPx(grid, x, y) {
 }
 
 function fillEllipse(grid, cx, cy, rx, ry, v) {
-  const rx2 = Math.max(0.8, rx) ** 2
-  const ry2 = Math.max(0.8, ry) ** 2
+  const rx2 = Math.max(1, rx) ** 2
+  const ry2 = Math.max(1, ry) ** 2
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
       const dx = x + 0.5 - cx
@@ -30,8 +32,8 @@ function fillEllipse(grid, cx, cy, rx, ry, v) {
 function fillRect(grid, x, y, w, h, v) {
   const x0 = Math.round(x)
   const y0 = Math.round(y)
-  for (let yy = y0; yy < y0 + Math.max(1, Math.round(h)); yy++) {
-    for (let xx = x0; xx < x0 + Math.max(1, Math.round(w)); xx++) setPx(grid, xx, yy, v)
+  for (let yy = y0; yy < y0 + Math.max(2, Math.round(h)); yy++) {
+    for (let xx = x0; xx < x0 + Math.max(2, Math.round(w)); xx++) setPx(grid, xx, yy, v)
   }
 }
 
@@ -49,29 +51,11 @@ function fillPoly(grid, pts, v) {
       const yi = pts[i][1]
       const yj = pts[j][1]
       if ((yi > ys) === (yj > ys)) continue
-      xs.push(pts[i][0] + ((ys - yi) * (pts[j][0] - pts[i][0])) / (yj - yi))
+      xs.push(pts[i][0] + ((ys - yi) * (pts[j][0] - pts[i][0])) / (yj - yi || 1))
     }
     xs.sort((a, b) => a - b)
     for (let k = 0; k + 1 < xs.length; k += 2) {
       for (let x = Math.ceil(xs[k] - 0.5); x <= Math.floor(xs[k + 1] - 0.5); x++) setPx(grid, x, y, v)
-    }
-  }
-}
-
-function thickLine(grid, x0, y0, x1, y1, radius, v) {
-  const dx = x1 - x0
-  const dy = y1 - y0
-  const len2 = dx * dx + dy * dy
-  const r = Math.max(1, radius)
-  for (let y = Math.floor(Math.min(y0, y1) - r - 1); y <= Math.ceil(Math.max(y0, y1) + r + 1); y++) {
-    for (let x = Math.floor(Math.min(x0, x1) - r - 1); x <= Math.ceil(Math.max(x0, x1) + r + 1); x++) {
-      const px = x + 0.5
-      const py = y + 0.5
-      let u = 0
-      if (len2 > 0) u = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / len2))
-      const qx = x0 + dx * u
-      const qy = y0 + dy * u
-      if ((px - qx) ** 2 + (py - qy) ** 2 <= r * r) setPx(grid, x, y, v)
     }
   }
 }
@@ -90,7 +74,7 @@ function shadeHard3(grid, role) {
   const filled = []
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
-      if (grid.data[y * grid.w + x]) filled.push([x, y])
+      if (grid.data[y * grid.w + x] > 1) filled.push([x, y])
     }
   }
   if (!filled.length) return
@@ -166,10 +150,90 @@ function addOutline(grid) {
   grid.data = next
 }
 
-function drawBody(grid, style, skeletonId, root, poseY) {
+function solidify(grid) {
+  const fill = 3
+  const next = grid.data.slice()
+  for (let y = 1; y < grid.h - 1; y++) {
+    for (let x = 1; x < grid.w - 1; x++) {
+      if (grid.data[y * grid.w + x] > 1) continue
+      const l = getPx(grid, x - 1, y) > 1
+      const r = getPx(grid, x + 1, y) > 1
+      const u = getPx(grid, x, y - 1) > 1
+      const d = getPx(grid, x, y + 1) > 1
+      if ((l && r) || (u && d)) {
+        next[y * grid.w + x] = getPx(grid, x - 1, y) > 1 ? getPx(grid, x - 1, y) : fill
+      }
+    }
+  }
+  grid.data = next
+  const cleaned = grid.data.slice()
+  for (let y = 0; y < grid.h; y++) {
+    for (let x = 0; x < grid.w; x++) {
+      if (grid.data[y * grid.w + x] <= 1) continue
+      let n = 0
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (getPx(grid, x + dx, y + dy) > 1) n++
+      }
+      const block = getPx(grid, x + 1, y) > 1 && getPx(grid, x, y + 1) > 1 && getPx(grid, x + 1, y + 1) > 1
+      if (n <= 1 && !block) cleaned[y * grid.w + x] = 0
+    }
+  }
+  grid.data = cleaned
+}
+
+function drawLegs(grid, core, torsoL, cy, th) {
+  if (!core.legs) return
+  const thick = Math.max(4, core.leg_thickness_px)
+  const exposed = core.leg_exposed_height_px
+  const count = core.legs
+  for (let i = 0; i < count; i++) {
+    const near = i % 2 === 0
+    const x = torsoL + 3 + Math.floor(i / 2) * (count === 6 ? 8 : 7) + (near ? 0 : -2)
+    fillRect(grid, x, cy + th / 2 - 1, thick, exposed + 1, near ? 3 : 2)
+  }
+}
+
+function drawBody(grid, style, skeletonId, root) {
   const core = style.shapes.cores[skeletonId]
   const cx = root[0]
-  const cy = root[1] + poseY
+  const cy = root[1]
+  const kind = core.draw ?? 'lithic_body'
+  if (kind === 'arthropod_body') {
+    const left = cx - 28
+    const right = cx + 26
+    fillEllipse(grid, cx - 2, cy, 26, 8, 3)
+    fillPoly(grid, [[right - 10, cy - 6], [right, cy - 3], [right, cy + 3], [right - 10, cy + 6]], 3)
+    fillPoly(grid, [[left, cy - 2], [left + 10, cy - 6], [left + 10, cy + 6], [left + 2, cy + 2]], 3)
+    for (let i = 0; i < 5; i++) {
+      const x = left + 10 + i * 8
+      fillRect(grid, x, cy - 12, 6, 5, 3)
+      fillRect(grid, x + 1, cy + 7, 6, 5, 2)
+    }
+    return { snout: right, cy, headTop: cy - 6, torsoL: left + 10, torsoR: right - 10 }
+  }
+  if (kind === 'cephalopod_body') {
+    const open = cx + 20
+    const tip = cx - 36
+    fillPoly(grid, [
+      [open, cy - 8],
+      [open, cy + 8],
+      [tip + 4, cy + 3],
+      [tip, cy],
+      [tip + 4, cy - 3],
+    ], 3)
+    fillRect(grid, open - 2, cy - 7, 8, 14, 3)
+    for (let i = 0; i < 4; i++) fillRect(grid, open + 4, cy - 7 + i * 4, 8, 3, 3)
+    return { snout: open + 10, cy, headTop: cy - 7, torsoL: tip + 8, torsoR: open }
+  }
+  if (kind === 'drifter_body') {
+    fillEllipse(grid, cx, cy - 3, 18, 13, 3)
+    fillRect(grid, cx - 16, cy + 6, 32, 5, 3)
+    fillRect(grid, cx - 12, cy + 9, 4, 4, 2)
+    fillRect(grid, cx - 2, cy + 9, 4, 4, 2)
+    fillRect(grid, cx + 8, cy + 9, 4, 4, 2)
+    return { snout: cx + 12, cy, headTop: cy - 12, torsoL: cx - 16, torsoR: cx + 16 }
+  }
+
   const head = core.head_px
   const torso = core.torso_px
   const tail = core.tail_px
@@ -179,197 +243,38 @@ function drawBody(grid, style, skeletonId, root, poseY) {
   const torsoR = torsoL + torso
   const snout = torsoR + head
   fillPoly(grid, [
-    [torsoR - 1, cy - 4],
+    [torsoR - 2, cy - 5],
     [snout - 2, cy - 4],
-    [snout, cy - 1],
-    [snout - 1, cy + 3],
-    [torsoR - 1, cy + 4],
+    [snout, cy],
+    [snout - 2, cy + 4],
+    [torsoR - 2, cy + 5],
   ], 3)
   fillEllipse(grid, (torsoL + torsoR) / 2, cy, torso / 2 + 1, th / 2, 3)
   fillPoly(grid, [
-    [left, cy - 1],
-    [torsoL + 1, cy - th / 2 + 1],
-    [torsoL + 1, cy + th / 2 - 1],
+    [left, cy - 2],
+    [torsoL + 2, cy - th / 2 + 1],
+    [torsoL + 2, cy + th / 2 - 1],
     [left + 2, cy + 2],
   ], 3)
   if (core.side_fins) {
     fillRect(grid, torsoL + 2, cy + th / 2 - 1, core.side_fins.width_px, core.side_fins.height_px, 3)
     fillRect(grid, torsoL + 4, cy + th / 2, core.side_fins.width_px, core.side_fins.height_px, 2)
   }
-  if (core.legs) {
-    const thick = Math.max(4, core.leg_thickness_px)
-    const exposed = core.leg_exposed_height_px
-    const count = core.legs
-    for (let i = 0; i < count; i++) {
-      const near = i % 2 === 0
-      const x = torsoL + 3 + Math.floor(i / 2) * (count === 6 ? 8 : 7) + (near ? 0 : -2)
-      fillRect(grid, x, cy + th / 2 - 1, thick, exposed + 1, near ? 3 : 2)
-    }
-  }
-  return { snout, cy, headTop: cy - 4, torsoL, torsoR }
+  drawLegs(grid, core, torsoL, cy, th)
+  return { snout, cy, headTop: cy - 5, torsoL, torsoR }
 }
 
 function stampEyeMouth(grid, body, core) {
-  const eyeX = body.snout - core.eye.center_behind_snout_px - 3
-  const eyeY = body.headTop + core.eye.center_below_head_top_px - 1
-  fillRect(grid, eyeX, eyeY, 4, 2, EYE)
-  fillRect(grid, eyeX + 4, eyeY, 2, 2, OUTLINE)
-  fillRect(grid, body.snout - 6, body.cy + 2, 4, 2, MAT_DARK)
-}
-
-function drawClaw(grid, ax, ay, level, extend) {
-  const length = Math.round(level.length_px * extend)
-  const thick = Math.max(2, Math.round(level.root_thickness_px / 2))
-  const curve = level.curve_deg
-  const lift = Math.max(4, Math.round(level.width_px * 0.45))
-  const p1 = [ax + length * 0.34, ay - lift]
-  const p2 = [ax + length * 0.72, ay - lift * 0.55]
-  const tip = [ax + length * 0.92, ay + Math.max(level.tip_root_gap_px * 0.35, 3)]
-  thickLine(grid, ax, ay - 1, p1[0], p1[1], thick, 8)
-  thickLine(grid, p1[0], p1[1], p2[0], p2[1], Math.max(2, thick - 0.4), 8)
-  thickLine(grid, p2[0], p2[1], tip[0], tip[1], Math.max(2, thick - 0.8), 8)
-  const tooth = Math.max(2, level.tooth_length_px)
-  fillRect(grid, p1[0] - 1, p1[1] + thick, 2, tooth, 8)
-  fillRect(grid, p2[0] - 1, p2[1] + thick, 2, tooth, 8)
-  void curve
-}
-
-function drawJaw(grid, ax, ay, level) {
-  const length = level.length_px
-  const thick = level.plate_thickness_px
-  const open = Math.max(3, Math.round(length * Math.tan((level.opening_deg * Math.PI) / 180) * 0.35))
-  fillPoly(grid, [
-    [ax, ay - 1],
-    [ax + 2, ay - thick - 1],
-    [ax + length - 2, ay - open - thick],
-    [ax + length, ay - open],
-    [ax + length - 3, ay - open + 1],
-    [ax + 3, ay - 1],
-  ], 8)
-  fillRect(grid, ax + length - 3, ay - open, 3, 2, 8)
-  fillPoly(grid, [
-    [ax, ay + 1],
-    [ax + length - 1, ay + open],
-    [ax + length - 2, ay + open + thick],
-    [ax + 2, ay + thick + 1],
-  ], 8)
-}
-
-function drawSabre(grid, ax, ay, level) {
-  const length = level.length_px
-  const thick = Math.max(2, Math.round(level.root_thickness_px / 2))
-  fillRect(grid, ax, ay - thick, thick + 1, thick * 2, 8)
-  const mid = [ax + length * 0.55, ay + 1]
-  const tip = [ax + length, ay + Math.round(length * Math.sin((level.curve_deg * Math.PI) / 180) * 0.45)]
-  thickLine(grid, ax + thick, ay, mid[0], mid[1], Math.max(2, thick - 1), 8)
-  thickLine(grid, mid[0], mid[1], tip[0], tip[1], 2, 8)
-}
-
-function drawCone(grid, ax, ay, level) {
-  const length = level.length_px
-  const width = level.width_px
-  const rad = ((level.axis_angle_deg - 90) * Math.PI) / 180
-  const tx = ax + Math.cos(rad) * length * 0.15 - Math.sin((level.axis_angle_deg * Math.PI) / 180) * 0
-  const tipX = ax - Math.round(length * Math.cos(((180 - level.axis_angle_deg) * Math.PI) / 180))
-  const tipY = ay - Math.round(length * Math.sin(((180 - level.axis_angle_deg) * Math.PI) / 180) * 0.15 + length * 0.85)
-  fillPoly(grid, [
-    [ax - width / 2, ay + 1],
-    [ax + width / 2, ay + 1],
-    [tipX + 1, tipY],
-    [tipX - 1, tipY],
-  ], 11)
-  const bandY1 = ay - Math.round(length * 0.35)
-  const bandY2 = ay - Math.round(length * 0.65)
-  fillRect(grid, ax - width / 2 + 1, bandY1, width - 2, 2, 10)
-  fillRect(grid, ax - width / 2 + 2, bandY2, width - 4, 2, 10)
-  void tx
-}
-
-function drawSail(grid, ax, ay, level) {
-  const height = level.length_px
-  const base = level.width_px
-  const left = ax - base / 2
-  const peakX = left + base * 0.4
-  fillPoly(grid, [
-    [left, ay + 1],
-    [left + base, ay + 1],
-    [left + base - 2, ay - height * 0.35],
-    [peakX, ay - height],
-    [left + 1, ay - height * 0.55],
-  ], 11)
-  for (const t of [0.25, 0.5, 0.75]) {
-    const x = left + base * t
-    fillRect(grid, x, ay - height * (t < 0.45 ? 0.7 : 0.45), 2, Math.round(height * 0.55), 10)
-  }
-}
-
-function willow(grid, ax, ay, length, width, angleDeg, v) {
-  const rad = (angleDeg * Math.PI) / 180
-  const dx = Math.cos(rad)
-  const dy = -Math.sin(rad)
-  const px = -dy
-  const py = dx
-  const tipX = ax + dx * length
-  const tipY = ay + dy * length
-  const midX = ax + dx * length * 0.6
-  const midY = ay + dy * length * 0.6
-  fillPoly(grid, [
-    [ax + px, ay + py],
-    [midX + px * width * 0.5, midY + py * width * 0.5],
-    [tipX, tipY],
-    [midX - px * width * 0.5, midY - py * width * 0.5],
-    [ax - px, ay - py],
-  ], v)
-}
-
-function drawWings(grid, ax, ay, level) {
-  willow(grid, ax, ay, level.length_px, level.width_px, level.axis_angle_deg, 14)
-  willow(grid, ax - 1, ay + 1, level.rear_length_px, level.rear_width_px, level.rear_angle_deg, 14)
-}
-
-function drawSpikes(grid, ax, ay, level) {
-  const length = level.length_px
-  const shaft = Math.max(2, Math.round(level.shaft_thickness_px / 2))
-  const endX = ax - length * 0.72
-  const endY = ay - Math.round(length * 0.12)
-  thickLine(grid, ax, ay, endX, endY, shaft, 8)
-  const roots = [
-    [ax - length * 0.65, endY],
-    [ax - length * 0.65, endY],
-    [endX, endY],
-    [endX, endY],
-  ]
-  level.spike_angles_deg.forEach((ang, i) => {
-    const rad = (ang * Math.PI) / 180
-    const [rx, ry] = roots[i]
-    const tx = rx + Math.cos(rad) * level.spike_length_px
-    const ty = ry - Math.sin(rad) * level.spike_length_px
-    const nx = Math.sin(rad) * (level.spike_base_px / 2)
-    const ny = Math.cos(rad) * (level.spike_base_px / 2)
-    fillPoly(grid, [[rx + nx, ry + ny], [rx - nx, ry - ny], [tx, ty]], 8)
-  })
-}
-
-function drawClub(grid, ax, ay, level) {
-  const length = level.length_px
-  const shaft = Math.max(2, Math.round(level.shaft_thickness_px / 2))
-  const clubL = level.club_length_px
-  const clubH = level.width_px
-  const endX = ax - (length - clubL * 0.45)
-  const endY = ay - Math.round(length * 0.12)
-  thickLine(grid, ax, ay, endX, endY, shaft, 8)
-  fillEllipse(grid, endX - clubL * 0.15, endY, clubL / 2, clubH / 2, 8)
-}
-
-const ORGAN_DRAW = {
-  open_segmented_sickle: drawClaw,
-  open_wedge_jaw: drawJaw,
-  forward_curved_sabre: drawSabre,
-  straight_cone: drawCone,
-  asymmetric_sail: drawSail,
-  separate_willow_wings: drawWings,
-  raised_radiating_spikes: drawSpikes,
-  shaft_and_oval_club: drawClub,
+  const eyeW = core.eye?.size_px?.[0] ?? 6
+  const eyeH = core.eye?.size_px?.[1] ?? 2
+  const eyeX = Math.round(body.snout - (core.eye?.center_behind_snout_px ?? 5) - eyeW / 2)
+  const eyeY = Math.round(body.headTop + (core.eye?.center_below_head_top_px ?? 5) - 1)
+  fillRect(grid, eyeX, eyeY, 4, eyeH, EYE)
+  fillRect(grid, eyeX + 4, eyeY, 2, eyeH, OUTLINE)
+  const mouthW = core.mouth?.width_px ?? 4
+  const mouthH = core.mouth?.height_px ?? 2
+  fillRect(grid, body.snout - 7, body.cy + 2, mouthW, mouthH, MAT_DARK)
+  void eyeW
 }
 
 export function stampIndexedSprite(grid, sprite, ox, oy) {
@@ -381,14 +286,22 @@ export function stampIndexedSprite(grid, sprite, ox, oy) {
   })
 }
 
+function compositeOrder(parts) {
+  const preferred = ['body', 'back', 'top', 'tail', 'bottom', 'head']
+  const keys = preferred.filter((key) => parts[key])
+  for (const key of Object.keys(parts)) if (!keys.includes(key)) keys.push(key)
+  return keys
+}
+
 export function renderLithic(catalog, recipe, style, options, helpers) {
   const { makeGrid, poseOffset, worldSocket } = helpers
   const pose = options.pose ?? 'idle'
   const t = options.t ?? 0
-  const attackSlot = options.attackSlot ?? 'head'
   const [w, h] = catalog.display.native_canvas
   const skeleton = catalog.skeletons[recipe.skeleton]
   const material = style.materials[recipe.material]
+  const firstSlot = Object.keys(skeleton.slots)[0]
+  const attackSlot = options.attackSlot ?? firstSlot
   const first = Object.values(recipe.organs).find(Boolean)
   const organDef = first ? catalog.organs[first.id] : null
   const poseInfo = poseOffset(skeleton, pose, t, attackSlot, organDef)
@@ -397,7 +310,8 @@ export function renderLithic(catalog, recipe, style, options, helpers) {
   const parts = {}
 
   const bodyGrid = makeGrid(w, h)
-  const bodyMeta = drawBody(bodyGrid, style, recipe.skeleton, sockets.root, 0)
+  const bodyMeta = drawBody(bodyGrid, style, recipe.skeleton, sockets.root)
+  solidify(bodyGrid)
   shadeHard3(bodyGrid, 'body')
   applyTexture(bodyGrid, material.texture.body, sockets.root[0], sockets.root[1])
   stampEyeMouth(bodyGrid, bodyMeta, style.shapes.cores[recipe.skeleton])
@@ -418,17 +332,21 @@ export function renderLithic(catalog, recipe, style, options, helpers) {
       if (level.rear_length_px) level.rear_length_px = Math.round(level.rear_length_px * extend)
     }
     const grid = makeGrid(w, h)
-    const root = [socket[0] - (slot.grow === 'forward' ? 2 : 0) + (slot.grow === 'backward' ? 2 : 0), socket[1] + (slot.grow === 'up' ? 2 : 0)]
+    const root = [
+      socket[0] - (slot.grow === 'forward' ? 2 : 0) + (slot.grow === 'backward' ? 2 : 0),
+      socket[1] + (slot.grow === 'up' ? 2 : 0) - (slot.grow === 'down' ? 2 : 0),
+    ]
+    stampRoot(grid, root[0], root[1], slot.grow, roleBase(catalog.organs[equipped.id].role))
+    let marks = null
     if (organStyle.draw === 'sprite' && style.sprites?.[organStyle.src]) {
       stampIndexedSprite(grid, style.sprites[organStyle.src], root[0], root[1])
     } else {
-      ORGAN_DRAW[organStyle.draw](grid, root[0], root[1], level, extend)
+      marks = drawLithicOrgan(grid, organStyle.draw, root[0], root[1], level, slot.grow)
     }
+    solidify(grid)
     const role = catalog.organs[equipped.id].role
     shadeHard3(grid, role)
-    if (organStyle.draw === 'straight_cone' || organStyle.draw === 'asymmetric_sail') {
-      // structural marks already drawn in dark; restore after shade by redrawing thin marks
-    }
+    if (typeof marks === 'function') marks()
     applyTexture(grid, material.texture.organ, root[0], root[1])
     addOutline(grid)
     parts[slotId] = { indices: grid.data, role, root }
@@ -444,10 +362,8 @@ export function renderLithic(catalog, recipe, style, options, helpers) {
 
   const rgba = new Uint8ClampedArray(w * h * 4)
   const palette = material.palette
-  const order = ['body', 'back', 'tail', 'head']
-  for (const key of order) {
+  for (const key of compositeOrder(parts)) {
     const part = parts[key]
-    if (!part) continue
     for (let i = 0; i < part.indices.length; i++) {
       const idx = part.indices[i]
       if (!idx) continue
@@ -467,11 +383,17 @@ export function renderLithic(catalog, recipe, style, options, helpers) {
 
 export function compositeIndexGrid(frame) {
   const grid = new Uint8Array(frame.width * frame.height)
-  const order = ['body', 'back', 'tail', 'head']
-  for (const key of order) {
+  for (const key of compositeOrder(frame.parts)) {
     const part = frame.parts[key]
-    if (!part) continue
     for (let i = 0; i < part.indices.length; i++) if (part.indices[i]) grid[i] = part.indices[i]
   }
   return grid
+}
+
+export function eyeBlockSize(frame) {
+  const body = frame.parts.body?.indices
+  if (!body) return { w: 0, h: 0, eye: 0 }
+  let eye = 0
+  for (const v of body) if (v === EYE) eye++
+  return { eye }
 }

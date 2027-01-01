@@ -26,14 +26,15 @@ modeler/
 
 每个 skeleton 包含：
 
-- `locomotion`：`swim` / `walk` / `flap`
+- `locomotion`：`swim` / `walk` / `flap` / `paddle` / `jet` / `pulse`
+- 可选 `locomotion_cycle`：帧数、速度和循环名称
 - `max_organs` 与 `slots`
 - 每个 slot 的 `type`、`socket`、固定生长方向、`max_length`、`envelope`
 - `core` 尺寸包络
 - `joints` 层级
 - `level_size`：器官 1/2/3 级在这副骨架上的尺寸倍率
 
-当前四副骨架：
+当前七副骨架：
 
 | id | 运动 | 槽位 |
 | --- | --- | --- |
@@ -41,6 +42,11 @@ modeler/
 | `skel_crawler` | walk | head, back, tail |
 | `skel_flyer` | flap | head, back, tail |
 | `skel_myriapod` | walk | head, back |
+| `skel_arthropod` | paddle | head, back, tail |
+| `skel_cephalopod` | jet | head, back |
+| `skel_drifter` | pulse | top, bottom |
+
+`top` / `bottom` 是 schema v2 新增的可选槽位类型，旧的 head/back/tail 含义不变。多足骨架仍然没有尾槽。头足骨架的长锥壳是身体本身，所以只有头、背两槽。
 
 器官声明：
 
@@ -84,7 +90,7 @@ modeler/
 
 当前占位风格是 `debug` 和 `debug_alt`。正式风格包是 `lithic`（石印纪）。
 
-`schema_version` 仍为 2。lithic 只增加可选字段，旧风格包继续可读：
+`schema_version` 仍为 2。新增骨架、槽位类型和器官都是可选扩展，旧配方继续可读。lithic 只增加可选字段，旧风格包继续可读：
 
 - `pipeline: "indexed16"`
 - 材质使用 16 色 `palette`，不再要求 `body` / `roles`

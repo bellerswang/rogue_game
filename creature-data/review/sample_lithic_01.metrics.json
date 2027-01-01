@@ -1,25 +1,25 @@
 {
   "id": "sample_lithic_01",
   "bbox": {
-    "minX": 45,
-    "minY": 41,
-    "maxX": 139,
+    "minX": 51,
+    "minY": 58,
+    "maxX": 140,
     "maxY": 90
   },
-  "silhouette_area": 1400,
-  "body_area": 605,
+  "silhouette_area": 1386,
+  "body_area": 616,
   "organs": {
     "head": {
-      "area": 168,
-      "overlap_with_body_pct": 11.9
+      "area": 204,
+      "overlap_with_body_pct": 7.84
     },
     "back": {
-      "area": 209,
-      "overlap_with_body_pct": 12.92
+      "area": 278,
+      "overlap_with_body_pct": 30.22
     },
     "tail": {
-      "area": 193,
-      "overlap_with_body_pct": 9.84
+      "area": 152,
+      "overlap_with_body_pct": 7.24
     }
   },
   "body_organ_contrast": {

@@ -515,6 +515,76 @@
           "height_px": 2
         },
         "side_fins": null
+      },
+      "skel_arthropod": {
+        "draw": "arthropod_body",
+        "length_px": 56,
+        "head_px": 12,
+        "torso_px": 32,
+        "tail_px": 12,
+        "torso_height_px": 16,
+        "body_height_px": 24,
+        "legs": 0,
+        "flaps": 5,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 5,
+          "center_below_head_top_px": 5
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
+      },
+      "skel_cephalopod": {
+        "draw": "cephalopod_body",
+        "length_px": 66,
+        "head_px": 10,
+        "torso_px": 40,
+        "tail_px": 16,
+        "torso_height_px": 16,
+        "body_height_px": 16,
+        "legs": 0,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 8,
+          "center_below_head_top_px": 4
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
+      },
+      "skel_drifter": {
+        "draw": "drifter_body",
+        "length_px": 32,
+        "head_px": 0,
+        "torso_px": 32,
+        "tail_px": 0,
+        "torso_height_px": 24,
+        "body_height_px": 28,
+        "legs": 0,
+        "eye": {
+          "size_px": [
+            6,
+            2
+          ],
+          "center_behind_snout_px": 6,
+          "center_below_head_top_px": 8
+        },
+        "mouth": {
+          "width_px": 4,
+          "height_px": 2
+        },
+        "side_fins": null
       }
     },
     "organs": {
@@ -783,6 +853,425 @@
             "axis_angle_deg": 170,
             "shaft_thickness_px": 6,
             "club_length_px": 17
+          }
+        }
+      },
+      "head_opabinia_proboscis": {
+        "draw": "opabinia_proboscis",
+        "parameters": {
+          "eyes": 5,
+          "prongs": 2
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 18,
+            "width_px": 10,
+            "axis_angle_deg": 0
+          },
+          "2": {
+            "level": 2,
+            "length_px": 24,
+            "width_px": 12,
+            "axis_angle_deg": 0
+          },
+          "3": {
+            "level": 3,
+            "length_px": 30,
+            "width_px": 14,
+            "axis_angle_deg": 0
+          }
+        }
+      },
+      "head_eurypterid_pincer": {
+        "draw": "eurypterid_pincer",
+        "parameters": {
+          "fingers": 2,
+          "open": true
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 12,
+            "axis_angle_deg": 0
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 16,
+            "axis_angle_deg": 0
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 20,
+            "axis_angle_deg": 0
+          }
+        }
+      },
+      "head_trilobite_shield": {
+        "draw": "trilobite_head_shield",
+        "parameters": {
+          "eye_lobes": 2
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 12,
+            "width_px": 14,
+            "axis_angle_deg": 0
+          },
+          "2": {
+            "level": 2,
+            "length_px": 16,
+            "width_px": 18,
+            "axis_angle_deg": 0
+          },
+          "3": {
+            "level": 3,
+            "length_px": 20,
+            "width_px": 22,
+            "axis_angle_deg": 0
+          }
+        }
+      },
+      "head_tiktaalik_snout": {
+        "draw": "tiktaalik_snout",
+        "parameters": {
+          "flat": true
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 10,
+            "axis_angle_deg": 0
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 12,
+            "axis_angle_deg": 0
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 14,
+            "axis_angle_deg": 0
+          }
+        }
+      },
+      "back_trilobite_carapace": {
+        "draw": "trilobite_carapace",
+        "parameters": {
+          "lobes": 3,
+          "bands": 3
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 10,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 20,
+            "width_px": 12,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 24,
+            "width_px": 14,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "back_ray_dorsal_fin": {
+        "draw": "ray_dorsal_fin",
+        "parameters": {
+          "rays": 1
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 18,
+            "width_px": 8,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 10,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 26,
+            "width_px": 12,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "back_crinoid_crown": {
+        "draw": "crinoid_fan",
+        "parameters": {
+          "arms": 5
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 16,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 20,
+            "width_px": 20,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 24,
+            "width_px": 24,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "back_arthropleura_plates": {
+        "draw": "arthropleura_plates",
+        "parameters": {
+          "plates": 3
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 20,
+            "width_px": 10,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 24,
+            "width_px": 12,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 14,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "tail_eurypterid_telson": {
+        "draw": "telson_sword",
+        "parameters": {
+          "blades": 1
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 20,
+            "width_px": 6,
+            "axis_angle_deg": 170
+          },
+          "2": {
+            "level": 2,
+            "length_px": 26,
+            "width_px": 8,
+            "axis_angle_deg": 170
+          },
+          "3": {
+            "level": 3,
+            "length_px": 32,
+            "width_px": 10,
+            "axis_angle_deg": 170
+          }
+        }
+      },
+      "tail_scorpion_sting": {
+        "draw": "scorpion_sting",
+        "parameters": {
+          "segments": 3
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 18,
+            "width_px": 12,
+            "axis_angle_deg": 150
+          },
+          "2": {
+            "level": 2,
+            "length_px": 24,
+            "width_px": 16,
+            "axis_angle_deg": 150
+          },
+          "3": {
+            "level": 3,
+            "length_px": 30,
+            "width_px": 20,
+            "axis_angle_deg": 150
+          }
+        }
+      },
+      "tail_forked_caudal": {
+        "draw": "forked_caudal",
+        "parameters": {
+          "lobes": 2
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 14,
+            "axis_angle_deg": 180
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 18,
+            "axis_angle_deg": 180
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 22,
+            "axis_angle_deg": 180
+          }
+        }
+      },
+      "tail_hallucigenia_spines": {
+        "draw": "hallucigenia_spines",
+        "parameters": {
+          "spines": 5
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 12,
+            "axis_angle_deg": 160
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 16,
+            "axis_angle_deg": 160
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 20,
+            "axis_angle_deg": 160
+          }
+        }
+      },
+      "top_jelly_crown": {
+        "draw": "jelly_crown",
+        "parameters": {
+          "peaks": 1
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 12,
+            "width_px": 16,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 16,
+            "width_px": 20,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 20,
+            "width_px": 24,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "top_jelly_keel": {
+        "draw": "jelly_keel",
+        "parameters": {
+          "ridges": 1
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 10,
+            "width_px": 14,
+            "axis_angle_deg": 90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 14,
+            "width_px": 18,
+            "axis_angle_deg": 90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 18,
+            "width_px": 22,
+            "axis_angle_deg": 90
+          }
+        }
+      },
+      "bottom_jelly_tentacles": {
+        "draw": "jelly_tentacles",
+        "parameters": {
+          "strands": 3
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 16,
+            "width_px": 12,
+            "axis_angle_deg": -90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 22,
+            "width_px": 16,
+            "axis_angle_deg": -90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 28,
+            "width_px": 20,
+            "axis_angle_deg": -90
+          }
+        }
+      },
+      "bottom_jelly_oral_arms": {
+        "draw": "jelly_oral_arms",
+        "parameters": {
+          "arms": 2
+        },
+        "levels": {
+          "1": {
+            "level": 1,
+            "length_px": 14,
+            "width_px": 10,
+            "axis_angle_deg": -90
+          },
+          "2": {
+            "level": 2,
+            "length_px": 18,
+            "width_px": 14,
+            "axis_angle_deg": -90
+          },
+          "3": {
+            "level": 3,
+            "length_px": 24,
+            "width_px": 18,
+            "axis_angle_deg": -90
           }
         }
       }

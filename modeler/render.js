@@ -188,8 +188,12 @@ export function poseOffset(skeleton, pose, t, attackSlot, organ) {
   const idleAmp = organ?.anim?.idle?.amp ?? 1
   if (pose === 'idle') {
     const bob = Math.round(Math.sin(t * 4) * idleAmp)
-    if (skeleton.locomotion === 'swim') return { x: 0, y: bob, extend: 0, phase: 'idle' }
-    if (skeleton.locomotion === 'flap') return { x: 0, y: bob, extend: 0, phase: 'idle' }
+    if (skeleton.locomotion === 'swim' || skeleton.locomotion === 'paddle' || skeleton.locomotion === 'jet') {
+      return { x: 0, y: bob, extend: 0, phase: 'idle' }
+    }
+    if (skeleton.locomotion === 'flap' || skeleton.locomotion === 'pulse') {
+      return { x: 0, y: Math.round(Math.sin(t * 5) * (idleAmp + 1)), extend: 0, phase: 'idle' }
+    }
     return { x: 0, y: Math.round(Math.sin(t * 6) * 0.5), extend: 0, phase: 'idle' }
   }
   if (pose === 'hit') return { x: -2, y: 0, extend: 0, phase: 'hit' }
@@ -214,6 +218,7 @@ function slotExtend(slot, poseInfo, slotId) {
   const d = poseInfo.extend
   if (slot.grow === 'forward') return { x: d, y: 0 }
   if (slot.grow === 'up') return { x: 0, y: -d }
+  if (slot.grow === 'down') return { x: 0, y: d }
   return { x: -d, y: 0 }
 }
 
@@ -316,7 +321,7 @@ export function renderCreature(catalog, recipe, style, options = {}) {
   }
 
   const rgba = new Uint8ClampedArray(w * h * 4)
-  const order = ['tail', 'body', 'back', 'head'].filter((key) => parts[key])
+  const order = ['tail', 'bottom', 'body', 'back', 'top', 'head'].filter((key) => parts[key])
   for (const key of Object.keys(parts)) if (!order.includes(key)) order.push(key)
   for (const key of order) {
     const part = parts[key]
@@ -482,7 +487,7 @@ export function animationFrames(catalog, recipe, style) {
   for (let i = 0; i < total; i++) {
     frames.push({
       name: `attack_${i}`,
-      ...renderCreature(catalog, recipe, style, { pose: 'attack', t: (i + 0.1) / total, attackSlot: 'head' }),
+      ...renderCreature(catalog, recipe, style, { pose: 'attack', t: (i + 0.1) / total, attackSlot: Object.keys(catalog.skeletons[recipe.skeleton].slots)[0] }),
     })
   }
   for (let i = 0; i < 2; i++) {

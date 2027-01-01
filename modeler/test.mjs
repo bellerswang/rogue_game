@@ -31,7 +31,10 @@ const { catalog, styles, recipes } = loaded
 assert(catalog.schema_version === 2, 'catalog schema_version is 2')
 assert(validateCatalog(catalog).ok, 'catalog validates')
 assert(!JSON.stringify(catalog).includes('#'), 'skeleton catalog has no colour literals')
-assert(Object.keys(catalog.skeletons).length >= 4, 'at least 4 skeletons')
+assert(Object.keys(catalog.skeletons).length >= 7, 'at least 7 skeletons')
+assert(!catalog.skeletons.skel_myriapod.slots.tail, 'myriapod still has no tail slot')
+assert(catalog.skeletons.skel_drifter.slots.top && catalog.skeletons.skel_drifter.slots.bottom, 'drifter uses top and bottom slots')
+assert(Object.keys(catalog.organs).length >= 24, 'act 1-2 organ catalogue is expanded')
 assert(validateStyle(styles.debug).ok, 'debug style validates')
 assert(validateStyle(styles.debug_alt).ok, 'alt style validates')
 assert(validateStyle(styles.lithic).ok, 'lithic style validates')
@@ -81,7 +84,7 @@ for (let i = 0; i < debugFrame.rgba.length; i += 4) {
 assert(debugPaint !== altPaint, 'swapping style packs changes colours')
 assert(sameSil, 'swapping debug style packs keeps the same silhouette')
 
-for (const id of ['skel_swimmer', 'skel_crawler', 'skel_flyer', 'skel_myriapod']) {
+for (const id of Object.keys(catalog.skeletons)) {
   const empty = {
     schema_version: 2,
     id: `${id}_empty`,
@@ -117,7 +120,11 @@ const lithic = renderCreature(catalog, recipes.sample_lithic_01, styles.lithic)
 assert(lithic.parts.body && lithic.parts.head && lithic.parts.back && lithic.parts.tail, 'lithic sample renders all parts')
 let eye = 0
 for (const v of lithic.parts.body.indices) if (v === 5) eye++
-assert(eye >= 4, 'lithic body has an eye')
+assert(eye === 8, 'lithic eye light area is 4x2, with a 2x2 pupil making the bible 6x2 eye')
+for (const id of ['sample_lithic_09', 'sample_lithic_10', 'sample_lithic_11', 'sample_lithic_12']) {
+  assert(validateRecipe(recipes[id], catalog, styles).ok, `recipe ${id} validates`)
+}
+assert(renderCreature(catalog, recipes.sample_lithic_12, styles.lithic).parts.top, 'drifter sample renders top organ')
 const flesh = renderCreature(catalog, { ...recipes.sample_lithic_01, material: 'flesh' }, styles.lithic)
 const biomech = renderCreature(catalog, { ...recipes.sample_lithic_01, material: 'biomech' }, styles.lithic)
 let fleshSum = 0

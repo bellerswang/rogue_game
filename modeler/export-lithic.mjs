@@ -1,8 +1,18 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadContract } from '../creature-data/validate.mjs'
-import { renderCreature, scaleNearest, silhouetteFrame, creatureBounds } from './render.js'
+import {
+  renderCreature,
+  scaleNearest,
+  silhouetteFrame,
+  creatureBounds,
+  inspectCreature,
+  silhouetteMask,
+  silhouetteIoU,
+  envelopeOverflow,
+  organOverlapRatio,
+} from './render.js'
 import { compositeIndexGrid } from './lithic.js'
 import { encodePng, blit, fill } from './png.mjs'
 import { drawText } from './font.mjs'
@@ -16,10 +26,7 @@ for (const dir of [reviewDir, exportDir, artifactDir]) mkdirSync(dir, { recursiv
 
 const { catalog, styles, recipes } = loadContract(dataDir)
 const style = styles.lithic
-const sampleIds = [
-  'sample_lithic_01', 'sample_lithic_02', 'sample_lithic_03', 'sample_lithic_04',
-  'sample_lithic_05', 'sample_lithic_06', 'sample_lithic_07', 'sample_lithic_08',
-]
+const sampleIds = Array.from({ length: 12 }, (_, i) => `sample_lithic_${String(i + 1).padStart(2, '0')}`)
 
 function savePng(name, width, height, rgba) {
   const png = encodePng(width, height, rgba)
@@ -36,6 +43,34 @@ function blank(width, height, color) {
 function paste(dst, dstW, frame, x, y, scale) {
   const scaled = scaleNearest(frame, scale)
   blit(dst, dstW, scaled.rgba, scaled.width, scaled.height, x, y)
+}
+
+function emptyRecipe(skeletonId) {
+  return {
+    schema_version: 2,
+    id: `${skeletonId}_empty`,
+    skeleton: skeletonId,
+    style: 'lithic',
+    material: 'flesh',
+    organs: Object.fromEntries(Object.keys(catalog.skeletons[skeletonId].slots).map((slot) => [slot, null])),
+  }
+}
+
+function typicalRecipe(skeletonId) {
+  const picks = {
+    skel_swimmer: { head: 'head_opabinia_proboscis', back: 'back_trilobite_carapace', tail: 'tail_forked_caudal' },
+    skel_crawler: { head: 'head_tiktaalik_snout', back: 'back_arthropleura_plates', tail: 'tail_scorpion_sting' },
+    skel_flyer: { head: 'head_dunkleosteus_jaw', back: 'back_meganeura_wings', tail: 'tail_forked_caudal' },
+    skel_myriapod: { head: 'head_trilobite_shield', back: 'back_arthropleura_plates' },
+    skel_arthropod: { head: 'head_eurypterid_pincer', back: 'back_crinoid_crown', tail: 'tail_hallucigenia_spines' },
+    skel_cephalopod: { head: 'head_trilobite_shield', back: 'back_ray_dorsal_fin' },
+    skel_drifter: { top: 'top_jelly_crown', bottom: 'bottom_jelly_tentacles' },
+  }
+  const organs = {}
+  for (const slot of Object.keys(catalog.skeletons[skeletonId].slots)) {
+    organs[slot] = { id: picks[skeletonId][slot], level: 2 }
+  }
+  return { schema_version: 2, id: `${skeletonId}_full`, skeleton: skeletonId, style: 'lithic', material: 'flesh', organs }
 }
 
 function relL(hex) {
@@ -82,77 +117,61 @@ const legend = `index legend
 `
 
 {
-  const scale = 4
-  const cols = 4
-  const cellW = 192 * scale + 16
-  const cellH = 144 * scale + 28
-  const width = cols * cellW
-  const height = 2 * cellH + 32
+  const ids = Object.keys(catalog.skeletons)
+  const scale = 3
+  const cellW = 192 * scale + 12
+  const cellH = 144 * scale + 24
+  const width = ids.length * cellW
+  const height = 2 * cellH + 36
   const rgba = blank(width, height, [20, 16, 18, 255])
-  drawText(rgba, width, 'LITHIC FLESH SAMPLES', 12, 8, [238, 230, 210], 2)
+  drawText(rgba, width, 'SPECIES EMPTY AND FULL', 12, 8, [238, 230, 210], 2)
+  ids.forEach((id, i) => {
+    paste(rgba, width, renderCreature(catalog, emptyRecipe(id), style), i * cellW + 6, 32, scale)
+    paste(rgba, width, renderCreature(catalog, typicalRecipe(id), style), i * cellW + 6, 32 + cellH, scale)
+    drawText(rgba, width, id.replace('skel_', '').toUpperCase(), i * cellW + 6, 32 + 144 * scale + 4, [220, 210, 190], 2)
+  })
+  savePng('lithic-species-sheet.png', width, height, rgba)
+}
+
+{
+  const organIds = Object.keys(catalog.organs)
+  const scale = 2
+  const cellW = 192 * scale + 8
+  const cellH = 144 * scale + 18
+  const width = 3 * cellW
+  const height = organIds.length * cellH + 32
+  const rgba = blank(width, height, [20, 16, 18, 255])
+  drawText(rgba, width, 'ORGAN CATALOGUE L1 L2 L3', 12, 8, [238, 230, 210], 2)
+  organIds.forEach((organId, row) => {
+    const organ = catalog.organs[organId]
+    const skelId = organ.skeletons[0]
+    const slotId = Object.entries(catalog.skeletons[skelId].slots).find(([, slot]) => organ.slot_types.includes(slot.type))[0]
+    ;[1, 2, 3].forEach((level, col) => {
+      const recipe = emptyRecipe(skelId)
+      recipe.organs[slotId] = { id: organId, level }
+      paste(rgba, width, renderCreature(catalog, recipe, style), col * cellW + 4, 28 + row * cellH, scale)
+    })
+    drawText(rgba, width, organId.replaceAll('_', ' ').toUpperCase(), 8, 28 + row * cellH + 144 * scale + 2, [220, 210, 190], 1)
+  })
+  savePng('lithic-organ-catalogue.png', width, height, rgba)
+}
+
+{
+  const scale = 3
+  const cols = 4
+  const cellW = 192 * scale + 12
+  const cellH = 144 * scale + 24
+  const width = cols * cellW
+  const height = 3 * cellH + 32
+  const rgba = blank(width, height, [20, 16, 18, 255])
+  drawText(rgba, width, 'TWELVE LITHIC SAMPLES', 12, 8, [238, 230, 210], 2)
   sampleIds.forEach((id, i) => {
-    const frame = renderCreature(catalog, recipes[id], style)
     const col = i % cols
     const row = Math.floor(i / cols)
-    paste(rgba, width, frame, col * cellW + 8, 28 + row * cellH, scale)
-    drawText(rgba, width, id.replace('sample_', '').toUpperCase(), col * cellW + 8, 28 + row * cellH + 144 * scale + 4, [220, 210, 190], 2)
+    paste(rgba, width, renderCreature(catalog, recipes[id], style), col * cellW + 6, 28 + row * cellH, scale)
+    drawText(rgba, width, id.replace('sample_', '').toUpperCase(), col * cellW + 6, 28 + row * cellH + 144 * scale + 4, [220, 210, 190], 2)
   })
   savePng('lithic-flesh-samples.png', width, height, rgba)
-}
-
-{
-  const recipe = recipes.sample_lithic_01
-  const materials = ['bone', 'flesh', 'biomech', 'cosmic']
-  const scale = 4
-  const cellW = 192 * scale + 16
-  const width = materials.length * cellW
-  const height = 144 * scale + 48
-  const rgba = blank(width, height, [20, 16, 18, 255])
-  drawText(rgba, width, 'ONE CREATURE FOUR MATERIALS', 12, 8, [238, 230, 210], 2)
-  materials.forEach((material, i) => {
-    const frame = renderCreature(catalog, { ...recipe, material }, style)
-    paste(rgba, width, frame, i * cellW + 8, 28, scale)
-    drawText(rgba, width, material.toUpperCase(), i * cellW + 8, 28 + 144 * scale + 4, [220, 210, 190], 2)
-  })
-  savePng('lithic-four-materials.png', width, height, rgba)
-}
-
-{
-  const base = recipes.sample_lithic_01
-  const scale = 4
-  const cellW = 192 * scale + 16
-  const width = 3 * cellW
-  const height = 144 * scale + 48
-  const rgba = blank(width, height, [20, 16, 18, 255])
-  drawText(rgba, width, 'LEVELS 1 2 3', 12, 8, [238, 230, 210], 2)
-  ;[1, 2, 3].forEach((level, i) => {
-    const recipe = {
-      ...base,
-      organs: {
-        head: { id: 'head_anomalocaris_claw', level },
-        back: { id: 'back_orthoceras_shell', level },
-        tail: { id: 'tail_stegosaurus_spikes', level },
-      },
-    }
-    paste(rgba, width, renderCreature(catalog, recipe, style), i * cellW + 8, 28, scale)
-    drawText(rgba, width, `LV${level}`, i * cellW + 8, 28 + 144 * scale + 4, [220, 210, 190], 2)
-  })
-  savePng('lithic-levels-1-2-3.png', width, height, rgba)
-}
-
-{
-  const ids = ['sample_lithic_01', 'sample_lithic_03', 'sample_lithic_05', 'sample_lithic_07']
-  const scale = 4
-  const cellW = 192 * scale + 16
-  const width = ids.length * cellW
-  const height = 144 * scale + 48
-  const rgba = blank(width, height, [20, 16, 18, 255])
-  drawText(rgba, width, 'FOUR SKELETONS LOADED', 12, 8, [238, 230, 210], 2)
-  ids.forEach((id, i) => {
-    paste(rgba, width, renderCreature(catalog, recipes[id], style), i * cellW + 8, 28, scale)
-    drawText(rgba, width, recipes[id].skeleton.replace('skel_', '').toUpperCase(), i * cellW + 8, 28 + 144 * scale + 4, [220, 210, 190], 2)
-  })
-  savePng('lithic-four-skeletons.png', width, height, rgba)
 }
 
 {
@@ -166,6 +185,24 @@ const legend = `index legend
     paste(rgba, width, silhouetteFrame(renderCreature(catalog, recipes[id], style)), i * cellW + 4, 24, scale)
   })
   savePng('lithic-silhouette-sheet.png', width, height, rgba)
+}
+
+{
+  const scale = 4
+  const cellW = 192 * scale + 16
+  const width = 2 * cellW
+  const height = 144 * scale + 48
+  const rgba = blank(width, height, [20, 16, 18, 255])
+  drawText(rgba, width, 'ACT 1 BONE AND ACT 2 FLESH', 12, 8, [238, 230, 210], 2)
+  paste(rgba, width, renderCreature(catalog, recipes.sample_act1_bone, style), 8, 28, scale)
+  paste(rgba, width, renderCreature(catalog, recipes.sample_act2_flesh, style), cellW + 8, 28, scale)
+  drawText(rgba, width, 'ACT1 BONE', 8, 28 + 144 * scale + 4, [220, 210, 190], 2)
+  drawText(rgba, width, 'ACT2 FLESH', cellW + 8, 28 + 144 * scale + 4, [220, 210, 190], 2)
+  savePng('lithic-act-materials.png', width, height, rgba)
+}
+
+for (const file of readdirSync(reviewDir)) {
+  if (file.startsWith('sample_lithic_')) unlinkSync(join(reviewDir, file))
 }
 
 const glyphs = '0123456789ABCDEFG'
@@ -221,4 +258,34 @@ for (const id of sampleIds) {
   writeFileSync(join(artifactDir, `${id}.metrics.json`), json)
 }
 
-console.log('lithic artifacts exported')
+const combo = { checked: 0, overflow: [], overlap: [], similar: [] }
+for (const [skelId, skel] of Object.entries(catalog.skeletons)) {
+  for (const [organId, organ] of Object.entries(catalog.organs)) {
+    const slotId = Object.entries(skel.slots).find(([, slot]) => organ.slot_types.includes(slot.type) && organ.skeletons.includes(skelId))?.[0]
+    if (!slotId) continue
+    for (const level of [1, 2, 3]) {
+      const recipe = emptyRecipe(skelId)
+      recipe.id = `${skelId}__${organId}__${level}`
+      recipe.organs[slotId] = { id: organId, level }
+      const frame = renderCreature(catalog, recipe, style)
+      combo.checked++
+      const overflow = envelopeOverflow(catalog, recipe, frame)
+      const overlap = organOverlapRatio(frame)
+      if (overflow) combo.overflow.push({ id: recipe.id, overflow })
+      if (overlap > (catalog.checks?.organ_overlap_warn ?? 0.18)) combo.overlap.push({ id: recipe.id, overlap })
+    }
+  }
+}
+const sampleMasks = sampleIds.map((id) => ({ id, mask: silhouetteMask(renderCreature(catalog, recipes[id], style)) }))
+for (let i = 0; i < sampleMasks.length; i++) {
+  combo.similar.push(...inspectCreature(catalog, recipes[sampleMasks[i].id], style).warnings)
+  for (let j = i + 1; j < sampleMasks.length; j++) {
+    const iou = silhouetteIoU(sampleMasks[i].mask, sampleMasks[j].mask)
+    if (iou > (catalog.checks?.silhouette_iou_warn ?? 0.82)) {
+      combo.similar.push({ a: sampleMasks[i].id, b: sampleMasks[j].id, iou: Number(iou.toFixed(3)) })
+    }
+  }
+}
+writeFileSync(join(reviewDir, 'combo-report.json'), JSON.stringify(combo, null, 2) + '\n')
+writeFileSync(join(artifactDir, 'combo-report.json'), JSON.stringify(combo, null, 2) + '\n')
+console.log('lithic artifacts exported', combo.checked, 'combos', combo.overflow.length, 'overflow', combo.overlap.length, 'overlap', combo.similar.length, 'similar')

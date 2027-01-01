@@ -33,11 +33,19 @@
     "tail": {
       "grow": "backward",
       "axis_deg": 180
+    },
+    "top": {
+      "grow": "up",
+      "axis_deg": -90
+    },
+    "bottom": {
+      "grow": "down",
+      "axis_deg": 90
     }
   },
   "skeletons": {
     "skel_swimmer": {
-      "name": "\u6e38\u9c7c\u9aa8\u67b6",
+      "name": "游鱼骨架",
       "locomotion": "swim",
       "max_organs": 3,
       "anchor": [
@@ -153,10 +161,15 @@
             0
           ]
         }
-      ]
+      ],
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 10,
+        "pattern": "tail_wave"
+      }
     },
     "skel_crawler": {
-      "name": "\u722c\u884c\u9aa8\u67b6",
+      "name": "爬行骨架",
       "locomotion": "walk",
       "max_organs": 3,
       "anchor": [
@@ -296,10 +309,15 @@
             4
           ]
         }
-      ]
+      ],
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 10,
+        "pattern": "leg_cycle"
+      }
     },
     "skel_flyer": {
-      "name": "\u98de\u884c\u9aa8\u67b6",
+      "name": "飞行骨架",
       "locomotion": "flap",
       "max_organs": 3,
       "anchor": [
@@ -423,10 +441,15 @@
             0
           ]
         }
-      ]
+      ],
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 12,
+        "pattern": "wing_bob"
+      }
     },
     "skel_myriapod": {
-      "name": "\u591a\u8db3\u9aa8\u67b6",
+      "name": "多足骨架",
       "locomotion": "walk",
       "max_organs": 2,
       "anchor": [
@@ -558,12 +581,381 @@
             3
           ]
         }
+      ],
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 10,
+        "pattern": "leg_cycle"
+      }
+    },
+    "skel_arthropod": {
+      "name": "节肢游泳骨架",
+      "locomotion": "paddle",
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 10,
+        "pattern": "lateral_flap_wave"
+      },
+      "max_organs": 3,
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 28,
+        "ry": 12
+      },
+      "level_size": {
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
+      },
+      "slots": {
+        "head": {
+          "type": "head",
+          "socket": [
+            26,
+            0
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -22,
+            56,
+            48
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            0,
+            -8
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -40,
+            -60,
+            80,
+            70
+          ]
+        },
+        "tail": {
+          "type": "tail",
+          "socket": [
+            -28,
+            0
+          ],
+          "grow": "backward",
+          "axis_deg": 180,
+          "max_length": 40,
+          "envelope": [
+            -56,
+            -28,
+            64,
+            52
+          ]
+        }
+      },
+      "joints": [
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            26,
+            0
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            0,
+            -8
+          ]
+        },
+        {
+          "id": "tail",
+          "parent": "root",
+          "offset": [
+            -28,
+            0
+          ]
+        },
+        {
+          "id": "flap_1",
+          "parent": "root",
+          "offset": [
+            12,
+            0
+          ]
+        },
+        {
+          "id": "flap_2",
+          "parent": "root",
+          "offset": [
+            4,
+            0
+          ]
+        },
+        {
+          "id": "flap_3",
+          "parent": "root",
+          "offset": [
+            -4,
+            0
+          ]
+        },
+        {
+          "id": "flap_4",
+          "parent": "root",
+          "offset": [
+            -12,
+            0
+          ]
+        },
+        {
+          "id": "flap_5",
+          "parent": "root",
+          "offset": [
+            -20,
+            0
+          ]
+        }
+      ]
+    },
+    "skel_cephalopod": {
+      "name": "头足骨架",
+      "locomotion": "jet",
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 8,
+        "pattern": "jet_pulse"
+      },
+      "max_organs": 2,
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 34,
+        "ry": 9
+      },
+      "level_size": {
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
+      },
+      "slots": {
+        "head": {
+          "type": "head",
+          "socket": [
+            22,
+            0
+          ],
+          "grow": "forward",
+          "axis_deg": 0,
+          "max_length": 40,
+          "envelope": [
+            -8,
+            -22,
+            56,
+            48
+          ]
+        },
+        "back": {
+          "type": "back",
+          "socket": [
+            -8,
+            -8
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -40,
+            -60,
+            80,
+            70
+          ]
+        }
+      },
+      "joints": [
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "head",
+          "parent": "root",
+          "offset": [
+            22,
+            0
+          ]
+        },
+        {
+          "id": "back",
+          "parent": "root",
+          "offset": [
+            -8,
+            -8
+          ]
+        },
+        {
+          "id": "shell_tip",
+          "parent": "root",
+          "offset": [
+            -36,
+            0
+          ]
+        }
+      ]
+    },
+    "skel_drifter": {
+      "name": "辐射漂浮骨架",
+      "locomotion": "pulse",
+      "locomotion_cycle": {
+        "frames": 6,
+        "fps": 6,
+        "pattern": "bell_pulse"
+      },
+      "max_organs": 2,
+      "anchor": [
+        96,
+        80
+      ],
+      "core": {
+        "rx": 16,
+        "ry": 14
+      },
+      "level_size": {
+        "1": {
+          "length": 1,
+          "bulk": 1
+        },
+        "2": {
+          "length": 1,
+          "bulk": 1
+        },
+        "3": {
+          "length": 1,
+          "bulk": 1
+        }
+      },
+      "slots": {
+        "top": {
+          "type": "top",
+          "socket": [
+            0,
+            -12
+          ],
+          "grow": "up",
+          "axis_deg": -90,
+          "max_length": 40,
+          "envelope": [
+            -28,
+            -48,
+            56,
+            56
+          ]
+        },
+        "bottom": {
+          "type": "bottom",
+          "socket": [
+            0,
+            12
+          ],
+          "grow": "down",
+          "axis_deg": 90,
+          "max_length": 40,
+          "envelope": [
+            -28,
+            -4,
+            56,
+            52
+          ]
+        }
+      },
+      "joints": [
+        {
+          "id": "root",
+          "parent": null,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "top",
+          "parent": "root",
+          "offset": [
+            0,
+            -12
+          ]
+        },
+        {
+          "id": "bottom",
+          "parent": "root",
+          "offset": [
+            0,
+            12
+          ]
+        },
+        {
+          "id": "bell_l",
+          "parent": "root",
+          "offset": [
+            -12,
+            8
+          ]
+        },
+        {
+          "id": "bell_r",
+          "parent": "root",
+          "offset": [
+            12,
+            8
+          ]
+        }
       ]
     }
   },
   "organs": {
     "head_anomalocaris_claw": {
-      "name": "\u5947\u867e\u6293\u94b3",
+      "name": "奇虾抓钳",
       "slot_types": [
         "head"
       ],
@@ -571,7 +963,9 @@
         "skel_swimmer",
         "skel_crawler",
         "skel_flyer",
-        "skel_myriapod"
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "attack",
       "levels": {
@@ -645,14 +1039,16 @@
       }
     },
     "head_dunkleosteus_jaw": {
-      "name": "\u9093\u6c0f\u9c7c\u9aa8\u988c",
+      "name": "邓氏鱼骨颌",
       "slot_types": [
         "head"
       ],
       "skeletons": [
         "skel_swimmer",
         "skel_crawler",
-        "skel_flyer"
+        "skel_flyer",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "attack",
       "levels": {
@@ -726,14 +1122,17 @@
       }
     },
     "head_sabre_tooth": {
-      "name": "\u5251\u9f7f",
+      "name": "剑齿",
       "slot_types": [
         "head"
       ],
       "skeletons": [
         "skel_crawler",
         "skel_flyer",
-        "skel_myriapod"
+        "skel_myriapod",
+        "skel_swimmer",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "attack",
       "levels": {
@@ -807,14 +1206,16 @@
       }
     },
     "back_orthoceras_shell": {
-      "name": "\u76f4\u89d2\u77f3\u58f3",
+      "name": "直角石壳",
       "slot_types": [
         "back"
       ],
       "skeletons": [
         "skel_swimmer",
         "skel_crawler",
-        "skel_myriapod"
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "defence",
       "levels": {
@@ -888,14 +1289,16 @@
       }
     },
     "back_dimetrodon_sail": {
-      "name": "\u5f02\u9f7f\u9f99\u5e06",
+      "name": "异齿龙帆",
       "slot_types": [
         "back"
       ],
       "skeletons": [
         "skel_swimmer",
         "skel_crawler",
-        "skel_myriapod"
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "defence",
       "levels": {
@@ -969,13 +1372,15 @@
       }
     },
     "back_meganeura_wings": {
-      "name": "\u5de8\u8109\u873b\u8713\u7ffc",
+      "name": "巨脉蜻蜓翼",
       "slot_types": [
         "back"
       ],
       "skeletons": [
         "skel_flyer",
-        "skel_crawler"
+        "skel_crawler",
+        "skel_arthropod",
+        "skel_cephalopod"
       ],
       "role": "mobility",
       "levels": {
@@ -1049,14 +1454,15 @@
       }
     },
     "tail_stegosaurus_spikes": {
-      "name": "\u5251\u9f99\u5c3e\u523a",
+      "name": "剑龙尾刺",
       "slot_types": [
         "tail"
       ],
       "skeletons": [
         "skel_swimmer",
         "skel_crawler",
-        "skel_flyer"
+        "skel_flyer",
+        "skel_arthropod"
       ],
       "role": "attack",
       "levels": {
@@ -1130,14 +1536,15 @@
       }
     },
     "tail_ankylosaurus_club": {
-      "name": "\u7532\u9f99\u5c3e\u9524",
+      "name": "甲龙尾锤",
       "slot_types": [
         "tail"
       ],
       "skeletons": [
         "skel_swimmer",
         "skel_crawler",
-        "skel_flyer"
+        "skel_flyer",
+        "skel_arthropod"
       ],
       "role": "attack",
       "levels": {
@@ -1203,6 +1610,1322 @@
           "strike": 2,
           "recover": 2,
           "extend": 7
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "head_opabinia_proboscis": {
+      "name": "欧巴宾海蝎长吻",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 18,
+          "bulk": 10,
+          "reach": 20,
+          "hitbox": [
+            2,
+            -5,
+            18,
+            10
+          ],
+          "hurtbox": [
+            0,
+            -5,
+            16,
+            10
+          ]
+        },
+        "2": {
+          "length": 24,
+          "bulk": 12,
+          "reach": 26,
+          "hitbox": [
+            2,
+            -6,
+            24,
+            12
+          ],
+          "hurtbox": [
+            0,
+            -6,
+            22,
+            12
+          ]
+        },
+        "3": {
+          "length": 30,
+          "bulk": 14,
+          "reach": 32,
+          "hitbox": [
+            2,
+            -7,
+            30,
+            14
+          ],
+          "hurtbox": [
+            0,
+            -7,
+            28,
+            14
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "head_eurypterid_pincer": {
+      "name": "板足鲎巨螯",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 12,
+          "reach": 18,
+          "hitbox": [
+            2,
+            -6,
+            16,
+            12
+          ],
+          "hurtbox": [
+            0,
+            -6,
+            14,
+            12
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 16,
+          "reach": 24,
+          "hitbox": [
+            2,
+            -8,
+            22,
+            16
+          ],
+          "hurtbox": [
+            0,
+            -8,
+            20,
+            16
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 20,
+          "reach": 30,
+          "hitbox": [
+            2,
+            -10,
+            28,
+            20
+          ],
+          "hurtbox": [
+            0,
+            -10,
+            26,
+            20
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "head_trilobite_shield": {
+      "name": "三叶虫头盾",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 12,
+          "bulk": 14,
+          "reach": 14,
+          "hitbox": [
+            2,
+            -7,
+            12,
+            14
+          ],
+          "hurtbox": [
+            0,
+            -7,
+            10,
+            14
+          ]
+        },
+        "2": {
+          "length": 16,
+          "bulk": 18,
+          "reach": 18,
+          "hitbox": [
+            2,
+            -9,
+            16,
+            18
+          ],
+          "hurtbox": [
+            0,
+            -9,
+            14,
+            18
+          ]
+        },
+        "3": {
+          "length": 20,
+          "bulk": 22,
+          "reach": 22,
+          "hitbox": [
+            2,
+            -11,
+            20,
+            22
+          ],
+          "hurtbox": [
+            0,
+            -11,
+            18,
+            22
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "head_tiktaalik_snout": {
+      "name": "提塔利克扁吻",
+      "slot_types": [
+        "head"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 10,
+          "reach": 18,
+          "hitbox": [
+            2,
+            -5,
+            16,
+            10
+          ],
+          "hurtbox": [
+            0,
+            -5,
+            14,
+            10
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 12,
+          "reach": 24,
+          "hitbox": [
+            2,
+            -6,
+            22,
+            12
+          ],
+          "hurtbox": [
+            0,
+            -6,
+            20,
+            12
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 14,
+          "reach": 30,
+          "hitbox": [
+            2,
+            -7,
+            28,
+            14
+          ],
+          "hurtbox": [
+            0,
+            -7,
+            26,
+            14
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "back_trilobite_carapace": {
+      "name": "三叶虫分节甲",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 10,
+          "reach": 18,
+          "hitbox": [
+            -5,
+            -16,
+            10,
+            16
+          ],
+          "hurtbox": [
+            -5,
+            -15,
+            10,
+            16
+          ]
+        },
+        "2": {
+          "length": 20,
+          "bulk": 12,
+          "reach": 22,
+          "hitbox": [
+            -6,
+            -20,
+            12,
+            20
+          ],
+          "hurtbox": [
+            -6,
+            -19,
+            12,
+            20
+          ]
+        },
+        "3": {
+          "length": 24,
+          "bulk": 14,
+          "reach": 26,
+          "hitbox": [
+            -7,
+            -24,
+            14,
+            24
+          ],
+          "hurtbox": [
+            -7,
+            -23,
+            14,
+            24
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "back_ray_dorsal_fin": {
+      "name": "辐鳍背鳍",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "mobility",
+      "levels": {
+        "1": {
+          "length": 18,
+          "bulk": 8,
+          "reach": 20,
+          "hitbox": [
+            -4,
+            -18,
+            8,
+            18
+          ],
+          "hurtbox": [
+            -4,
+            -17,
+            8,
+            18
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 10,
+          "reach": 24,
+          "hitbox": [
+            -5,
+            -22,
+            10,
+            22
+          ],
+          "hurtbox": [
+            -5,
+            -21,
+            10,
+            22
+          ]
+        },
+        "3": {
+          "length": 26,
+          "bulk": 12,
+          "reach": 28,
+          "hitbox": [
+            -6,
+            -26,
+            12,
+            26
+          ],
+          "hurtbox": [
+            -6,
+            -25,
+            12,
+            26
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "back_crinoid_crown": {
+      "name": "海百合冠",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 16,
+          "reach": 18,
+          "hitbox": [
+            -8,
+            -16,
+            16,
+            16
+          ],
+          "hurtbox": [
+            -8,
+            -15,
+            16,
+            16
+          ]
+        },
+        "2": {
+          "length": 20,
+          "bulk": 20,
+          "reach": 22,
+          "hitbox": [
+            -10,
+            -20,
+            20,
+            20
+          ],
+          "hurtbox": [
+            -10,
+            -19,
+            20,
+            20
+          ]
+        },
+        "3": {
+          "length": 24,
+          "bulk": 24,
+          "reach": 26,
+          "hitbox": [
+            -12,
+            -24,
+            24,
+            24
+          ],
+          "hurtbox": [
+            -12,
+            -23,
+            24,
+            24
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "back_arthropleura_plates": {
+      "name": "节胸蜈蚣背板",
+      "slot_types": [
+        "back"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_myriapod",
+        "skel_arthropod",
+        "skel_cephalopod"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 20,
+          "bulk": 10,
+          "reach": 22,
+          "hitbox": [
+            -5,
+            -20,
+            10,
+            20
+          ],
+          "hurtbox": [
+            -5,
+            -19,
+            10,
+            20
+          ]
+        },
+        "2": {
+          "length": 24,
+          "bulk": 12,
+          "reach": 26,
+          "hitbox": [
+            -6,
+            -24,
+            12,
+            24
+          ],
+          "hurtbox": [
+            -6,
+            -23,
+            12,
+            24
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 14,
+          "reach": 30,
+          "hitbox": [
+            -7,
+            -28,
+            14,
+            28
+          ],
+          "hurtbox": [
+            -7,
+            -27,
+            14,
+            28
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "tail_eurypterid_telson": {
+      "name": "板足鲎剑尾",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_arthropod"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 20,
+          "bulk": 6,
+          "reach": 22,
+          "hitbox": [
+            -20,
+            -3,
+            20,
+            6
+          ],
+          "hurtbox": [
+            -19,
+            -3,
+            20,
+            6
+          ]
+        },
+        "2": {
+          "length": 26,
+          "bulk": 8,
+          "reach": 28,
+          "hitbox": [
+            -26,
+            -4,
+            26,
+            8
+          ],
+          "hurtbox": [
+            -25,
+            -4,
+            26,
+            8
+          ]
+        },
+        "3": {
+          "length": 32,
+          "bulk": 10,
+          "reach": 34,
+          "hitbox": [
+            -32,
+            -5,
+            32,
+            10
+          ],
+          "hurtbox": [
+            -31,
+            -5,
+            32,
+            10
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "tail_scorpion_sting": {
+      "name": "蝎尾毒刺",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_arthropod"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 18,
+          "bulk": 12,
+          "reach": 20,
+          "hitbox": [
+            -18,
+            -6,
+            18,
+            12
+          ],
+          "hurtbox": [
+            -17,
+            -6,
+            18,
+            12
+          ]
+        },
+        "2": {
+          "length": 24,
+          "bulk": 16,
+          "reach": 26,
+          "hitbox": [
+            -24,
+            -8,
+            24,
+            16
+          ],
+          "hurtbox": [
+            -23,
+            -8,
+            24,
+            16
+          ]
+        },
+        "3": {
+          "length": 30,
+          "bulk": 20,
+          "reach": 32,
+          "hitbox": [
+            -30,
+            -10,
+            30,
+            20
+          ],
+          "hurtbox": [
+            -29,
+            -10,
+            30,
+            20
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "tail_forked_caudal": {
+      "name": "叉形尾鳍",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_arthropod"
+      ],
+      "role": "mobility",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 14,
+          "reach": 18,
+          "hitbox": [
+            -16,
+            -7,
+            16,
+            14
+          ],
+          "hurtbox": [
+            -15,
+            -7,
+            16,
+            14
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 18,
+          "reach": 24,
+          "hitbox": [
+            -22,
+            -9,
+            22,
+            18
+          ],
+          "hurtbox": [
+            -21,
+            -9,
+            22,
+            18
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 22,
+          "reach": 30,
+          "hitbox": [
+            -28,
+            -11,
+            28,
+            22
+          ],
+          "hurtbox": [
+            -27,
+            -11,
+            28,
+            22
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "tail_hallucigenia_spines": {
+      "name": "怪诞虫尾刺",
+      "slot_types": [
+        "tail"
+      ],
+      "skeletons": [
+        "skel_swimmer",
+        "skel_crawler",
+        "skel_flyer",
+        "skel_arthropod"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 12,
+          "reach": 18,
+          "hitbox": [
+            -16,
+            -6,
+            16,
+            12
+          ],
+          "hurtbox": [
+            -15,
+            -6,
+            16,
+            12
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 16,
+          "reach": 24,
+          "hitbox": [
+            -22,
+            -8,
+            22,
+            16
+          ],
+          "hurtbox": [
+            -21,
+            -8,
+            22,
+            16
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 20,
+          "reach": 30,
+          "hitbox": [
+            -28,
+            -10,
+            28,
+            20
+          ],
+          "hurtbox": [
+            -27,
+            -10,
+            28,
+            20
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "top_jelly_crown": {
+      "name": "水母冠突",
+      "slot_types": [
+        "top"
+      ],
+      "skeletons": [
+        "skel_drifter"
+      ],
+      "role": "defence",
+      "levels": {
+        "1": {
+          "length": 12,
+          "bulk": 16,
+          "reach": 14,
+          "hitbox": [
+            -8,
+            -12,
+            16,
+            12
+          ],
+          "hurtbox": [
+            -8,
+            -11,
+            16,
+            12
+          ]
+        },
+        "2": {
+          "length": 16,
+          "bulk": 20,
+          "reach": 18,
+          "hitbox": [
+            -10,
+            -16,
+            20,
+            16
+          ],
+          "hurtbox": [
+            -10,
+            -15,
+            20,
+            16
+          ]
+        },
+        "3": {
+          "length": 20,
+          "bulk": 24,
+          "reach": 22,
+          "hitbox": [
+            -12,
+            -20,
+            24,
+            20
+          ],
+          "hurtbox": [
+            -12,
+            -19,
+            24,
+            20
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "top_jelly_keel": {
+      "name": "水母脊帆",
+      "slot_types": [
+        "top"
+      ],
+      "skeletons": [
+        "skel_drifter"
+      ],
+      "role": "mobility",
+      "levels": {
+        "1": {
+          "length": 10,
+          "bulk": 14,
+          "reach": 12,
+          "hitbox": [
+            -7,
+            -10,
+            14,
+            10
+          ],
+          "hurtbox": [
+            -7,
+            -9,
+            14,
+            10
+          ]
+        },
+        "2": {
+          "length": 14,
+          "bulk": 18,
+          "reach": 16,
+          "hitbox": [
+            -9,
+            -14,
+            18,
+            14
+          ],
+          "hurtbox": [
+            -9,
+            -13,
+            18,
+            14
+          ]
+        },
+        "3": {
+          "length": 18,
+          "bulk": 22,
+          "reach": 20,
+          "hitbox": [
+            -11,
+            -18,
+            22,
+            18
+          ],
+          "hurtbox": [
+            -11,
+            -17,
+            22,
+            18
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "bottom_jelly_tentacles": {
+      "name": "水母触手",
+      "slot_types": [
+        "bottom"
+      ],
+      "skeletons": [
+        "skel_drifter"
+      ],
+      "role": "attack",
+      "levels": {
+        "1": {
+          "length": 16,
+          "bulk": 12,
+          "reach": 18,
+          "hitbox": [
+            -6,
+            2,
+            12,
+            16
+          ],
+          "hurtbox": [
+            -6,
+            0,
+            12,
+            14
+          ]
+        },
+        "2": {
+          "length": 22,
+          "bulk": 16,
+          "reach": 24,
+          "hitbox": [
+            -8,
+            2,
+            16,
+            22
+          ],
+          "hurtbox": [
+            -8,
+            0,
+            16,
+            20
+          ]
+        },
+        "3": {
+          "length": 28,
+          "bulk": 20,
+          "reach": 30,
+          "hitbox": [
+            -10,
+            2,
+            20,
+            28
+          ],
+          "hurtbox": [
+            -10,
+            0,
+            20,
+            26
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
+        },
+        "hit": {
+          "frames": 2,
+          "knock": 2
+        }
+      }
+    },
+    "bottom_jelly_oral_arms": {
+      "name": "水母口腕",
+      "slot_types": [
+        "bottom"
+      ],
+      "skeletons": [
+        "skel_drifter"
+      ],
+      "role": "mobility",
+      "levels": {
+        "1": {
+          "length": 14,
+          "bulk": 10,
+          "reach": 16,
+          "hitbox": [
+            -5,
+            2,
+            10,
+            14
+          ],
+          "hurtbox": [
+            -5,
+            0,
+            10,
+            12
+          ]
+        },
+        "2": {
+          "length": 18,
+          "bulk": 14,
+          "reach": 20,
+          "hitbox": [
+            -7,
+            2,
+            14,
+            18
+          ],
+          "hurtbox": [
+            -7,
+            0,
+            14,
+            16
+          ]
+        },
+        "3": {
+          "length": 24,
+          "bulk": 18,
+          "reach": 26,
+          "hitbox": [
+            -9,
+            2,
+            18,
+            24
+          ],
+          "hurtbox": [
+            -9,
+            0,
+            18,
+            22
+          ]
+        }
+      },
+      "anim": {
+        "idle": {
+          "cycle": 4,
+          "amp": 1
+        },
+        "attack": {
+          "windup": 2,
+          "strike": 2,
+          "recover": 2,
+          "extend": 5
         },
         "hit": {
           "frames": 2,
