@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_02",
+  "name": "游鱼骨颌背鳍",
+  "skeleton": "skel_swimmer",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_dunkleosteus_jaw", "level": 2 },
+    "back": { "id": "back_ray_dorsal_fin", "level": 3 },
+    "tail": { "id": "tail_eurypterid_telson", "level": 2 }
+  }
+}

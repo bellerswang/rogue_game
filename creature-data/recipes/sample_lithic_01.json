@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_01",
+  "name": "游鱼欧巴宾",
+  "skeleton": "skel_swimmer",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_opabinia_proboscis", "level": 2 },
+    "back": { "id": "back_trilobite_carapace", "level": 2 },
+    "tail": { "id": "tail_forked_caudal", "level": 2 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_act2_flesh",
+  "name": "第二幕血肉提塔利克",
+  "skeleton": "skel_crawler",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_tiktaalik_snout", "level": 2 },
+    "back": { "id": "back_arthropleura_plates", "level": 3 },
+    "tail": { "id": "tail_scorpion_sting", "level": 2 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wildsplice creature recipe",
+  "type": "object",
+  "required": ["schema_version", "skeleton", "style", "material", "organs"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 2 },
+    "skeleton": { "type": "string" },
+    "style": { "type": "string" },
+    "material": { "type": "string" },
+    "organs": { "type": "object" }
+  }
+}

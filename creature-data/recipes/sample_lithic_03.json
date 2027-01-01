@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_03",
+  "name": "奇虾板足鲎",
+  "skeleton": "skel_arthropod",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_eurypterid_pincer", "level": 2 },
+    "back": { "id": "back_crinoid_crown", "level": 2 },
+    "tail": { "id": "tail_hallucigenia_spines", "level": 2 }
+  }
+}

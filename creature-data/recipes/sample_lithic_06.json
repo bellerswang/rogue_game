@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_06",
+  "name": "房角石海百合",
+  "skeleton": "skel_cephalopod",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_opabinia_proboscis", "level": 3 },
+    "back": { "id": "back_crinoid_crown", "level": 3 }
+  }
+}

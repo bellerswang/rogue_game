@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_swimmer_empty",
+  "name": "游鱼空骨架",
+  "skeleton": "skel_swimmer",
+  "style": "debug",
+  "material": "flesh",
+  "organs": {
+    "head": null,
+    "back": null,
+    "tail": null
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "sample_lithic_10",
+  "name": "飞行提塔利克",
+  "skeleton": "skel_flyer",
+  "style": "lithic",
+  "material": "flesh",
+  "organs": {
+    "head": { "id": "head_tiktaalik_snout", "level": 3 },
+    "back": { "id": "back_meganeura_wings", "level": 3 },
+    "tail": { "id": "tail_scorpion_sting", "level": 3 }
+  }
+}
