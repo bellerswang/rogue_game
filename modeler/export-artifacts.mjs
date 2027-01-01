@@ -1,12 +1,13 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadContract } from '../creature-data/validate.mjs'
 import {
   renderCreature,
   scaleNearest,
-  silhouetteFrame,
-  compareBuilds,
+  animationFrames,
+  exportAtlas,
+  inspectCreature,
 } from './render.js'
 import { encodePng, blit, fill } from './png.mjs'
 import { drawText } from './font.mjs'
@@ -18,18 +19,8 @@ const artifactDir = '/opt/cursor/artifacts'
 mkdirSync(exportDir, { recursive: true })
 mkdirSync(artifactDir, { recursive: true })
 
-const { catalog, recipes } = loadContract(dataDir)
-const sampleIds = [
-  'sample_anomalocaris_hunter',
-  'sample_dunkleosteus_sail',
-  'sample_sabre_meganeura',
-  'sample_orthoceras_club',
-  'sample_dimetrodon_claw',
-  'sample_thagomizer_wings',
-  'sample_full_level3',
-  'sample_starter_claw',
-]
-const samples = sampleIds.map((id) => recipes[id])
+const { catalog, styles, recipes } = loadContract(dataDir)
+const style = styles.debug
 
 function save(name, width, height, rgba) {
   const png = encodePng(width, height, rgba)
@@ -43,111 +34,84 @@ function blank(width, height, color) {
   return rgba
 }
 
-function pasteFrame(dst, dstW, frame, x, y, scale) {
+function paste(dst, dstW, frame, x, y, scale) {
   const scaled = scaleNearest(frame, scale)
   blit(dst, dstW, scaled.rgba, scaled.width, scaled.height, x, y)
-  return scaled
 }
 
-for (const recipe of samples) {
-  const frame = renderCreature(catalog, { ...recipe, material: 'flesh' })
-  const big = scaleNearest(frame, 8)
-  save(`${recipe.id}.png`, big.width, big.height, big.rgba)
+function emptyRecipe(skeletonId) {
+  return {
+    schema_version: 2,
+    id: `${skeletonId}_empty`,
+    skeleton: skeletonId,
+    style: 'debug',
+    material: 'flesh',
+    organs: Object.fromEntries(Object.keys(catalog.skeletons[skeletonId].slots).map((slot) => [slot, null])),
+  }
+}
+
+const loadedBySkel = {
+  skel_swimmer: recipes.sample_swimmer_loaded,
+  skel_crawler: recipes.sample_crawler_loaded,
+  skel_flyer: recipes.sample_flyer_loaded,
+  skel_myriapod: recipes.sample_myriapod_loaded,
 }
 
 {
-  const cols = 4
-  const rows = 2
-  const scale = 6
-  const cellW = 128 * scale + 24
-  const cellH = 96 * scale + 48
-  const width = cols * cellW
-  const height = rows * cellH + 36
+  const ids = Object.keys(catalog.skeletons)
+  const scale = 4
+  const cellW = 160 * scale + 24
+  const cellH = 112 * scale + 36
+  const width = ids.length * cellW
+  const height = cellH * 2 + 40
   const rgba = blank(width, height, [16, 28, 32, 255])
-  drawText(rgba, width, 'FLESH SAMPLES', 16, 10, [232, 220, 180], 2)
-  samples.forEach((recipe, i) => {
-    const col = i % cols
-    const row = Math.floor(i / cols)
-    const frame = renderCreature(catalog, { ...recipe, material: 'flesh' })
-    const x = col * cellW + 12
-    const y = 36 + row * cellH
-    pasteFrame(rgba, width, frame, x, y, scale)
-    drawText(rgba, width, recipe.id.replace('sample_', '').slice(0, 18), x, y + 96 * scale + 8, [220, 230, 220], 2)
+  drawText(rgba, width, 'DEBUG SKELETONS EMPTY / LOADED', 12, 10, [232, 220, 180], 2)
+  ids.forEach((id, i) => {
+    paste(rgba, width, renderCreature(catalog, emptyRecipe(id), style), i * cellW + 12, 36, scale)
+    drawText(rgba, width, `${id.replace('skel_', '')} EMPTY`, i * cellW + 12, 36 + 112 * scale + 6, [220, 230, 220], 2)
+    paste(rgba, width, renderCreature(catalog, loadedBySkel[id], style), i * cellW + 12, 36 + cellH, scale)
+    drawText(rgba, width, `${id.replace('skel_', '')} LOADED`, i * cellW + 12, 36 + cellH + 112 * scale + 6, [220, 230, 220], 2)
   })
-  save('contact-sheet-flesh.png', width, height, rgba)
+  save('skeleton-sheet-debug.png', width, height, rgba)
 }
 
 {
-  const recipe = { ...recipes.sample_anomalocaris_hunter }
-  const materials = ['bone', 'flesh', 'biomech', 'cosmic']
-  const scale = 7
-  const cellW = 128 * scale + 28
-  const width = materials.length * cellW
-  const height = 96 * scale + 70
+  const ids = Object.keys(catalog.skeletons)
+  const scale = 4
+  const cellW = 160 * scale + 24
+  const cellH = 112 * scale + 36
+  const width = ids.length * cellW
+  const height = cellH + 40
   const rgba = blank(width, height, [16, 28, 32, 255])
-  drawText(rgba, width, 'ONE CREATURE FOUR MATERIALS', 16, 10, [232, 220, 180], 2)
-  materials.forEach((material, i) => {
-    const frame = renderCreature(catalog, { ...recipe, material })
-    const x = i * cellW + 14
-    pasteFrame(rgba, width, frame, x, 40, scale)
-    drawText(rgba, width, material, x, 40 + 96 * scale + 8, [220, 230, 220], 2)
+  drawText(rgba, width, 'SOCKET AND ENVELOPE OVERLAY', 12, 10, [232, 220, 180], 2)
+  ids.forEach((id, i) => {
+    paste(rgba, width, renderCreature(catalog, loadedBySkel[id], style, { overlay: true }), i * cellW + 12, 36, scale)
+    drawText(rgba, width, id.replace('skel_', '').toUpperCase(), i * cellW + 12, 36 + 112 * scale + 6, [220, 230, 220], 2)
   })
-  save('materials-four.png', width, height, rgba)
+  save('skeleton-overlay-debug.png', width, height, rgba)
 }
 
 {
-  const scale = 2
-  const cellW = 128 * scale + 16
-  const width = samples.length * cellW
-  const height = 96 * scale + 56
-  const rgba = blank(width, height, [244, 241, 234, 255])
-  drawText(rgba, width, 'SILHOUETTES PHONE SIZE', 12, 8, [30, 28, 24], 2)
-  samples.forEach((recipe, i) => {
-    const sil = silhouetteFrame(renderCreature(catalog, recipe))
-    pasteFrame(rgba, width, sil, i * cellW + 8, 32, scale)
-  })
-  save('silhouette-sheet.png', width, height, rgba)
-}
-
-{
-  const base = recipes.sample_dimetrodon_claw
-  const scale = 7
-  const cellW = 128 * scale + 28
-  const width = 3 * cellW
-  const height = 96 * scale + 70
+  const recipe = recipes.sample_swimmer_loaded
+  const frames = animationFrames(catalog, recipe, style).filter((frame) => frame.name.startsWith('idle_') || frame.name.startsWith('attack_'))
+  const scale = 3
+  const cellW = 160 * scale + 8
+  const width = frames.length * cellW
+  const height = 112 * scale + 40
   const rgba = blank(width, height, [16, 28, 32, 255])
-  drawText(rgba, width, 'LEVELS 1 2 3', 16, 10, [232, 220, 180], 2)
-  ;[1, 2, 3].forEach((level, i) => {
-    const recipe = {
-      ...base,
-      material: 'flesh',
-      organs: {
-        head: { id: 'head_anomalocaris_claw', level },
-        back: { id: 'back_dimetrodon_sail', level },
-        tail: { id: 'tail_stegosaurus_spikes', level },
-      },
-    }
-    const frame = renderCreature(catalog, recipe)
-    const x = i * cellW + 14
-    pasteFrame(rgba, width, frame, x, 40, scale)
-    drawText(rgba, width, `LV${level}`, x, 40 + 96 * scale + 8, [220, 230, 220], 2)
+  drawText(rgba, width, 'IDLE AND ATTACK FRAMES', 12, 8, [232, 220, 180], 2)
+  frames.forEach((frame, i) => {
+    paste(rgba, width, frame, i * cellW + 4, 28, scale)
   })
-  save('levels-1-2-3.png', width, height, rgba)
+  save('animation-strip-swimmer.png', width, height, rgba)
+
+  const atlas = exportAtlas(catalog, recipe, style)
+  save('sample_swimmer_loaded-atlas.png', atlas.width, atlas.height, atlas.rgba)
+  writeFileSync(join(exportDir, 'sample_swimmer_loaded-atlas.json'), JSON.stringify(atlas.json, null, 2))
+  writeFileSync(join(artifactDir, 'sample_swimmer_loaded-atlas.json'), JSON.stringify(atlas.json, null, 2))
 }
 
-{
-  const recipe = recipes.sample_anomalocaris_hunter
-  const idle = scaleNearest(renderCreature(catalog, recipe, { pose: 'idle', t: 0 }), 6)
-  const attack = scaleNearest(renderCreature(catalog, recipe, { pose: 'attack', t: 0.4, attackSlot: 'head' }), 6)
-  const width = idle.width + attack.width
-  const height = idle.height
-  const rgba = blank(width, height, [16, 28, 32, 255])
-  blit(rgba, width, idle.rgba, idle.width, idle.height, 0, 0)
-  blit(rgba, width, attack.rgba, attack.width, attack.height, idle.width, 0)
-  save('idle-attack-frames.png', width, height, rgba)
-}
-
-const { warnings } = compareBuilds(catalog, samples)
+const warnings = Object.values(loadedBySkel).flatMap((recipe) => inspectCreature(catalog, recipe, style).warnings)
 writeFileSync(join(exportDir, 'warnings.json'), JSON.stringify(warnings, null, 2))
 writeFileSync(join(artifactDir, 'warnings.json'), JSON.stringify(warnings, null, 2))
-console.log('exported artifacts', warnings.length, 'warnings')
+console.log('exported', warnings.length, 'warnings')

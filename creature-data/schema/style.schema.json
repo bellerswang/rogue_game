@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bellerswang.github.io/rogue_game/creature-data/schema/style.schema.json",
+  "title": "Wildsplice style pack",
+  "type": "object",
+  "required": ["schema_version", "id", "materials", "shapes"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 2 },
+    "id": { "type": "string" },
+    "materials": { "type": "object", "minProperties": 1 },
+    "shapes": { "type": "object" },
+    "outline_px": { "type": "integer", "minimum": 1 },
+    "shading": { "type": "string" }
+  },
+  "additionalProperties": true
+}

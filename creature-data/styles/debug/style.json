@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "id": "debug",
+  "name": "调试占位",
+  "note": "Neutral placeholder. Not final art.",
+  "outline_px": 1,
+  "shading": "flat",
+  "materials": {
+    "bone": {
+      "body": { "outline": "#2a2a2a", "fill": "#8a8a8a", "shade": "#6a6a6a", "highlight": "#b0b0b0" },
+      "roles": {
+        "attack": { "outline": "#2a2a2a", "fill": "#d0d0d0", "shade": "#a8a8a8", "highlight": "#f0f0f0" },
+        "defence": { "outline": "#2a2a2a", "fill": "#c4c4c4", "shade": "#9c9c9c", "highlight": "#ececec" },
+        "mobility": { "outline": "#2a2a2a", "fill": "#d8d8d8", "shade": "#b0b0b0", "highlight": "#f4f4f4" }
+      },
+      "texture": "none"
+    },
+    "flesh": {
+      "body": { "outline": "#2a2020", "fill": "#6a5050", "shade": "#4a3838", "highlight": "#8a6868" },
+      "roles": {
+        "attack": { "outline": "#2a1010", "fill": "#c06050", "shade": "#904038", "highlight": "#e09080" },
+        "defence": { "outline": "#102028", "fill": "#5080a0", "shade": "#386080", "highlight": "#80b0c8" },
+        "mobility": { "outline": "#182010", "fill": "#70a050", "shade": "#507838", "highlight": "#a0c878" }
+      },
+      "texture": "none"
+    },
+    "biomech": {
+      "body": { "outline": "#181c20", "fill": "#4a5860", "shade": "#343e46", "highlight": "#6a7a84" },
+      "roles": {
+        "attack": { "outline": "#201818", "fill": "#8a7068", "shade": "#685850", "highlight": "#b0a098" },
+        "defence": { "outline": "#14181c", "fill": "#6a8494", "shade": "#506878", "highlight": "#98b4c0" },
+        "mobility": { "outline": "#181c14", "fill": "#7a8c68", "shade": "#5c6c4c", "highlight": "#a8b890" }
+      },
+      "texture": "seams"
+    },
+    "cosmic": {
+      "body": { "outline": "#18101c", "fill": "#4a3858", "shade": "#342840", "highlight": "#6a5078" },
+      "roles": {
+        "attack": { "outline": "#201018", "fill": "#b06080", "shade": "#884860", "highlight": "#d090a8" },
+        "defence": { "outline": "#10181c", "fill": "#5090a0", "shade": "#387080", "highlight": "#80c0c8" },
+        "mobility": { "outline": "#141810", "fill": "#80a050", "shade": "#607838", "highlight": "#b0d080" }
+      },
+      "texture": "none"
+    }
+  },
+  "shapes": {
+    "cores": {
+      "skel_swimmer": { "draw": "ellipse" },
+      "skel_crawler": { "draw": "capsule" },
+      "skel_flyer": { "draw": "ellipse" },
+      "skel_myriapod": { "draw": "capsule" }
+    },
+    "organs": {
+      "head_anomalocaris_claw": { "draw": "claw" },
+      "head_dunkleosteus_jaw": { "draw": "jaw" },
+      "head_sabre_tooth": { "draw": "sabre" },
+      "back_orthoceras_shell": { "draw": "cone" },
+      "back_dimetrodon_sail": { "draw": "sail" },
+      "back_meganeura_wings": { "draw": "wings" },
+      "tail_stegosaurus_spikes": { "draw": "spikes" },
+      "tail_ankylosaurus_club": { "draw": "club" }
+    },
+    "limbs": { "draw": "stub" }
+  }
+}

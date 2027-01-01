@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Wildsplice · 像素生物建模器</title>
+  <title>Wildsplice · 骨架建模器</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header>
     <div>
       <p class="kicker">WILDSPLICE MODELER</p>
-      <h1>三槽像素生物</h1>
+      <h1>骨架装配</h1>
     </div>
-    <p id="status" role="status">加载配方中…</p>
+    <p id="status" role="status">加载中…</p>
   </header>
 
   <main>
     <section class="stage">
       <div class="preview-wrap">
-        <canvas id="hero" width="512" height="384" aria-label="生物特写"></canvas>
+        <canvas id="hero" width="640" height="448" aria-label="骨架特写"></canvas>
       </div>
       <div class="phone-wrap">
         <p>手机实尺 · iPhone 横屏</p>
@@ -30,32 +30,29 @@
       <div class="row">
         <button id="idle" class="on">待机</button>
         <button id="attack">出击</button>
+        <button id="hit">受击</button>
+        <button id="overlay">挂点范围</button>
         <button id="flip">转身</button>
       </div>
     </section>
 
     <section class="panel">
+      <label>骨架
+        <select id="skeleton"></select>
+      </label>
+      <label>风格包
+        <select id="style"></select>
+      </label>
       <label>材质
         <div class="chips" id="materials"></div>
       </label>
-      <label>头部 · 向前
-        <select id="head"></select>
-        <div class="chips" id="head-level"></div>
-      </label>
-      <label>背部 · 向上
-        <select id="back"></select>
-        <div class="chips" id="back-level"></div>
-      </label>
-      <label>尾部 · 向后
-        <select id="tail"></select>
-        <div class="chips" id="tail-level"></div>
-      </label>
+      <div id="slots"></div>
       <div class="row">
         <button id="export-json">导出配方</button>
         <button id="export-png">导出 PNG</button>
-        <button id="export-frames">导出帧</button>
+        <button id="export-atlas">导出图集</button>
       </div>
-      <p class="hint">身体保持暗色，器官按功能上色。每个器官单独描边。等级只变大，不加细节。</p>
+      <p class="hint">骨架只管挂点、范围和动作。颜色和外形来自可替换的风格包。当前 debug 风格只是占位。</p>
     </section>
   </main>
 

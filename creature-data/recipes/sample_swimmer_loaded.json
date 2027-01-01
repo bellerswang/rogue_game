@@ -1,8 +1,9 @@
 {
-  "schema_version": 1,
-  "id": "sample_anomalocaris_hunter",
-  "name": "奇虾猎手",
-  "body": "body_pikaia",
+  "schema_version": 2,
+  "id": "sample_swimmer_loaded",
+  "name": "游鱼满载",
+  "skeleton": "skel_swimmer",
+  "style": "debug",
   "material": "flesh",
   "organs": {
     "head": { "id": "head_anomalocaris_claw", "level": 2 },

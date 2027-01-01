@@ -1,189 +1,255 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "contract": "wildsplice-creature",
-  "pixel": {
-    "indices": {
-      "transparent": 0,
-      "outline": 1,
-      "shadow": 2,
-      "mid": 3,
-      "highlight": 4,
-      "accent": 5
-    },
-    "outline_px": 1,
-    "min_feature_px": 2
-  },
   "display": {
     "game_viewport": [1152, 648],
     "phone_landscape_css": [844, 390],
-    "creature_screen_height_ratio": 0.18,
-    "native_canvas": [128, 96],
+    "native_canvas": [160, 112],
     "game_integer_scale": 3
   },
-  "slots": {
-    "head": { "grow": "forward", "axis_deg": 0, "z": 3 },
-    "back": { "grow": "up", "axis_deg": -90, "z": 2 },
-    "tail": { "grow": "backward", "axis_deg": 180, "z": 1 }
+  "checks": {
+    "silhouette_iou_warn": 0.82,
+    "organ_overlap_warn": 0.18,
+    "envelope_overflow_warn": 0
   },
-  "bodies": {
-    "body_pikaia": {
-      "name": "皮卡虫",
-      "name_en": "Pikaia core",
-      "shape": "pikaia",
-      "anchor": [52, 54],
+  "slot_types": {
+    "head": { "grow": "forward", "axis_deg": 0 },
+    "back": { "grow": "up", "axis_deg": -90 },
+    "tail": { "grow": "backward", "axis_deg": 180 }
+  },
+  "skeletons": {
+    "skel_swimmer": {
+      "name": "游鱼骨架",
+      "locomotion": "swim",
+      "max_organs": 3,
+      "anchor": [68, 60],
+      "core": { "rx": 10, "ry": 5 },
+      "level_size": {
+        "1": { "length": 0.75, "bulk": 0.75 },
+        "2": { "length": 1, "bulk": 1 },
+        "3": { "length": 1.3, "bulk": 1.25 }
+      },
       "slots": {
-        "head": { "anchor": [10, 0] },
-        "back": { "anchor": [0, -6] },
-        "tail": { "anchor": [-10, 1] }
-      }
+        "head": { "type": "head", "socket": [11, 0], "grow": "forward", "axis_deg": 0, "max_length": 36, "envelope": [-6, -16, 54, 34] },
+        "back": { "type": "back", "socket": [0, -6], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-26, -52, 52, 58] },
+        "tail": { "type": "tail", "socket": [-11, 1], "grow": "backward", "axis_deg": 180, "max_length": 36, "envelope": [-50, -18, 56, 36] }
+      },
+      "joints": [
+        { "id": "root", "parent": null, "offset": [0, 0] },
+        { "id": "head", "parent": "root", "offset": [11, 0] },
+        { "id": "back", "parent": "root", "offset": [0, -6] },
+        { "id": "tail", "parent": "root", "offset": [-11, 1] },
+        { "id": "tail_tip", "parent": "tail", "offset": [-8, 0] }
+      ]
+    },
+    "skel_crawler": {
+      "name": "爬行骨架",
+      "locomotion": "walk",
+      "max_organs": 3,
+      "anchor": [68, 58],
+      "core": { "rx": 12, "ry": 4 },
+      "level_size": {
+        "1": { "length": 0.75, "bulk": 0.75 },
+        "2": { "length": 1, "bulk": 1 },
+        "3": { "length": 1.3, "bulk": 1.25 }
+      },
+      "slots": {
+        "head": { "type": "head", "socket": [13, -1], "grow": "forward", "axis_deg": 0, "max_length": 36, "envelope": [-6, -16, 54, 38] },
+        "back": { "type": "back", "socket": [0, -5], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-28, -52, 56, 58] },
+        "tail": { "type": "tail", "socket": [-13, 0], "grow": "backward", "axis_deg": 180, "max_length": 36, "envelope": [-50, -18, 56, 36] }
+      },
+      "joints": [
+        { "id": "root", "parent": null, "offset": [0, 0] },
+        { "id": "head", "parent": "root", "offset": [13, -1] },
+        { "id": "back", "parent": "root", "offset": [0, -5] },
+        { "id": "tail", "parent": "root", "offset": [-13, 0] },
+        { "id": "leg_fl", "parent": "root", "offset": [6, 4] },
+        { "id": "leg_fr", "parent": "root", "offset": [2, 4] },
+        { "id": "leg_bl", "parent": "root", "offset": [-4, 4] },
+        { "id": "leg_br", "parent": "root", "offset": [-8, 4] }
+      ]
+    },
+    "skel_flyer": {
+      "name": "飞行骨架",
+      "locomotion": "flap",
+      "max_organs": 3,
+      "anchor": [68, 62],
+      "core": { "rx": 8, "ry": 4 },
+      "level_size": {
+        "1": { "length": 0.75, "bulk": 0.75 },
+        "2": { "length": 1, "bulk": 1 },
+        "3": { "length": 1.3, "bulk": 1.25 }
+      },
+      "slots": {
+        "head": { "type": "head", "socket": [9, 0], "grow": "forward", "axis_deg": 0, "max_length": 34, "envelope": [-6, -16, 52, 36] },
+        "back": { "type": "back", "socket": [0, -5], "grow": "up", "axis_deg": -90, "max_length": 42, "envelope": [-36, -54, 72, 60] },
+        "tail": { "type": "tail", "socket": [-9, 1], "grow": "backward", "axis_deg": 180, "max_length": 34, "envelope": [-48, -18, 54, 36] }
+      },
+      "joints": [
+        { "id": "root", "parent": null, "offset": [0, 0] },
+        { "id": "head", "parent": "root", "offset": [9, 0] },
+        { "id": "back", "parent": "root", "offset": [0, -5] },
+        { "id": "wing_l", "parent": "back", "offset": [-6, -2] },
+        { "id": "wing_r", "parent": "back", "offset": [6, -2] },
+        { "id": "tail", "parent": "root", "offset": [-9, 1] }
+      ]
+    },
+    "skel_myriapod": {
+      "name": "多足骨架",
+      "locomotion": "walk",
+      "max_organs": 2,
+      "anchor": [70, 58],
+      "core": { "rx": 16, "ry": 3 },
+      "level_size": {
+        "1": { "length": 0.75, "bulk": 0.75 },
+        "2": { "length": 1, "bulk": 1 },
+        "3": { "length": 1.3, "bulk": 1.25 }
+      },
+      "slots": {
+        "head": { "type": "head", "socket": [17, 0], "grow": "forward", "axis_deg": 0, "max_length": 34, "envelope": [-6, -16, 52, 34] },
+        "back": { "type": "back", "socket": [0, -4], "grow": "up", "axis_deg": -90, "max_length": 40, "envelope": [-26, -52, 52, 58] }
+      },
+      "joints": [
+        { "id": "root", "parent": null, "offset": [0, 0] },
+        { "id": "head", "parent": "root", "offset": [17, 0] },
+        { "id": "back", "parent": "root", "offset": [0, -4] },
+        { "id": "leg_1", "parent": "root", "offset": [10, 3] },
+        { "id": "leg_2", "parent": "root", "offset": [5, 3] },
+        { "id": "leg_3", "parent": "root", "offset": [0, 3] },
+        { "id": "leg_4", "parent": "root", "offset": [-5, 3] },
+        { "id": "leg_5", "parent": "root", "offset": [-10, 3] },
+        { "id": "leg_6", "parent": "root", "offset": [-14, 3] }
+      ]
     }
   },
   "organs": {
     "head_anomalocaris_claw": {
       "name": "奇虾抓钳",
-      "name_en": "Anomalocaris claw",
-      "slot": "head",
+      "slot_types": ["head"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer", "skel_myriapod"],
       "role": "attack",
-      "shape": "anomalocaris_claw",
       "levels": {
-        "1": { "length": 12, "bulk": 3 },
-        "2": { "length": 18, "bulk": 4 },
-        "3": { "length": 26, "bulk": 6 }
+        "1": { "length": 12, "bulk": 3, "reach": 16, "hitbox": [2, -5, 14, 10], "hurtbox": [0, -4, 12, 8] },
+        "2": { "length": 18, "bulk": 4, "reach": 22, "hitbox": [2, -6, 20, 12], "hurtbox": [0, -5, 16, 10] },
+        "3": { "length": 26, "bulk": 6, "reach": 30, "hitbox": [2, -8, 28, 16], "hurtbox": [0, -6, 22, 12] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 6 },
+        "hit": { "frames": 2, "knock": 2 }
       }
     },
     "head_dunkleosteus_jaw": {
       "name": "邓氏鱼骨颌",
-      "name_en": "Dunkleosteus jaw",
-      "slot": "head",
+      "slot_types": ["head"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
       "role": "attack",
-      "shape": "dunkleosteus_jaw",
       "levels": {
-        "1": { "length": 12, "bulk": 6 },
-        "2": { "length": 18, "bulk": 8 },
-        "3": { "length": 24, "bulk": 11 }
+        "1": { "length": 12, "bulk": 6, "reach": 14, "hitbox": [1, -6, 13, 12], "hurtbox": [0, -5, 12, 10] },
+        "2": { "length": 18, "bulk": 8, "reach": 20, "hitbox": [1, -8, 19, 16], "hurtbox": [0, -7, 16, 14] },
+        "3": { "length": 24, "bulk": 11, "reach": 28, "hitbox": [1, -11, 26, 22], "hurtbox": [0, -9, 22, 18] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 5 },
+        "hit": { "frames": 2, "knock": 2 }
       }
     },
     "head_sabre_tooth": {
       "name": "剑齿",
-      "name_en": "Sabre tooth",
-      "slot": "head",
+      "slot_types": ["head"],
+      "skeletons": ["skel_crawler", "skel_flyer", "skel_myriapod"],
       "role": "attack",
-      "shape": "sabre_tooth",
       "levels": {
-        "1": { "length": 10, "bulk": 3 },
-        "2": { "length": 16, "bulk": 4 },
-        "3": { "length": 22, "bulk": 5 }
+        "1": { "length": 10, "bulk": 3, "reach": 14, "hitbox": [2, 0, 10, 12], "hurtbox": [0, -3, 10, 12] },
+        "2": { "length": 16, "bulk": 4, "reach": 20, "hitbox": [2, 0, 12, 18], "hurtbox": [0, -3, 12, 16] },
+        "3": { "length": 22, "bulk": 5, "reach": 26, "hitbox": [2, 0, 14, 24], "hurtbox": [0, -4, 14, 22] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 4 },
+        "hit": { "frames": 2, "knock": 2 }
       }
     },
     "back_orthoceras_shell": {
       "name": "直角石壳",
-      "name_en": "Orthoceras shell",
-      "slot": "back",
+      "slot_types": ["back"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_myriapod"],
       "role": "defence",
-      "shape": "orthoceras_shell",
       "levels": {
-        "1": { "length": 14, "bulk": 5 },
-        "2": { "length": 20, "bulk": 7 },
-        "3": { "length": 28, "bulk": 9 }
+        "1": { "length": 14, "bulk": 5, "reach": 8, "hitbox": [-4, -14, 8, 14], "hurtbox": [-5, -15, 10, 16] },
+        "2": { "length": 20, "bulk": 7, "reach": 10, "hitbox": [-5, -20, 10, 20], "hurtbox": [-6, -21, 12, 22] },
+        "3": { "length": 28, "bulk": 9, "reach": 12, "hitbox": [-6, -28, 12, 28], "hurtbox": [-8, -29, 16, 30] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 3 },
+        "hit": { "frames": 2, "knock": 1 }
       }
     },
     "back_dimetrodon_sail": {
       "name": "异齿龙帆",
-      "name_en": "Dimetrodon sail",
-      "slot": "back",
+      "slot_types": ["back"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_myriapod"],
       "role": "mobility",
-      "shape": "dimetrodon_sail",
       "levels": {
-        "1": { "length": 12, "bulk": 10 },
-        "2": { "length": 18, "bulk": 14 },
-        "3": { "length": 26, "bulk": 20 }
+        "1": { "length": 12, "bulk": 10, "reach": 8, "hitbox": [-8, -12, 16, 12], "hurtbox": [-9, -13, 18, 14] },
+        "2": { "length": 18, "bulk": 14, "reach": 10, "hitbox": [-10, -18, 20, 18], "hurtbox": [-12, -19, 24, 20] },
+        "3": { "length": 26, "bulk": 20, "reach": 12, "hitbox": [-14, -26, 28, 26], "hurtbox": [-16, -27, 32, 28] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 4 },
+        "hit": { "frames": 2, "knock": 1 }
       }
     },
     "back_meganeura_wings": {
       "name": "巨脉蜻蜓翼",
-      "name_en": "Meganeura wings",
-      "slot": "back",
+      "slot_types": ["back"],
+      "skeletons": ["skel_flyer", "skel_crawler"],
       "role": "mobility",
-      "shape": "meganeura_wings",
       "levels": {
-        "1": { "length": 12, "bulk": 8 },
-        "2": { "length": 18, "bulk": 12 },
-        "3": { "length": 26, "bulk": 16 }
+        "1": { "length": 12, "bulk": 8, "reach": 10, "hitbox": [-12, -12, 24, 12], "hurtbox": [-13, -13, 26, 14] },
+        "2": { "length": 18, "bulk": 12, "reach": 12, "hitbox": [-18, -18, 36, 18], "hurtbox": [-19, -19, 38, 20] },
+        "3": { "length": 26, "bulk": 16, "reach": 14, "hitbox": [-26, -26, 52, 26], "hurtbox": [-27, -27, 54, 28] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 2 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 5 },
+        "hit": { "frames": 2, "knock": 1 }
       }
     },
     "tail_stegosaurus_spikes": {
       "name": "剑龙尾刺",
-      "name_en": "Stegosaurus thagomizer",
-      "slot": "tail",
+      "slot_types": ["tail"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
       "role": "attack",
-      "shape": "stegosaurus_spikes",
       "levels": {
-        "1": { "length": 10, "bulk": 6 },
-        "2": { "length": 16, "bulk": 8 },
-        "3": { "length": 22, "bulk": 11 }
+        "1": { "length": 10, "bulk": 6, "reach": 14, "hitbox": [-12, -6, 12, 12], "hurtbox": [-11, -5, 12, 10] },
+        "2": { "length": 16, "bulk": 8, "reach": 20, "hitbox": [-18, -8, 18, 16], "hurtbox": [-16, -7, 16, 14] },
+        "3": { "length": 22, "bulk": 11, "reach": 26, "hitbox": [-24, -11, 24, 22], "hurtbox": [-22, -9, 22, 18] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 6 },
+        "hit": { "frames": 2, "knock": 2 }
       }
     },
     "tail_ankylosaurus_club": {
       "name": "甲龙尾锤",
-      "name_en": "Ankylosaurus club",
-      "slot": "tail",
+      "slot_types": ["tail"],
+      "skeletons": ["skel_swimmer", "skel_crawler", "skel_flyer"],
       "role": "attack",
-      "shape": "ankylosaurus_club",
       "levels": {
-        "1": { "length": 12, "bulk": 5 },
-        "2": { "length": 18, "bulk": 7 },
-        "3": { "length": 24, "bulk": 10 }
+        "1": { "length": 12, "bulk": 5, "reach": 16, "hitbox": [-16, -5, 16, 10], "hurtbox": [-14, -4, 14, 8] },
+        "2": { "length": 18, "bulk": 7, "reach": 22, "hitbox": [-22, -7, 22, 14], "hurtbox": [-20, -6, 20, 12] },
+        "3": { "length": 24, "bulk": 10, "reach": 28, "hitbox": [-28, -10, 28, 20], "hurtbox": [-26, -8, 26, 16] }
+      },
+      "anim": {
+        "idle": { "cycle": 4, "amp": 1 },
+        "attack": { "windup": 2, "strike": 2, "recover": 2, "extend": 7 },
+        "hit": { "frames": 2, "knock": 2 }
       }
     }
-  },
-  "materials": {
-    "bone": {
-      "name": "白骨化石",
-      "act": 1,
-      "texture": "cracks",
-      "body": { "1": "#1a1410", "2": "#3a3228", "3": "#5a4e40", "4": "#7a6a56", "5": "#6a5a48" },
-      "roles": {
-        "attack": { "1": "#2a2218", "2": "#c8b898", "3": "#efe4cc", "4": "#fff8ea", "5": "#e07040" },
-        "defence": { "1": "#1c2228", "2": "#b0b8c0", "3": "#e4e8ec", "4": "#f7f9fb", "5": "#6a90b0" },
-        "mobility": { "1": "#242418", "2": "#c8c090", "3": "#efe8c4", "4": "#fffbe8", "5": "#c8b040" }
-      }
-    },
-    "flesh": {
-      "name": "血肉",
-      "act": 2,
-      "texture": "bands",
-      "body": { "1": "#1a0c0c", "2": "#3a1c1c", "3": "#5a2c28", "4": "#7a4038", "5": "#4a2420" },
-      "roles": {
-        "attack": { "1": "#2a0808", "2": "#a02818", "3": "#e04828", "4": "#ff8a48", "5": "#ffd0a0" },
-        "defence": { "1": "#101820", "2": "#2a4a68", "3": "#4a78a0", "4": "#8ab0d0", "5": "#d0e4f0" },
-        "mobility": { "1": "#142010", "2": "#3a7828", "3": "#78b838", "4": "#c8e060", "5": "#f0f0a0" }
-      }
-    },
-    "biomech": {
-      "name": "生物机械",
-      "act": 3,
-      "texture": "seams",
-      "body": { "1": "#080a0c", "2": "#1a2228", "3": "#2a343c", "4": "#4a5860", "5": "#1c2428" },
-      "roles": {
-        "attack": { "1": "#140c0c", "2": "#6a4038", "3": "#a86850", "4": "#d8a888", "5": "#70f0ff" },
-        "defence": { "1": "#0c1014", "2": "#3a4c58", "3": "#6a8494", "4": "#b0d0dc", "5": "#e8ffff" },
-        "mobility": { "1": "#10140c", "2": "#4a5840", "3": "#7a8c68", "4": "#c0d0a0", "5": "#f0ffd0" }
-      }
-    },
-    "cosmic": {
-      "name": "异星血肉",
-      "act": 4,
-      "texture": "blotches",
-      "body": { "1": "#100818", "2": "#241430", "3": "#3a2048", "4": "#583068", "5": "#2a1838" },
-      "roles": {
-        "attack": { "1": "#200818", "2": "#a02858", "3": "#e04070", "4": "#ff80a8", "5": "#80ffe0" },
-        "defence": { "1": "#081018", "2": "#285878", "3": "#40a0b0", "4": "#80e0e8", "5": "#d0ffff" },
-        "mobility": { "1": "#101808", "2": "#508028", "3": "#88c040", "4": "#d0f070", "5": "#f0ffa0" }
-      }
-    }
-  },
-  "checks": {
-    "silhouette_iou_warn": 0.82,
-    "organ_overlap_warn": 0.18
   }
 }

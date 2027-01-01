@@ -1,61 +1,63 @@
 # Wildsplice 生物数据契约
 
-这份契约只描述画面数据。建模器写入，游戏只读。两边可以拆成两个仓库，各自构建、测试和发布。
+这份契约把**骨架功能层**和**风格包**完全分开。建模器写入，游戏只读。两边可以拆成两个仓库。
 
-当前 `schema_version` 为 **1**。
+当前 `schema_version` 为 **2**。版本 1 把颜色、材质和外形写在同一份 catalog 里，属于破坏性变更，读取方必须拒绝 v1，不做自动迁移。
 
 ## 目录
 
 ```text
 creature-data/
   CONTRACT.md
-  catalog.json
-  schema/catalog.schema.json
-  schema/recipe.schema.json
+  catalog.json                 # 只含骨架、器官功能数据
+  styles/index.json
+  styles/<style_id>/style.json # 只含外观
+  schema/
   recipes/*.json
   validate.mjs
   load.mjs
-  exports/            # 建模器导出的 PNG，可选
-modeler/              # 独立网页建模器，只读本目录
+  exports/
+modeler/
 ```
 
-游戏工程不要把战斗数值写进这些文件。器官战斗效果继续用游戏自己的配置，通过相同的器官 `id` 关联。
+## 骨架层 `catalog.json`
 
-## 文件
+骨架数据不得出现颜色、纹理或最终像素外形。它只描述结构和战斗几何。
 
-### `catalog.json`
+每个 skeleton 包含：
 
-一份总表，包含：
+- `locomotion`：`swim` / `walk` / `flap`
+- `max_organs` 与 `slots`
+- 每个 slot 的 `type`、`socket`、固定生长方向、`max_length`、`envelope`
+- `core` 尺寸包络
+- `joints` 层级
+- `level_size`：器官 1/2/3 级在这副骨架上的尺寸倍率
 
-- `schema_version`
-- `bodies`：身体核心。第一版只有 `body_pikaia`
-- `organs`：器官。每个器官有 `slot`（`head` / `back` / `tail`）、`role`（`attack` / `defence` / `mobility`）、`shape`、以及 1/2/3 级尺寸
-- `materials`：`bone` / `flesh` / `biomech` / `cosmic`
-- `slots`：三个固定生长方向。头向前，背向上，尾向后
-- `display`：游戏视口、手机横屏尺寸、整数放大倍数
-- `checks`：剪影相似和器官重叠的警告阈值
+当前四副骨架：
 
-像素索引：
+| id | 运动 | 槽位 |
+| --- | --- | --- |
+| `skel_swimmer` | swim | head, back, tail |
+| `skel_crawler` | walk | head, back, tail |
+| `skel_flyer` | flap | head, back, tail |
+| `skel_myriapod` | walk | head, back |
 
-| 值 | 含义 |
-| --- | --- |
-| 0 | 透明 |
-| 1 | 描边 |
-| 2 | 阴影 |
-| 3 | 中间色 |
-| 4 | 高光 |
-| 5 | 功能强调色 |
+器官声明：
 
-建模器按形状即时栅格化，不把最终颜色写进配方。换材质只换色表和表面纹理。
+- `slot_types`：能装进哪种槽
+- `skeletons`：能装上哪几副骨架
+- `role`：attack / defence / mobility，这是功能分类，不是颜色
+- 每一级的 `length`、`bulk`、`reach`、`hitbox`、`hurtbox`
+- `anim.idle` / `anim.attack`（windup、strike、recover、extend）/ `anim.hit`
 
-### 配方 `recipes/*.json`
+配方：
 
 ```json
 {
-  "schema_version": 1,
-  "id": "sample_anomalocaris_hunter",
-  "name": "奇虾猎手",
-  "body": "body_pikaia",
+  "schema_version": 2,
+  "id": "sample_swimmer_loaded",
+  "skeleton": "skel_swimmer",
+  "style": "debug",
   "material": "flesh",
   "organs": {
     "head": { "id": "head_anomalocaris_claw", "level": 2 },
@@ -65,59 +67,65 @@ modeler/              # 独立网页建模器，只读本目录
 }
 ```
 
-规则：
+槽位必须和该骨架的 slots 完全一致，没有的槽不要写。`max_organs` 限制可吸收器官数量。换骨架时，不兼容的器官必须卸下。
 
-- 只有 `head`、`back`、`tail` 三个槽
-- 槽位可以是 `null`
-- 器官必须属于对应槽
-- `level` 只能是 1、2、3
-- 禁止嵌套嫁接、额外装饰槽、自由角度
-- 使用稳定字符串 ID，不用数组下标
+## 风格包 `styles/<style_id>/style.json`
+
+风格包不得包含 hitbox、hurtbox、reach、locomotion、joints、slots、skeletons 或 max_organs。
+
+风格包作者需要提供：
+
+1. `id`、`schema_version`
+2. 每种材质的身体色和 attack/defence/mobility 色：`outline`、`fill`、`shade`、`highlight`
+3. `outline_px`、`shading`（`flat` 或后续规则名）
+4. 可选 `texture`
+5. `shapes.cores`、`shapes.organs`、`shapes.limbs`：绘制种类，或以后改成 sprite 源
+6. 如使用 sprite，把 PNG 放在同一风格目录，并在 shape 里写相对路径
+
+当前仓库只带两套占位风格：`debug` 和 `debug_alt`。它们明确不是最终美术。正式风格圣经到来后，新增 `styles/<style_id>/` 即可，不必改骨架数据。
+
+建模器可以用任意骨架搭配任意已登记风格包。
+
+## 动画与导出
+
+每一帧导出：
+
+- 像素
+- `sockets`：root 和各 slot / joint 的整数坐标
+- `hitbox`、`hurtbox`
+- `phase`：idle / windup / strike / recover / hit
+
+`exportAtlas` 生成一张横排图集和对应 frame JSON。游戏用 sockets 挂特效，用 hitbox 做判定。
+
+校验器会报告：
+
+- 器官超出 slot envelope
+- 器官重叠超过阈值
+- 两套装配剪影过于相似
+- 器官超过 `max_length`
+- 器官不适合该骨架或槽位
 
 ## 版本与兼容
 
 - 读取方必须检查 `schema_version`
-- 同一主版本内只允许增加可选字段。读取方忽略不认识的字段
-- 删除字段、改 ID、改槽位含义、改索引含义，必须把 `schema_version` 加一
-- 读取方遇到更高主版本应拒绝加载，并给出明确错误
-- 旧配方不做自动猜测迁移
+- v2 读取方拒绝 v1
+- 同一主版本内只允许增加可选字段
+- 删除字段、改 ID、改槽位含义必须升主版本
 
 ## 游戏如何读取
 
-仓库内路径：
-
-- 目录：`creature-data/catalog.json`
-- 配方：`creature-data/recipes/<id>.json`
+- `creature-data/catalog.json`
+- `creature-data/styles/index.json`
+- `creature-data/styles/<style_id>/style.json`
+- `creature-data/recipes/<id>.json`
 
 合并到 `main` 并完成 Pages 部署后：
 
-- 目录：`https://bellerswang.github.io/rogue_game/creature-data/catalog.json`
-- 配方：`https://bellerswang.github.io/rogue_game/creature-data/recipes/sample_anomalocaris_hunter.json`
-- 建模器：`https://bellerswang.github.io/rogue_game/modeler/`
-
-拆库之后，把上面的 Pages 地址换成建模器仓库发布的静态地址即可。游戏只依赖这些 URL 或一份拷贝下来的 JSON，不依赖建模器代码。
-
-参考读取：
+- https://bellerswang.github.io/rogue_game/creature-data/catalog.json
+- https://bellerswang.github.io/rogue_game/modeler/
 
 ```bash
 node creature-data/validate.mjs
-node creature-data/load.mjs sample_anomalocaris_hunter
-```
-
-`load.mjs` 只校验并打印解析结果，不渲染、不改文件。
-
-## 建模器
-
-```bash
+node creature-data/load.mjs sample_swimmer_loaded
 python3 -m http.server 4173
 ```
-
-浏览器打开 `http://localhost:4173/modeler/`。建模器通过相对路径读取 `../creature-data/`。
-
-导出：
-
-- 配方 JSON
-- 当前帧 PNG
-- 待机 + 出击帧条
-
-本契约与引擎无关。Godot、网页或其他运行时都可以按同一份 JSON 装配。

@@ -1,41 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bellerswang.github.io/rogue_game/creature-data/schema/recipe.schema.json",
   "title": "Wildsplice creature recipe",
   "type": "object",
-  "required": ["schema_version", "body", "material", "organs"],
+  "required": ["schema_version", "skeleton", "style", "material", "organs"],
   "properties": {
-    "schema_version": { "type": "integer", "minimum": 1 },
-    "id": { "type": "string" },
-    "name": { "type": "string" },
-    "body": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 2 },
+    "skeleton": { "type": "string" },
+    "style": { "type": "string" },
     "material": { "type": "string" },
-    "organs": {
-      "type": "object",
-      "required": ["head", "back", "tail"],
-      "additionalProperties": false,
-      "properties": {
-        "head": { "$ref": "#/$defs/slot" },
-        "back": { "$ref": "#/$defs/slot" },
-        "tail": { "$ref": "#/$defs/slot" }
-      }
-    }
-  },
-  "additionalProperties": true,
-  "$defs": {
-    "slot": {
-      "oneOf": [
-        { "type": "null" },
-        {
-          "type": "object",
-          "required": ["id", "level"],
-          "additionalProperties": false,
-          "properties": {
-            "id": { "type": "string" },
-            "level": { "type": "integer", "minimum": 1, "maximum": 3 }
-          }
-        }
-      ]
-    }
+    "organs": { "type": "object" }
   }
 }
